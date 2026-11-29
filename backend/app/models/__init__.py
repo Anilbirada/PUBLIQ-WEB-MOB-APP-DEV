@@ -409,6 +409,12 @@ class Order(Base):
     customer_phone = Column(String(20), nullable=True)
     delivery_address = Column(String(300), nullable=True)
     
+    # Offline sync & idempotency control
+    client_order_id = Column(String(64), unique=True, nullable=True, index=True)
+    idempotency_key = Column(String(64), unique=True, nullable=True, index=True)
+    sync_status = Column(String(30), default="SYNCED", nullable=True) # "SAVED_LOCALLY", "WAITING_SYNC", "SYNCED"
+    sync_source = Column(String(30), default="CLOUD", nullable=True) # "CLOUD", "LOCAL_EDGE", "OFFLINE_CLIENT"
+    
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), index=True)
     updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 

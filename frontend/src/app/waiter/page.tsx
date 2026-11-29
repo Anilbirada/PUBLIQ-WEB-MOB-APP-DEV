@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { API_BASE } from "@/lib/api";
 import { LiveClock } from "@/components/LiveClock";
+import { cacheMenuCatalog, getCachedMenuCatalog, cacheAppConfig, getCachedAppConfig } from "@/lib/offline/db";
 
 export default function WaiterMobileApp() {
   const router = useRouter();
@@ -112,11 +113,12 @@ export default function WaiterMobileApp() {
         if (d.summary) setMetrics(d.summary);
       }
 
-      // 2. Tables (Always dynamic from PostgreSQL/SQLite database)
+      // 2. Tables (Always dynamic from PostgreSQL/SQLite database with offline cache)
       const tblRes = await fetch(`${API_BASE}/waiter/tables`, { headers });
       if (tblRes.ok) {
         const tblData = await tblRes.json();
         setTables(tblData);
+        cacheAppConfig("waiter_tables", tblData).catch(console.warn);
         // Default posTableNumber to first available table if posTableNumber is not set
         if (tblData.length > 0 && !posTableNumber) {
           setPosTableNumber(tblData[0].table_number);
@@ -144,7 +146,14 @@ export default function WaiterMobileApp() {
         setPendingBillingTables(billingData);
       }
     } catch (e) {
-      console.warn("Polling error:", e);
+      // Fallback to cached tables if network dropped
+      try {
+        const cachedTbl = await getCachedAppConfig("waiter_tables");
+        if (cachedTbl && (!tables || tables.length === 0)) {
+          setTables(cachedTbl);
+        }
+      } catch (_) {}
+      console.warn("Polling error or offline mode:", e);
     }
   };
 
@@ -168,16 +177,57 @@ export default function WaiterMobileApp() {
     } catch (_) {}
   }, []);
 
+  // Adaptive polling: 6s when tab is active, paused when hidden
   useEffect(() => {
     if (token) {
       fetchData();
       fetchMenu();
-      const interval = setInterval(fetchData, 4000);
-      return () => clearInterval(interval);
+
+      let interval: any;
+      const startPolling = (ms: number) => {
+        if (interval) clearInterval(interval);
+        interval = setInterval(() => {
+          if (!document.hidden && navigator.onLine) {
+            fetchData();
+          }
+        }, ms);
+      };
+
+      startPolling(6000);
+
+      const handleVisibilityChange = () => {
+        if (document.hidden) {
+          if (interval) clearInterval(interval);
+        } else {
+          fetchData();
+          startPolling(6000);
+        }
+      };
+
+      document.addEventListener("visibilitychange", handleVisibilityChange);
+      return () => {
+        if (interval) clearInterval(interval);
+        document.removeEventListener("visibilitychange", handleVisibilityChange);
+      };
     }
   }, [token]);
 
   const fetchMenu = async () => {
+    // Instant cache-first catalog retrieval
+    try {
+      const cached = await getCachedMenuCatalog();
+      if (cached.categories && cached.categories.length > 0) {
+        setCategories(cached.categories);
+        const all: any[] = [];
+        cached.categories.forEach((cat: any) => {
+          if (cat.items) {
+            cat.items.forEach((it: any) => all.push({ ...it, cat_name: cat.name }));
+          }
+        });
+        setMenuItems(all);
+      }
+    } catch (_) {}
+
     try {
       const res = await fetch(`${API_BASE}/menu`);
       if (res.ok) {
@@ -190,9 +240,10 @@ export default function WaiterMobileApp() {
           }
         });
         setMenuItems(all);
+        cacheMenuCatalog(data, all).catch(console.warn);
       }
     } catch (e) {
-      console.warn("Failed menu load:", e);
+      console.warn("Failed menu load, using cached catalog:", e);
     }
   };
 

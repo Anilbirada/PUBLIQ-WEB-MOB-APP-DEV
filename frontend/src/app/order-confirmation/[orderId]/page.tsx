@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { api } from "../../../lib/api";
 import { LiveClock } from "@/components/LiveClock";
+import { getLocalOrderHistory } from "../../../lib/offline/db";
 
 export default function OrderConfirmationPage() {
   const params = useParams();
@@ -21,10 +22,73 @@ export default function OrderConfirmationPage() {
   useEffect(() => {
     async function loadOrder() {
       if (!orderId) return;
+
+      // 1. Check if this is an offline queued order
+      if (orderId.startsWith("cli_")) {
+        try {
+          const history = await getLocalOrderHistory();
+          const match = history.find((h: any) => h.id === orderId);
+          if (match) {
+            setOrder({
+              id: match.id,
+              order_number: match.order_number || `OFFLINE-${match.id.substring(4, 10).toUpperCase()}`,
+              table_number: match.table_number,
+              customer_name: match.customer_name,
+              customer_phone: match.customer_phone,
+              final_amount: match.total_amount,
+              payment_method: match.payment_method,
+              payment_status: "PENDING_AT_COUNTER",
+              order_status: match.sync_status === "SYNCED" ? "WAITING_APPROVAL" : "SAVED_LOCALLY",
+              sync_status: match.sync_status,
+              items: (match.items || []).map((i: any, idx: number) => ({
+                id: `off-item-${idx}`,
+                item_name: i.name,
+                quantity: i.quantity,
+                total_price: (i.price || 0) * (i.quantity || 1)
+              })),
+              created_at: match.created_at,
+              is_offline: true
+            });
+            setIsLoading(false);
+            return;
+          }
+        } catch (_) {}
+      }
+
+      // 2. Fetch from server
       try {
         const data = await api.getOrder(orderId);
         setOrder(data);
       } catch (err: any) {
+        // Fallback to local history
+        try {
+          const history = await getLocalOrderHistory();
+          const match = history.find((h: any) => h.id === orderId || h.server_order_id === orderId);
+          if (match) {
+            setOrder({
+              id: match.id,
+              order_number: match.order_number,
+              table_number: match.table_number,
+              customer_name: match.customer_name,
+              customer_phone: match.customer_phone,
+              final_amount: match.total_amount,
+              payment_method: match.payment_method,
+              payment_status: "PENDING_AT_COUNTER",
+              order_status: match.order_status,
+              sync_status: match.sync_status,
+              items: (match.items || []).map((i: any, idx: number) => ({
+                id: `off-item-${idx}`,
+                item_name: i.name,
+                quantity: i.quantity,
+                total_price: (i.price || 0) * (i.quantity || 1)
+              })),
+              created_at: match.created_at,
+              is_offline: true
+            });
+            setIsLoading(false);
+            return;
+          }
+        } catch (_) {}
         setError(err.message || "Unable to fetch order details.");
       } finally {
         setIsLoading(false);
@@ -67,8 +131,19 @@ export default function OrderConfirmationPage() {
           </div>
 
           <div>
+            {order.is_offline ? (
+              <div className="mb-4 p-3.5 bg-amber-50 border border-amber-300 rounded-2xl text-left space-y-1 shadow-sm">
+                <div className="flex items-center gap-2 text-amber-800 font-bold text-xs">
+                  <span className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+                  <span>Offline Stored Order — Stored Locally ({order.sync_status || "SAVED_LOCALLY"})</span>
+                </div>
+                <p className="text-[11px] text-slate-600 leading-relaxed">
+                  Your order has been captured securely on this device for Table {order.table_number}. The background sync engine will dispatch it to the restaurant floor terminal automatically when connection is restored.
+                </p>
+              </div>
+            ) : null}
             <span className="text-xs font-bold uppercase tracking-widest text-blue-600 block">
-              Order Confirmed &amp; Sent to Kitchen
+              {order.is_offline ? "Order Captured Offline" : "Order Confirmed & Sent to Kitchen"}
             </span>
             <h1 className="font-serif text-2xl sm:text-3xl font-bold text-slate-900 mt-1">
               Thank You for Dining with Us!

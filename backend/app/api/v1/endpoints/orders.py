@@ -35,12 +35,37 @@ async def create_order(req: OrderCreateRequest, db: Session = Depends(get_db)):
             user_role="CUSTOMER",
             order_id=order.id,
             updated_value=order.order_status.value,
-            details={"order_number": order.order_number, "final_amount": order.final_amount, "table": order.table_number}
+            details={
+                "order_number": order.order_number,
+                "final_amount": order.final_amount,
+                "table": order.table_number,
+                "client_order_id": order.client_order_id,
+                "sync_source": order.sync_source
+            }
         )
 
         return order
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+@router.post("/sync-batch", response_model=List[OrderResponse])
+async def sync_offline_orders_batch(
+    orders_req: List[OrderCreateRequest],
+    db: Session = Depends(get_db)
+):
+    """
+    Idempotent batch synchronization endpoint for offline queued orders.
+    Prevents duplicates using client_order_id / idempotency_key.
+    """
+    results = []
+    for req in orders_req:
+        try:
+            order = OrderService.create_order_from_cart(db, req)
+            results.append(order)
+        except Exception:
+            # Continue syncing remaining orders
+            continue
+    return results
 
 @router.get("/{identifier}", response_model=OrderResponse)
 def get_order_by_id_or_number(identifier: str, db: Session = Depends(get_db)):

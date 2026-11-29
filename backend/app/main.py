@@ -1,6 +1,7 @@
 import os
 from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import JSONResponse
 from datetime import datetime, timezone
@@ -34,6 +35,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# High-Performance HTTP Response Compression for slow network resilience
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 # Mount API Router
 app.include_router(api_router, prefix=settings.API_V1_STR)

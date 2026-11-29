@@ -74,7 +74,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [diningChannel, setDiningChannel] = useState<string>("DINE_IN");
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
-  // Initialize unique session ID
+  // Initialize unique session ID and load local cart cache
   useEffect(() => {
     let sid = localStorage.getItem("publiq_cart_session_id");
     if (!sid) {
@@ -82,9 +82,16 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       localStorage.setItem("publiq_cart_session_id", sid);
     }
     setSessionId(sid);
+
+    try {
+      const cached = localStorage.getItem("publiq_cached_cart");
+      if (cached) {
+        syncCartState(JSON.parse(cached), false);
+      }
+    } catch (_) {}
   }, []);
 
-  const syncCartState = (data: any) => {
+  const syncCartState = (data: any, persist = true) => {
     if (!data) return;
     setItems(data.items || []);
     setItemCount(data.item_count || 0);
@@ -102,6 +109,11 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setFinalAmount(data.final_amount || 0);
     if (data.dining_channel) {
       setDiningChannel(data.dining_channel);
+    }
+    if (persist) {
+      try {
+        localStorage.setItem("publiq_cached_cart", JSON.stringify(data));
+      } catch (_) {}
     }
   };
 
@@ -172,11 +184,30 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const clearCart = async () => {
+    try {
+      localStorage.removeItem("publiq_cached_cart");
+    } catch (_) {}
     if (!sessionId) return;
     setIsLoading(true);
     try {
       const res = await api.clearCart(sessionId);
       syncCartState(res);
+    } catch (_) {
+      // Clear local state even if offline
+      setItems([]);
+      setItemCount(0);
+      setSubtotal(0);
+      setFoodSubtotal(0);
+      setBeverageSubtotal(0);
+      setFoodFinal(0);
+      setBeverageFinal(0);
+      setCgst(0);
+      setSgst(0);
+      setTotalTax(0);
+      setPackagingFee(0);
+      setDeliveryFee(0);
+      setDiscountAmount(0);
+      setFinalAmount(0);
     } finally {
       setIsLoading(false);
     }

@@ -1,0 +1,63 @@
+{
+  "name": "PUBLIQ Bar & Restaurant — The Art of Gastronomy & Mixology",
+  "short_name": "PUBLIQ",
+  "description": "Experience culinary alchemy, bespoke mixology, and sophisticated dining at PUBLIQ. Works seamlessly offline and during network disruptions.",
+  "start_url": "/",
+  "id": "/",
+  "display": "standalone",
+  "background_color": "#0B111E",
+  "theme_color": "#D4AF37",
+  "orientation": "any",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo-badge.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Digital Menu",
+      "short_name": "Menu",
+      "description": "Explore gourmet dishes & signature cocktails",
+      "url": "/menu",
+      "icons": [{ "src": "/icon.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Waiter Terminal",
+      "short_name": "Steward",
+      "description": "Steward floor management & order dispatch",
+      "url": "/waiter",
+      "icons": [{ "src": "/icon.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Kitchen Display",
+      "short_name": "Kitchen",
+      "description": "Live KOT ticket fulfillment screen",
+      "url": "/admin/kot",
+      "icons": [{ "src": "/icon.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "My Cart",
+      "short_name": "Cart",
+      "description": "Review selections and table checkout",
+      "url": "/cart",
+      "icons": [{ "src": "/icon.png", "sizes": "192x192" }]
+    }
+  ],
+  "categories": ["food", "beverages", "lifestyle", "business"]
+}

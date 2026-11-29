@@ -13,6 +13,7 @@ import { useCart } from "../../context/CartContext";
 import { ProductDetailModal } from "../../components/ProductDetailModal";
 import { FALLBACK_MENU_CATEGORIES } from "../../lib/fallbackMenu";
 import { getMenuItemImage } from "../../lib/menuImages";
+import { cacheMenuCatalog, getCachedMenuCatalog } from "../../lib/offline/db";
 
 // Helper function for deterministic, authentic menu ratings per item (PUB-BUG-005)
 const getItemRating = (item: any): string => {
@@ -55,20 +56,39 @@ export default function MenuPage() {
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [addedNotice, setAddedNotice] = useState<string | null>(null);
 
-  // Load menu data from backend or fallback (Always preserves full master catalogue)
+  // Load menu data from backend or fallback with IndexedDB Cache-First resilience
   const loadMenu = async (manual = false) => {
     if (manual) setIsRefreshing(true);
+
+    // Instantaneous local render from IndexedDB
+    try {
+      const cached = await getCachedMenuCatalog();
+      if (cached.categories && cached.categories.length > 0) {
+        setCategories(cached.categories);
+        setIsLoading(false);
+      }
+    } catch (_) {}
+
     try {
       const data = await api.getMenu({
         include_unavailable: true, // Fetch complete data with availability flags
       });
       if (data && data.length > 0) {
         setCategories(data);
+        cacheMenuCatalog(data, []).catch(console.warn);
+      } else {
+        const cached = await getCachedMenuCatalog();
+        if (!cached.categories || cached.categories.length === 0) {
+          setCategories(FALLBACK_MENU_CATEGORIES);
+        }
+      }
+    } catch (err) {
+      const cached = await getCachedMenuCatalog();
+      if (cached.categories && cached.categories.length > 0) {
+        setCategories(cached.categories);
       } else {
         setCategories(FALLBACK_MENU_CATEGORIES);
       }
-    } catch (err) {
-      setCategories(FALLBACK_MENU_CATEGORIES);
     } finally {
       setIsLoading(false);
       if (manual) {

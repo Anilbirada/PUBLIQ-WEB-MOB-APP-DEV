@@ -217,6 +217,10 @@ class OrderCreateRequest(BaseModel):
     payment_method: PaymentMethodEnum
     # Age verification confirmation for alcohol
     age_verified: bool = False
+    # Offline sync & idempotency keys
+    client_order_id: Optional[str] = None
+    idempotency_key: Optional[str] = None
+    sync_source: Optional[str] = "CLOUD"
 
 class OrderItemSchema(BaseModel):
     id: str
@@ -274,6 +278,10 @@ class OrderResponse(BaseModel):
     customer_name: Optional[str]
     customer_phone: Optional[str]
     delivery_address: Optional[str]
+    client_order_id: Optional[str] = None
+    idempotency_key: Optional[str] = None
+    sync_status: Optional[str] = "SYNCED"
+    sync_source: Optional[str] = "CLOUD"
     created_at: datetime
     updated_at: datetime
     items: List[OrderItemSchema]

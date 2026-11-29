@@ -24,6 +24,7 @@ import {
   validateGuestPhone,
   validateSecurityPin
 } from "../../lib/paymentValidator";
+import { enqueueOfflineOrder, OfflineOrderRecord } from "../../lib/offline/db";
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -239,14 +240,60 @@ export default function CheckoutPage() {
       return;
     }
 
+    const activeTable = tableNumber || selectedTable || "01";
     setIsSubmitting(true);
     try {
       // Ensure guest session
       await ensureGuestSession();
 
-      const activeTable = tableNumber || selectedTable || "01";
+      const isOffline = typeof navigator !== "undefined" && !navigator.onLine;
 
-      // Submit Order to backend (DB creates order with status PLACED and PENDING payment)
+      if (isOffline) {
+        // Enqueue directly in IndexedDB for 100% offline resilience
+        const clientOrderId = `cli_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+        const offlineRecord: OfflineOrderRecord = {
+          client_order_id: clientOrderId,
+          created_at: new Date().toISOString(),
+          payload: {
+            session_id: sessionId,
+            outlet_id: outletId || "default-outlet",
+            dining_channel: "DINE_IN",
+            table_number: activeTable,
+            qr_session_id: sessionToken || null,
+            customer_name: customerName.trim(),
+            customer_phone: `+91${cleanPhone}`,
+            delivery_address: null,
+            special_instructions: specialInstructions.trim() || null,
+            payment_method: paymentMethod,
+            age_verified: ageConfirmed,
+            client_order_id: clientOrderId,
+            idempotency_key: `IDEMP-${clientOrderId}`,
+            sync_source: "OFFLINE_CLIENT_QUEUE"
+          },
+          items_preview: items.map((i: any) => ({
+            name: i.item_name || i.name || "Menu Dish",
+            quantity: i.quantity,
+            price: i.unit_price || i.price || 0,
+            department: i.is_alcohol ? "BAR" : "FOOD"
+          })),
+          table_number: activeTable,
+          customer_name: customerName.trim(),
+          customer_phone: `+91${cleanPhone}`,
+          total_amount: finalAmount || (subtotal + cgst + sgst),
+          payment_method: paymentMethod,
+          sync_status: "SAVED_LOCALLY",
+          retry_count: 0
+        };
+
+        await enqueueOfflineOrder(offlineRecord);
+        clearCart();
+        clearTableSession();
+        router.push(`/order-confirmation/${clientOrderId}`);
+        return;
+      }
+
+      // Online flow with client UUID & Idempotency Key
+      const clientOrderId = `cli_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
       const orderPayload = {
         session_id: sessionId,
         outlet_id: outletId || "default-outlet",
@@ -259,6 +306,9 @@ export default function CheckoutPage() {
         special_instructions: specialInstructions.trim() || null,
         payment_method: paymentMethod,
         age_verified: ageConfirmed,
+        client_order_id: clientOrderId,
+        idempotency_key: `IDEMP-${clientOrderId}`,
+        sync_source: "CLOUD"
       };
 
       const order = await api.createOrder(orderPayload);
@@ -279,6 +329,48 @@ export default function CheckoutPage() {
       const randOtp = Math.floor(100000 + Math.random() * 900000).toString();
       setIssuedOtp(randOtp);
     } catch (err: any) {
+      // If network dropped during fetch, save to offline queue safely!
+      if (!navigator.onLine || err?.message?.includes("Failed to fetch") || err?.message?.includes("NetworkError")) {
+        const fallbackClientId = `cli_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+        const offlineRecord: OfflineOrderRecord = {
+          client_order_id: fallbackClientId,
+          created_at: new Date().toISOString(),
+          payload: {
+            session_id: sessionId,
+            outlet_id: outletId || "default-outlet",
+            dining_channel: "DINE_IN",
+            table_number: activeTable,
+            qr_session_id: sessionToken || null,
+            customer_name: customerName.trim(),
+            customer_phone: `+91${cleanPhone}`,
+            delivery_address: null,
+            special_instructions: specialInstructions.trim() || null,
+            payment_method: paymentMethod,
+            age_verified: ageConfirmed,
+            client_order_id: fallbackClientId,
+            idempotency_key: `IDEMP-${fallbackClientId}`,
+            sync_source: "OFFLINE_CLIENT_QUEUE"
+          },
+          items_preview: items.map((i: any) => ({
+            name: i.item_name || i.name || "Menu Dish",
+            quantity: i.quantity,
+            price: i.unit_price || i.price || 0,
+            department: i.is_alcohol ? "BAR" : "FOOD"
+          })),
+          table_number: activeTable,
+          customer_name: customerName.trim(),
+          customer_phone: `+91${cleanPhone}`,
+          total_amount: finalAmount || (subtotal + cgst + sgst),
+          payment_method: paymentMethod,
+          sync_status: "SAVED_LOCALLY",
+          retry_count: 0
+        };
+        await enqueueOfflineOrder(offlineRecord);
+        clearCart();
+        clearTableSession();
+        router.push(`/order-confirmation/${fallbackClientId}`);
+        return;
+      }
       setErrorMessage(err.message || "Failed to submit order. Please try again.");
     } finally {
       setIsSubmitting(false);

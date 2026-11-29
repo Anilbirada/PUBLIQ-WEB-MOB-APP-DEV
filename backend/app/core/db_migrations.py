@@ -18,7 +18,11 @@ def run_db_migrations():
                 ("food_prepared_at", "DATETIME"),
                 ("bar_admin_id", "VARCHAR(36)"),
                 ("bar_admin_name", "VARCHAR(100)"),
-                ("bar_prepared_at", "DATETIME")
+                ("bar_prepared_at", "DATETIME"),
+                ("client_order_id", "VARCHAR(64)"),
+                ("idempotency_key", "VARCHAR(64)"),
+                ("sync_status", "VARCHAR(30) DEFAULT 'SYNCED'"),
+                ("sync_source", "VARCHAR(30) DEFAULT 'CLOUD'")
             ]
             
             # Check existing columns in orders

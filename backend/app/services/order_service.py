@@ -24,6 +24,16 @@ class OrderService:
 
     @staticmethod
     def create_order_from_cart(db: Session, req: OrderCreateRequest) -> Order:
+        # 0. Check Server-Side Idempotency to prevent duplicate orders & payments
+        if req.client_order_id:
+            existing = db.query(Order).filter(Order.client_order_id == req.client_order_id).first()
+            if existing:
+                return existing
+        if req.idempotency_key:
+            existing = db.query(Order).filter(Order.idempotency_key == req.idempotency_key).first()
+            if existing:
+                return existing
+
         # 1. Fetch Cart and Calculate Valid Financials
         cart = db.query(Cart).filter(Cart.session_id == req.session_id).first()
         if not cart or not cart.items:
@@ -141,7 +151,11 @@ class OrderService:
             special_instructions=req.special_instructions,
             customer_name=req.customer_name,
             customer_phone=req.customer_phone,
-            delivery_address=req.delivery_address
+            delivery_address=req.delivery_address,
+            client_order_id=req.client_order_id,
+            idempotency_key=req.idempotency_key,
+            sync_status="SYNCED",
+            sync_source=req.sync_source or "CLOUD"
         )
         db.add(order)
         db.flush()  # populate order.id

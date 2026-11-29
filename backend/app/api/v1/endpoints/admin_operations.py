@@ -270,6 +270,19 @@ def dispense_drink(payload: dict, db: Session = Depends(get_db)):
         )
         db.add(tx)
 
+    # Immutable activity audit logging for bar dispense
+    AuditService.record(
+        db=db,
+        action="BAR_DISPENSE_DRINK",
+        entity_type="ORDER",
+        entity_id=order_id or "BAR",
+        user_name=steward_name or "Head Mixologist",
+        user_role="BAR_ADMIN",
+        order_id=order_id,
+        details={"volume_ml": volume_ml, "item_name": item_name or "Beverages", "liquor_id": liquor.id if liquor else None},
+        commit=False
+    )
+
     db.commit()
     return {
         "success": True, 

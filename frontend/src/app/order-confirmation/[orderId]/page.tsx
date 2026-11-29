@@ -152,8 +152,8 @@ export default function OrderConfirmationPage() {
               ))}
             </div>
             <div className="pt-2 border-t border-slate-200 flex justify-between font-bold text-sm text-slate-900">
-              <span>Final Total Paid:</span>
-              <span className="font-serif text-blue-700">₹{order.final_amount}</span>
+              <span>{order.payment_status === "PAID" ? "Final Total Paid:" : "Total Payable at Table / Counter:"}</span>
+              <span className="font-serif text-blue-700">₹{Number(order.final_amount).toFixed(2)}</span>
             </div>
           </div>
 

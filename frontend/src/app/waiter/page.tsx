@@ -745,19 +745,19 @@ export default function WaiterMobileApp() {
   // If Not Authenticated -> Show Steward PIN Login Screen
   if (!token) {
     return (
-      <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
-        <div className="w-full max-w-sm bg-white border border-slate-200 rounded-3xl p-6 shadow-xl flex flex-col items-center">
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
+        <div className="w-full max-w-sm bg-[#0F172A] border border-slate-700/80 rounded-3xl p-6 shadow-2xl flex flex-col items-center">
           {/* Official PUBLIQ Luxury Crest Logo */}
           <div className="flex items-center justify-center mb-4">
             <img 
               src="/logo.png?v=7" 
               alt="PUBLIQ" 
-              className="h-16 sm:h-20 w-auto object-contain drop-shadow-sm" 
+              className="h-16 sm:h-20 w-auto object-contain drop-shadow-md" 
             />
           </div>
 
           <span className="text-[10px] font-bold tracking-[0.3em] text-[#D4AF37] uppercase">PUBLIQ HARAGADDE</span>
-          <h1 className="text-xl font-bold tracking-[0.2em] text-slate-800 uppercase mt-0.5">PUBLIQ STEWARD</h1>
+          <h1 className="text-xl font-bold tracking-[0.2em] text-white uppercase mt-0.5">PUBLIQ STEWARD</h1>
           <p className="text-[11px] text-slate-400 tracking-wider uppercase mt-1 mb-5 font-semibold">Service Steward Mobile App</p>
 
           <p className="text-xs text-slate-300 font-medium mb-3">Enter 4-Digit Employee PIN</p>
@@ -787,7 +787,7 @@ export default function WaiterMobileApp() {
                 key={k}
                 onClick={() => handleNumpad(k)}
                 disabled={isLoggingIn}
-                className="h-14 rounded-2xl bg-slate-50 hover:bg-[#1E2B45] active:scale-95 text-lg font-bold text-white border border-slate-200 transition-all flex items-center justify-center shadow-md"
+                className="h-14 rounded-2xl bg-slate-800/90 hover:bg-[#1E2B45] active:scale-95 text-xl font-black text-amber-400 border border-slate-700 transition-all flex items-center justify-center shadow-md cursor-pointer"
               >
                 {k}
               </button>
@@ -1381,151 +1381,159 @@ export default function WaiterMobileApp() {
               </div>
 
               {pendingOrders.length === 0 ? (
-                <div className="text-center py-16 bg-white rounded-2xl border border-slate-200">
+                <div className="text-center py-16 bg-slate-900 rounded-2xl border border-slate-800">
                   <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto mb-2" />
                   <p className="text-sm font-bold text-white">All Clear</p>
                   <p className="text-xs text-slate-400 mt-1">No customer QR orders currently waiting for approval.</p>
                 </div>
               ) : (
-                pendingOrders.map(order => (
-                  <div key={order.order_id} className="bg-white border border-[#D4AF37] rounded-2xl p-4 shadow-xl space-y-3">
-                    <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-                      <div>
-                        <span className="text-base font-black text-[#D4AF37]">TABLE {order.table_number}</span>
-                        <p className="text-[10px] font-mono text-slate-400">{order.order_number}</p>
-                      </div>
-                      <span className="text-lg font-black text-white">₹{order.final_amount.toFixed(2)}</span>
-                    </div>
+                pendingOrders.map(order => {
+                  const barOrDrinkItems = (order.drink_items && order.drink_items.length > 0) 
+                    ? order.drink_items 
+                    : (order.bar_items && order.bar_items.length > 0) 
+                    ? order.bar_items 
+                    : [];
 
-                    <p className="text-xs text-slate-300">
-                      Guest: <span className="font-semibold text-white">{order.customer_name}</span> {order.customer_phone ? `(${order.customer_phone})` : ""}
-                    </p>
-
-                    {order.special_instructions && (
-                      <div className="bg-amber-950/40 border-l-2 border-amber-500 p-2 rounded text-[11px] text-amber-300 font-medium">
-                        Note: {order.special_instructions}
-                      </div>
-                    )}
-
-                    {/* Food Items */}
-                    {order.food_items && order.food_items.length > 0 && (
-                      <div className="space-y-1">
-                        <div className="flex justify-between items-center">
-                          <p className="text-[10px] font-bold text-amber-700 uppercase tracking-wider">🍳 Kitchen Dishes ({order.food_items.length}) • Owner: Ramesh S P</p>
-                          {order.food_status === "ACCEPTED" ? (
-                            <span className="text-[10px] text-emerald-400 font-bold">✓ IN KITCHEN</span>
-                          ) : order.food_status === "REJECTED" ? (
-                            <span className="text-[10px] text-rose-400 font-bold">✕ REJECTED</span>
-                          ) : (
-                            <div className="flex gap-1">
-                              <button
-                                onClick={() => handleDepartmentApproval(order.order_id, "FOOD", "ACCEPT")}
-                                className="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold"
-                              >
-                                Accept Food
-                              </button>
-                              <button
-                                onClick={() => handleDepartmentApproval(order.order_id, "FOOD", "REJECT", "Unavailable")}
-                                className="px-2 py-0.5 rounded bg-rose-900 hover:bg-rose-800 text-rose-300 text-[10px] font-bold"
-                              >
-                                Reject
-                              </button>
-                            </div>
-                          )}
+                  return (
+                    <div key={order.order_id} className="bg-slate-900 border border-[#D4AF37] rounded-2xl p-4 shadow-xl space-y-3">
+                      <div className="flex items-center justify-between border-b border-slate-700/80 pb-2">
+                        <div>
+                          <span className="text-base font-black text-[#D4AF37]">TABLE {order.table_number}</span>
+                          <p className="text-[10px] font-mono text-slate-400">{order.order_number}</p>
                         </div>
-                        {order.food_items.map((fi: any) => (
-                          <div key={fi.id} className="flex justify-between items-center text-xs py-1 border-b border-slate-200/40">
-                            <span className="text-slate-200">
-                              <span className="text-[#D4AF37] font-bold">{fi.quantity}x</span> {fi.item_name}
-                              {fi.item_status === "REJECTED" && (
-                                <span className="ml-2 text-[10px] text-rose-400 font-bold">(REJECTED)</span>
-                              )}
-                            </span>
-                            <div className="flex items-center gap-2">
-                              <span className="text-slate-400">₹{fi.total_price.toFixed(2)}</span>
-                              {fi.item_status !== "REJECTED" && (
-                                <button
-                                  onClick={() => handleRejectOrderItem(order.order_id, fi.id, fi.item_name)}
-                                  className="text-[9px] font-bold text-rose-400 hover:text-rose-200 px-1.5 py-0.5 rounded border border-rose-800/60 hover:bg-rose-950"
-                                  title="Reject Item with Reason"
-                                >
-                                  Reject Item
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                        ))}
+                        <span className="text-lg font-black text-amber-400">₹{order.final_amount.toFixed(2)}</span>
                       </div>
-                    )}
 
-                    {/* Drink Items */}
-                    {order.drink_items && order.drink_items.length > 0 && (
-                      <div className="space-y-1 pt-1 border-t border-slate-200/60">
-                        <div className="flex justify-between items-center">
-                          <p className="text-[10px] font-bold text-blue-700 uppercase tracking-wider">🍸 Artisan Bar Drinks ({order.drink_items.length}) • Owner: Anil</p>
-                          {order.beverage_status === "ACCEPTED" ? (
-                            <span className="text-[10px] text-[#38BDF8] font-bold">✓ IN BAR</span>
-                          ) : order.beverage_status === "REJECTED" ? (
-                            <span className="text-[10px] text-rose-400 font-bold">✕ REJECTED</span>
-                          ) : (
-                            <div className="flex gap-1">
-                              <button
-                                onClick={() => handleDepartmentApproval(order.order_id, "BEVERAGE", "ACCEPT")}
-                                className="px-2 py-0.5 rounded bg-[#38BDF8] hover:bg-sky-400 text-black text-[10px] font-bold"
-                              >
-                                Accept Drinks
-                              </button>
-                              <button
-                                onClick={() => handleDepartmentApproval(order.order_id, "BEVERAGE", "REJECT", "Unavailable")}
-                                className="px-2 py-0.5 rounded bg-rose-900 hover:bg-rose-800 text-rose-300 text-[10px] font-bold"
-                              >
-                                Reject
-                              </button>
-                            </div>
-                          )}
+                      <p className="text-xs text-slate-300">
+                        Guest: <span className="font-semibold text-white">{order.customer_name}</span> {order.customer_phone ? `(${order.customer_phone})` : ""}
+                      </p>
+
+                      {order.special_instructions && (
+                        <div className="bg-amber-950/40 border-l-2 border-amber-500 p-2 rounded text-[11px] text-amber-300 font-medium">
+                          Note: {order.special_instructions}
                         </div>
-                        {order.drink_items.map((di: any) => (
-                          <div key={di.id} className="flex justify-between items-center text-xs py-1 border-b border-slate-200/40">
-                            <span className="text-slate-200">
-                              <span className="text-[#38BDF8] font-bold">{di.quantity}x</span> {di.item_name} ({di.variant_name || "Standard"})
-                              {di.item_status === "REJECTED" && (
-                                <span className="ml-2 text-[10px] text-rose-400 font-bold">(REJECTED)</span>
-                              )}
-                            </span>
-                            <div className="flex items-center gap-2">
-                              <span className="text-slate-400">₹{di.total_price.toFixed(2)}</span>
-                              {di.item_status !== "REJECTED" && (
-                                <button
-                                  onClick={() => handleRejectOrderItem(order.order_id, di.id, di.item_name)}
-                                  className="text-[9px] font-bold text-rose-400 hover:text-rose-200 px-1.5 py-0.5 rounded border border-rose-800/60 hover:bg-rose-950"
-                                  title="Reject Drink Item with Reason"
-                                >
-                                  Reject Item
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
+                      )}
 
-                    {/* Action Buttons */}
-                    <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200">
-                      <button
-                        onClick={() => handleRejectOrder(order.order_id)}
-                        className="py-2.5 rounded-xl bg-rose-950/80 border border-rose-800 text-rose-300 text-xs font-bold hover:bg-rose-900"
-                      >
-                        ✕ REJECT
-                      </button>
-                      <button
-                        onClick={() => handleAcceptOrder(order.order_id)}
-                        className="py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 text-white text-xs font-black tracking-wider hover:opacity-95 shadow-md shadow-emerald-600/30"
-                      >
-                        ✓ ACCEPT & DISPATCH
-                      </button>
+                      {/* Food Items */}
+                      {order.food_items && order.food_items.length > 0 && (
+                        <div className="space-y-1">
+                          <div className="flex justify-between items-center">
+                            <p className="text-[10px] font-bold text-amber-400 uppercase tracking-wider">🍳 Kitchen Dishes ({order.food_items.length}) • Owner: Ramesh S P</p>
+                            {order.food_status === "ACCEPTED" ? (
+                              <span className="text-[10px] text-emerald-400 font-bold">✓ IN KITCHEN</span>
+                            ) : order.food_status === "REJECTED" ? (
+                              <span className="text-[10px] text-rose-400 font-bold">✕ REJECTED</span>
+                            ) : (
+                              <div className="flex gap-1">
+                                <button
+                                  onClick={() => handleDepartmentApproval(order.order_id, "FOOD", "ACCEPT")}
+                                  className="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold"
+                                >
+                                  Accept Food
+                                </button>
+                                <button
+                                  onClick={() => handleDepartmentApproval(order.order_id, "FOOD", "REJECT", "Unavailable")}
+                                  className="px-2 py-0.5 rounded bg-rose-900 hover:bg-rose-800 text-rose-300 text-[10px] font-bold"
+                                >
+                                  Reject
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                          {order.food_items.map((fi: any) => (
+                            <div key={fi.id} className="flex justify-between items-center text-xs py-1 border-b border-slate-800">
+                              <span className="text-slate-200">
+                                <span className="text-[#D4AF37] font-bold">{fi.quantity}x</span> {fi.item_name}
+                                {fi.item_status === "REJECTED" && (
+                                  <span className="ml-2 text-[10px] text-rose-400 font-bold">(REJECTED)</span>
+                                )}
+                              </span>
+                              <div className="flex items-center gap-2">
+                                <span className="text-slate-400">₹{fi.total_price.toFixed(2)}</span>
+                                {fi.item_status !== "REJECTED" && (
+                                  <button
+                                    onClick={() => handleRejectOrderItem(order.order_id, fi.id, fi.item_name)}
+                                    className="text-[9px] font-bold text-rose-400 hover:text-rose-200 px-1.5 py-0.5 rounded border border-rose-800/60 hover:bg-rose-950"
+                                    title="Reject Item with Reason"
+                                  >
+                                    Reject Item
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Drink Items */}
+                      {barOrDrinkItems.length > 0 && (
+                        <div className="space-y-1 pt-1 border-t border-slate-700/80">
+                          <div className="flex justify-between items-center">
+                            <p className="text-[10px] font-bold text-sky-400 uppercase tracking-wider">🍸 Artisan Bar Drinks ({barOrDrinkItems.length}) • Owner: Anil</p>
+                            {order.beverage_status === "ACCEPTED" ? (
+                              <span className="text-[10px] text-[#38BDF8] font-bold">✓ IN BAR</span>
+                            ) : order.beverage_status === "REJECTED" ? (
+                              <span className="text-[10px] text-rose-400 font-bold">✕ REJECTED</span>
+                            ) : (
+                              <div className="flex gap-1">
+                                <button
+                                  onClick={() => handleDepartmentApproval(order.order_id, "BEVERAGE", "ACCEPT")}
+                                  className="px-2 py-0.5 rounded bg-[#38BDF8] hover:bg-sky-400 text-black text-[10px] font-bold"
+                                >
+                                  Accept Drinks
+                                </button>
+                                <button
+                                  onClick={() => handleDepartmentApproval(order.order_id, "BEVERAGE", "REJECT", "Unavailable")}
+                                  className="px-2 py-0.5 rounded bg-rose-900 hover:bg-rose-800 text-rose-300 text-[10px] font-bold"
+                                >
+                                  Reject
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                          {barOrDrinkItems.map((di: any) => (
+                            <div key={di.id} className="flex justify-between items-center text-xs py-1 border-b border-slate-800">
+                              <span className="text-slate-200">
+                                <span className="text-[#38BDF8] font-bold">{di.quantity}x</span> {di.item_name} ({di.variant_name || "Standard"})
+                                {di.item_status === "REJECTED" && (
+                                  <span className="ml-2 text-[10px] text-rose-400 font-bold">(REJECTED)</span>
+                                )}
+                              </span>
+                              <div className="flex items-center gap-2">
+                                <span className="text-slate-400">₹{di.total_price.toFixed(2)}</span>
+                                {di.item_status !== "REJECTED" && (
+                                  <button
+                                    onClick={() => handleRejectOrderItem(order.order_id, di.id, di.item_name)}
+                                    className="text-[9px] font-bold text-rose-400 hover:text-rose-200 px-1.5 py-0.5 rounded border border-rose-800/60 hover:bg-rose-950"
+                                    title="Reject Drink Item with Reason"
+                                  >
+                                    Reject Item
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Action Buttons */}
+                      <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-700/80">
+                        <button
+                          onClick={() => handleRejectOrder(order.order_id)}
+                          className="py-2.5 rounded-xl bg-rose-950/80 border border-rose-800 text-rose-300 text-xs font-bold hover:bg-rose-900"
+                        >
+                          ✕ REJECT
+                        </button>
+                        <button
+                          onClick={() => handleAcceptOrder(order.order_id)}
+                          className="py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 text-white text-xs font-black tracking-wider hover:opacity-95 shadow-md shadow-emerald-600/30"
+                        >
+                          ✓ ACCEPT & DISPATCH
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           )}
@@ -1547,14 +1555,14 @@ export default function WaiterMobileApp() {
               </div>
 
               {livePrepOrders.length === 0 ? (
-                <div className="text-center py-16 bg-white rounded-2xl border border-slate-200">
+                <div className="text-center py-16 bg-slate-900 rounded-2xl border border-slate-800">
                   <Utensils className="w-10 h-10 text-slate-500 mx-auto mb-2" />
                   <p className="text-sm font-bold text-white">No Orders in Preparation</p>
                   <p className="text-xs text-slate-400 mt-1">All kitchen and bar tickets have been served.</p>
                 </div>
               ) : (
                 livePrepOrders.map(ord => (
-                  <div key={ord.order_id} className={`p-4 rounded-2xl border space-y-3 ${ord.status === "READY" ? "bg-blue-50/50 border-emerald-500" : "bg-white border-slate-200"}`}>
+                  <div key={ord.order_id} className={`p-4 rounded-2xl border space-y-3 ${ord.status === "READY" ? "bg-slate-900 border-emerald-500 shadow-emerald-950/30 shadow-lg" : "bg-slate-900 border-slate-700/80 shadow-md"}`}>
                     <div className="flex items-center justify-between">
                       <div>
                         <span className="text-base font-black text-[#D4AF37]">TABLE {ord.table_number}</span>
@@ -1569,14 +1577,14 @@ export default function WaiterMobileApp() {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl text-[11px]">
+                    <div className="grid grid-cols-2 gap-2 bg-slate-800/90 p-2.5 rounded-xl text-[11px] border border-slate-700/60">
                       <div>
                         <span className="text-[9px] text-slate-400 uppercase block font-bold">Kitchen KDS</span>
-                        <span className="text-white font-semibold">{ord.food_status}</span>
+                        <span className="text-amber-400 font-bold">{ord.food_status}</span>
                       </div>
                       <div>
                         <span className="text-[9px] text-slate-400 uppercase block font-bold">Bar Dispense</span>
-                        <span className="text-white font-semibold">{ord.beverage_status}</span>
+                        <span className="text-sky-400 font-bold">{ord.beverage_status}</span>
                       </div>
                     </div>
 
@@ -1781,21 +1789,21 @@ export default function WaiterMobileApp() {
                         onClick={() => fetchBillForTable(pt.table_number)}
                         className={`p-2.5 rounded-xl border text-left transition-all ${
                           billTableNum === pt.table_number 
-                            ? "bg-[#D4AF37] text-black border-[#D4AF37] shadow-lg" 
-                            : "bg-white text-white border-amber-800/40 hover:border-[#D4AF37]"
+                            ? "bg-[#D4AF37] text-slate-950 font-black border-[#D4AF37] shadow-lg" 
+                            : "bg-slate-900/90 text-slate-100 border border-slate-700/80 hover:border-amber-400"
                         }`}
                       >
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-black">Table {pt.table_number}</span>
-                          <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded ${
-                            billTableNum === pt.table_number ? "bg-blue-600 text-white" : "bg-amber-100 text-amber-800"
+                          <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${
+                            billTableNum === pt.table_number ? "bg-black text-amber-300" : "bg-amber-950/80 text-amber-300 border border-amber-800/60"
                           }`}>
                             {pt.order_status}
                           </span>
                         </div>
                         <div className="mt-1 flex items-center justify-between">
                           <span className="text-[10px] opacity-80 truncate max-w-[80px]">{pt.customer_name}</span>
-                          <span className="text-xs font-black">₹{pt.final_amount.toFixed(0)}</span>
+                          <span className="text-xs font-black text-amber-400">₹{pt.final_amount.toFixed(0)}</span>
                         </div>
                       </button>
                     ))}
@@ -1819,8 +1827,8 @@ export default function WaiterMobileApp() {
                           isSelected
                             ? "bg-[#D4AF37] text-black border-[#D4AF37] shadow-md"
                             : t.is_occupied
-                            ? "bg-slate-50 text-amber-300 border-amber-600/40"
-                            : "bg-white text-slate-400 border-slate-200 hover:border-slate-200"
+                            ? "bg-slate-800 text-amber-300 border-amber-600/40"
+                            : "bg-slate-900 text-slate-400 border-slate-700 hover:border-slate-500"
                         }`}
                       >
                         <span>T-{t.table_number}</span>
@@ -1832,7 +1840,7 @@ export default function WaiterMobileApp() {
               </div>
 
               {!billPreview ? (
-                <div className="text-center py-12 bg-white rounded-2xl border border-slate-200">
+                <div className="text-center py-12 bg-slate-900 rounded-2xl border border-slate-800">
                   <CreditCard className="w-10 h-10 text-slate-500 mx-auto mb-2" />
                   <p className="text-sm font-bold text-white">No Unsettled Order on Table {billTableNum}</p>
                   <p className="text-xs text-slate-400 mt-1 max-w-xs mx-auto">
@@ -1840,7 +1848,7 @@ export default function WaiterMobileApp() {
                   </p>
                 </div>
               ) : (
-                <div className="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 shadow-xl">
+                <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3 shadow-xl">
                   {/* Bill Header */}
                   <div className="border-b border-slate-200 pb-2.5 flex items-center justify-between">
                     <div>
@@ -2129,9 +2137,14 @@ export default function WaiterMobileApp() {
 
                     <div className="bg-white p-3 rounded-2xl mx-auto shadow-sm border border-slate-200">
                       <img 
-                        src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(qrPayload.food_qr.upi_string)}`}
+                        src={qrPayload.food_qr.qr_image_url || "/images/publiq/upi/ramesh_food_phonepe_qr.jpg"}
                         alt="Food Payment UPI QR"
-                        className="w-40 h-40 mx-auto"
+                        className="w-40 h-40 mx-auto object-contain"
+                        onError={(e) => {
+                          const target = e.target as HTMLImageElement;
+                          target.onerror = null;
+                          target.src = "/images/publiq/upi/ramesh_food_phonepe_qr.jpg";
+                        }}
                       />
                     </div>
 
@@ -2157,9 +2170,14 @@ export default function WaiterMobileApp() {
 
                     <div className="bg-white p-3 rounded-2xl mx-auto shadow-sm border border-slate-200">
                       <img 
-                        src={`https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(qrPayload.beverage_qr.upi_string)}`}
+                        src={qrPayload.beverage_qr.qr_image_url || "/images/publiq/upi/anil_bar_phonepe_qr.jpg"}
                         alt="Bar Payment UPI QR"
-                        className="w-40 h-40 mx-auto"
+                        className="w-40 h-40 mx-auto object-contain"
+                        onError={(e) => {
+                          const target = e.target as HTMLImageElement;
+                          target.onerror = null;
+                          target.src = "/images/publiq/upi/anil_bar_phonepe_qr.jpg";
+                        }}
                       />
                     </div>
 
@@ -2173,9 +2191,9 @@ export default function WaiterMobileApp() {
                 <div className="space-y-3">
                   <div className="bg-white p-4 rounded-2xl mx-auto inline-block shadow-md border border-slate-200">
                     <img 
-                      src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(qrPayload.upi_string)}`}
+                      src={qrPayload.qr_image_url || "/images/publiq/upi/ramesh_food_phonepe_qr.jpg"}
                       alt="UPI QR Code"
-                      className="w-44 h-44 mx-auto"
+                      className="w-44 h-44 mx-auto object-contain"
                     />
                   </div>
                   <div className="text-xs text-slate-600 font-mono space-y-0.5">
@@ -2216,9 +2234,9 @@ export default function WaiterMobileApp() {
                 <div className="flex items-center justify-center mb-1">
                   <img src="/logo.png?v=7" alt="PUBLIQ" className="h-12 w-auto object-contain" />
                 </div>
-                <h3 className="text-sm font-black text-slate-900">{generatedInvoice.outlet_name}</h3>
-                <p className="text-[10px] text-slate-500">{generatedInvoice.legal_name}</p>
-                <p className="text-[9px] text-slate-500 font-mono">GSTIN: {generatedInvoice.gstin} • SAC: {generatedInvoice.sac_code}</p>
+                <h3 className="text-sm font-black text-slate-900">{generatedInvoice.business_name || generatedInvoice.outlet_name || "PUBLIQ BAR & RESTAURANT"}</h3>
+                <p className="text-[10px] text-slate-500">{generatedInvoice.owner_name ? `Proprietor: ${generatedInvoice.owner_name}` : generatedInvoice.legal_name || "PUBLIQ HOSPITALITY LLP"}</p>
+                <p className="text-[9px] text-slate-500 font-mono">GSTIN: {generatedInvoice.gstin || "29AABCP1234F1Z5"} • SAC: {generatedInvoice.sac_code || "996331"}</p>
               </div>
 
               <div className="bg-slate-50 border border-slate-200 p-2.5 rounded-xl space-y-1 text-[11px]">
@@ -2228,11 +2246,15 @@ export default function WaiterMobileApp() {
                 </div>
                 <div className="flex justify-between text-slate-600">
                   <span>Date &amp; Time:</span>
-                  <span>{generatedInvoice.invoice_date}</span>
+                  <span>
+                    {generatedInvoice.created_at
+                      ? new Date(generatedInvoice.created_at.endsWith("Z") ? generatedInvoice.created_at : `${generatedInvoice.created_at}Z`).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })
+                      : generatedInvoice.invoice_date || new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })} (IST)
+                  </span>
                 </div>
                 <div className="flex justify-between text-slate-600">
                   <span>Table / Steward:</span>
-                  <span>Table {generatedInvoice.table_number} • {generatedInvoice.waiter_name}</span>
+                  <span>Table {generatedInvoice.table_number} • {generatedInvoice.waiter_name || "Steward Raju"}</span>
                 </div>
                 <div className="flex justify-between text-slate-600">
                   <span>Guest Name:</span>
@@ -2242,7 +2264,7 @@ export default function WaiterMobileApp() {
 
               {/* Invoice Line Items */}
               <div className="space-y-1 text-xs max-h-36 overflow-y-auto pr-1">
-                {(generatedInvoice.items || billPreview?.items || []).map((it: any) => (
+                {(generatedInvoice.items_json || generatedInvoice.items || billPreview?.items || []).map((it: any) => (
                   <div key={it.id || it.item_name} className="flex justify-between py-0.5 border-b border-slate-200/60">
                     <span className="text-slate-700">{it.quantity}x {it.item_name}</span>
                     <span className="text-slate-900 font-medium">₹{(it.total_price || 0).toFixed(2)}</span>

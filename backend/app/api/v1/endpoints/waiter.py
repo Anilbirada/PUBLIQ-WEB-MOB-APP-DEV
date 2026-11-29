@@ -399,6 +399,20 @@ def get_pending_qr_orders(
                     "rejection_reason": it.rejection_reason
                 } for it in bar_items
             ],
+            "drink_items": [
+                {
+                    "id": it.id,
+                    "item_name": it.item_name,
+                    "department": it.department or "BEVERAGE",
+                    "item_status": it.item_status or "PENDING",
+                    "quantity": it.quantity,
+                    "variant_name": it.variant_name,
+                    "unit_price": it.unit_price,
+                    "total_price": it.total_price,
+                    "special_request": it.special_request,
+                    "rejection_reason": it.rejection_reason
+                } for it in bar_items
+            ],
             "beverage_items": [
                 {
                     "id": it.id,
@@ -1668,6 +1682,10 @@ async def settle_waiter_payment(payload: Dict[str, Any] = Body(...), db: Session
     audit = AuditLog(
         entity_type="BILL",
         entity_id=bill.id,
+        user_name=waiter_name or "Steward Raju",
+        user_role="WAITER",
+        order_id=order.id,
+        invoice_id=bill.id,
         action="WAITER_SETTLED_BILL",
         details={
             "bill_number": bill_number,

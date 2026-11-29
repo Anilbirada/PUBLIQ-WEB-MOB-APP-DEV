@@ -47,7 +47,7 @@ export default function MenuPage() {
   const [activeMenuTab, setActiveMenuTab] = useState<"FOOD" | "DRINKS">("FOOD");
   const [categories, setCategories] = useState<any[]>(FALLBACK_MENU_CATEGORIES);
   const [selectedCategorySlug, setSelectedCategorySlug] = useState<string>("all");
-  const [vegOnly, setVegOnly] = useState<boolean>(false);
+  const [dietaryFilter, setDietaryFilter] = useState<"ALL" | "VEG" | "NON_VEG">("ALL");
   const [availableOnly, setAvailableOnly] = useState<boolean>(true); // Scanned QR code customers default to available-only
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedProduct, setSelectedProduct] = useState<any | null>(null);
@@ -55,7 +55,7 @@ export default function MenuPage() {
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [addedNotice, setAddedNotice] = useState<string | null>(null);
 
-  // Load menu data from backend or fallback (Always preserves full 310+ item master catalogue)
+  // Load menu data from backend or fallback (Always preserves full master catalogue)
   const loadMenu = async (manual = false) => {
     if (manual) setIsRefreshing(true);
     try {
@@ -63,27 +63,7 @@ export default function MenuPage() {
         include_unavailable: true, // Fetch complete data with availability flags
       });
       if (data && data.length > 0) {
-        // Robust merge: Never discard fallback categories that have items!
-        const merged = [...FALLBACK_MENU_CATEGORIES];
-        data.forEach((serverCat: any) => {
-          if (!serverCat.items || serverCat.items.length === 0) return;
-          const idx = merged.findIndex(m => m.slug === serverCat.slug || m.id === serverCat.id);
-          if (idx !== -1) {
-            const existingItems = [...(merged[idx].items || [])];
-            serverCat.items.forEach((sItem: any) => {
-              const itemIdx = existingItems.findIndex(e => e.id === sItem.id || (e.name && sItem.name && e.name.toLowerCase() === sItem.name.toLowerCase()));
-              if (itemIdx !== -1) {
-                existingItems[itemIdx] = { ...existingItems[itemIdx], ...sItem };
-              } else {
-                existingItems.push(sItem);
-              }
-            });
-            merged[idx] = { ...merged[idx], ...serverCat, items: existingItems };
-          } else {
-            merged.push(serverCat);
-          }
-        });
-        setCategories(merged);
+        setCategories(data);
       } else {
         setCategories(FALLBACK_MENU_CATEGORIES);
       }
@@ -138,7 +118,10 @@ export default function MenuPage() {
       });
       setAddedNotice(`Added "${item.name}"`);
       setTimeout(() => setAddedNotice(null), 2000);
-    } catch (_) {}
+    } catch (err: any) {
+      setAddedNotice(`⚠️ Could not add "${item.name}": ${err?.message || "Item unavailable"}`);
+      setTimeout(() => setAddedNotice(null), 3500);
+    }
   };
 
   // Handle Quantity Increment
@@ -218,7 +201,8 @@ export default function MenuPage() {
     return list.map((cat) => ({
       ...cat,
       items: (cat.items || []).filter((item: any) => {
-        if (vegOnly && !item.is_veg) return false;
+        if (dietaryFilter === "VEG" && !item.is_veg) return false;
+        if (dietaryFilter === "NON_VEG" && item.is_veg) return false;
         if (availableOnly && !isItemAvailable(item)) return false;
         if (searchQuery.trim()) {
           const q = searchQuery.toLowerCase().trim();
@@ -236,7 +220,7 @@ export default function MenuPage() {
         return true;
       })
     })).filter((cat) => cat.items.length > 0);
-  }, [activePool, activeMenuTab, selectedCategorySlug, vegOnly, availableOnly, searchQuery]);
+  }, [activePool, activeMenuTab, selectedCategorySlug, dietaryFilter, availableOnly, searchQuery]);
 
   // Total items in current view
   const totalItemsCount = useMemo(() => {
@@ -464,19 +448,36 @@ export default function MenuPage() {
               )}
             </div>
 
-            {/* Veg Toggle for Food */}
+            {/* Veg / Non-Veg Toggle for Food */}
             {activeMenuTab === "FOOD" && (
-              <button
-                onClick={() => setVegOnly(!vegOnly)}
-                className={`flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all border shrink-0 ${
-                  vegOnly
-                    ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
-                    : "bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50"
-                }`}
-              >
-                <Leaf className="w-3.5 h-3.5 text-current" />
-                <span className="hidden sm:inline">Veg Only</span>
-              </button>
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setDietaryFilter(dietaryFilter === "VEG" ? "ALL" : "VEG")}
+                  className={`flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold transition-all border ${
+                    dietaryFilter === "VEG"
+                      ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
+                      : "bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50"
+                  }`}
+                  title="Vegetarian dishes only"
+                >
+                  <Leaf className="w-3.5 h-3.5 text-current" />
+                  <span className="hidden sm:inline">Veg</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDietaryFilter(dietaryFilter === "NON_VEG" ? "ALL" : "NON_VEG")}
+                  className={`flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-bold transition-all border ${
+                    dietaryFilter === "NON_VEG"
+                      ? "bg-rose-600 text-white border-rose-600 shadow-xs"
+                      : "bg-white text-rose-700 border-rose-200 hover:bg-rose-50"
+                  }`}
+                  title="Non-vegetarian dishes only"
+                >
+                  <span className="w-2 h-2 rounded-full bg-current" />
+                  <span className="hidden sm:inline">Non-Veg</span>
+                </button>
+              </div>
             )}
 
             {/* In-Stock Available Only Toggle */}
@@ -518,9 +519,10 @@ export default function MenuPage() {
             </button>
 
             {availableSubcategories.map((cat) => {
-              // Calculate filtered count matching search and veg filter without being affected by selected category
+              // Calculate filtered count matching search and dietary filter without being affected by selected category
               const countToDisplay = (cat.items || []).filter((item: any) => {
-                if (vegOnly && !item.is_veg) return false;
+                if (dietaryFilter === "VEG" && !item.is_veg) return false;
+                if (dietaryFilter === "NON_VEG" && item.is_veg) return false;
                 if (availableOnly && !isItemAvailable(item)) return false;
                 if (searchQuery.trim()) {
                   const q = searchQuery.toLowerCase().trim();
@@ -568,7 +570,7 @@ export default function MenuPage() {
             <button
               onClick={() => {
                 setSearchQuery("");
-                setVegOnly(false);
+                setDietaryFilter("ALL");
                 setSelectedCategorySlug("all");
               }}
               className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs font-bold uppercase tracking-wider shadow-xs hover:shadow-md transition-all"

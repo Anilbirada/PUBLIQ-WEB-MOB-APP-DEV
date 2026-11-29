@@ -297,7 +297,7 @@ export default function KotPage() {
                   <div className="flex items-center justify-between text-[11px] text-slate-500 font-mono">
                     <span>Waiter: <strong className="text-slate-800">{t.waiter_name || "Steward"}</strong></span>
                     {t.order_time && (
-                      <span>Time: {new Date(t.order_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                      <span>Time: {new Date(t.order_time.endsWith?.("Z") || t.order_time.includes?.("+") ? t.order_time : `${t.order_time}Z`).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: '2-digit', minute: '2-digit', hour12: true })} (IST)</span>
                     )}
                   </div>
                 </div>

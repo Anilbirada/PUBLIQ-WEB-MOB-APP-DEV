@@ -541,13 +541,14 @@ export default function CheckoutPage() {
                     <option value="06">Table 06 — Open-Air Lush Garden (8 Seats)</option>
                     <option value="07">Table 07 — Open-Air Lush Garden (4 Seats)</option>
                     <option value="08">Table 08 — Open-Air Lush Garden (4 Seats)</option>
-                    <option value="CABANA-01">Cabana 01 — Private Luxury Cabanas (8 Seats)</option>
-                    <option value="CABANA-02">Cabana 02 — Private Luxury Cabanas (8 Seats)</option>
+                    <option value="09">Table 09 — Open-Air Lush Garden (6 Seats)</option>
+                    <option value="10">Table 10 — Open-Air Lush Garden (4 Seats)</option>
                     <option value="BAR-01">Bar 01 — Resto-Bar & Cocktail Counter (2 Seats)</option>
-                    <option value="BAR-02">Bar 02 — Resto-Bar & Cocktail Lounge (4 Seats)</option>
-                    <option value="HALL-01">Hall 01 — Family Dining Pavilion (6 Seats)</option>
-                    <option value="HALL-02">Hall 02 — Family Dining Pavilion (8 Seats)</option>
+                    <option value="BAR-02">Bar 02 — Resto-Bar & Cocktail Lounge (2 Seats)</option>
+                    <option value="BAR-03">Bar 03 — Resto-Bar & Cocktail Lounge (4 Seats)</option>
+                    <option value="PDR-01">PDR 01 — Private Dining Room (12 Seats)</option>
                     <option value="TERRACE-01">Terrace 01 — Rooftop Terrace (4 Seats)</option>
+                    <option value="TERRACE-02">Terrace 02 — Rooftop Terrace (6 Seats)</option>
                   </select>
                 </div>
               </div>

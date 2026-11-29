@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, Query, HTTPException
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 from typing import List, Optional
+from collections import defaultdict
 
 from app.core.database import get_db
 from app.models import MenuCategory, MenuItem, MenuVariant
@@ -18,29 +19,41 @@ def get_full_menu(
     include_unavailable: bool = False,
     db: Session = Depends(get_db)
 ):
-    query = db.query(MenuCategory).filter(MenuCategory.is_active == True)
+    cat_query = db.query(MenuCategory).filter(MenuCategory.is_active == True)
     if not include_alcohol:
-        query = query.filter(MenuCategory.is_alcohol == False)
+        cat_query = cat_query.filter(MenuCategory.is_alcohol == False)
         
-    categories = query.order_by(MenuCategory.display_order.asc()).all()
+    categories = cat_query.order_by(MenuCategory.display_order.asc()).all()
     
-    # Filter items within each category based on parameters
+    # Bulk-fetch all matching items in a single query with eager loading to prevent N+1 queries
+    item_query = (
+        db.query(MenuItem)
+        .options(
+            selectinload(MenuItem.variants),
+            selectinload(MenuItem.addons),
+            selectinload(MenuItem.allergens)
+        )
+        .join(MenuCategory, MenuItem.category_id == MenuCategory.id)
+        .filter(MenuCategory.is_active == True)
+    )
+    if not include_alcohol:
+        item_query = item_query.filter(MenuItem.is_alcohol == False, MenuCategory.is_alcohol == False)
+    if available_only is True or (not include_unavailable and available_only is not False):
+        item_query = item_query.filter(MenuItem.is_available == True)
+    if veg_only:
+        item_query = item_query.filter(MenuItem.is_veg == True)
+    if search:
+        item_query = item_query.filter(MenuItem.name.ilike(f"%{search}%"))
+        
+    all_items = item_query.order_by(MenuItem.name.asc()).all()
+    
+    items_by_cat = defaultdict(list)
+    for item in all_items:
+        items_by_cat[item.category_id].append(item)
+    
     result = []
     for cat in categories:
-        cat_items_query = db.query(MenuItem).filter(
-            MenuItem.category_id == cat.id
-        )
-        # If available_only is True, or if include_unavailable is False and available_only is not False:
-        if available_only is True or (not include_unavailable and available_only is not False):
-            cat_items_query = cat_items_query.filter(MenuItem.is_available == True)
-        if veg_only:
-            cat_items_query = cat_items_query.filter(MenuItem.is_veg == True)
-        if not include_alcohol:
-            cat_items_query = cat_items_query.filter(MenuItem.is_alcohol == False)
-        if search:
-            cat_items_query = cat_items_query.filter(MenuItem.name.ilike(f"%{search}%"))
-            
-        filtered_items = cat_items_query.all()
+        filtered_items = items_by_cat.get(cat.id, [])
         if filtered_items or not search:
             cat_dict = {
                 "id": cat.id,

@@ -289,11 +289,11 @@ export default function HomePage() {
     <div className="bg-[#F8FAFC] text-slate-800 min-h-screen selection:bg-blue-600/20 selection:text-blue-900">
 
       {/* ========================================================================= */}
-      {/* SECTION 1: CINEMATIC FULL-SCREEN HERO (LUMINOUS WHITE & VIBRANT GRADIENT) */}
+      {/* SECTION 1: CINEMATIC FULL-SCREEN HERO (CRISP, SHARP, ZERO BLUR)           */}
       {/* ========================================================================= */}
-      <section className="relative w-full min-h-[640px] lg:min-h-[740px] flex items-center justify-center overflow-hidden bg-gradient-to-b from-white via-[#F8FAFC] to-white py-16">
-        {/* Subtle moving ambient video background with luminous light overlay */}
-        <div className="absolute inset-0 w-full h-full opacity-30 pointer-events-none">
+      <section className="relative w-full min-h-[640px] lg:min-h-[760px] flex items-center justify-center overflow-hidden bg-[#F8FAFC] py-16">
+        {/* Crystal-clear ambient video background with sharp, vivid visibility - Zero blur */}
+        <div className="absolute inset-0 w-full h-full opacity-90 pointer-events-none">
           <video
             ref={heroVideoRef}
             src="/videos/hero.mp4"
@@ -302,11 +302,11 @@ export default function HomePage() {
             loop
             muted={heroMuted}
             playsInline
-            className="w-full h-full object-cover scale-105 transition-transform duration-1000 ease-out"
+            className="w-full h-full object-cover transition-transform duration-1000 ease-out"
           />
         </div>
-        {/* Luminous multi-colour gradient overlay: zero black surfaces! */}
-        <div className="absolute inset-0 bg-gradient-to-b from-white/90 via-blue-50/30 to-white pointer-events-none" />
+        {/* Crisp subtle lighting gradient: allows the beautiful dining room, tables & decor to be 100% sharp and visible */}
+        <div className="absolute inset-0 bg-gradient-to-b from-white/40 via-transparent to-[#F8FAFC]/90 pointer-events-none" />
 
         {/* Hero Central Typography & Brand Showcase */}
         <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">
@@ -316,26 +316,26 @@ export default function HomePage() {
             <img 
               src="/logo.png?v=7" 
               alt="PUBLIQ Bar & Restaurant" 
-              className="h-28 sm:h-36 md:h-44 w-auto object-contain drop-shadow-[0_4px_24px_rgba(212,175,55,0.25)] hover:scale-105 transition-transform duration-300"
+              className="h-28 sm:h-36 md:h-44 w-auto object-contain drop-shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:scale-105 transition-transform duration-300"
             />
           </div>
 
-          {/* Luxury Crest Badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-blue-200 bg-white/95 backdrop-blur-md mb-6 shadow-md shadow-blue-500/10 animate-fadeIn">
+          {/* Luxury Crest Badge - Crisp Solid White, Zero Blur */}
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-blue-200 bg-white mb-6 shadow-md shadow-blue-500/10 animate-fadeIn">
             <Sparkles className="w-3.5 h-3.5 text-blue-600" />
             <span className="font-cinzel text-[11px] font-bold tracking-[0.25em] bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-700 bg-clip-text text-transparent uppercase">
               FINE DINING RESTAURANT &amp; CRAFT BAR
             </span>
           </div>
 
-          {/* Headline */}
-          <h1 className="font-serif text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-slate-900 leading-[1.1] mb-6">
+          {/* Headline - Ultra Crisp */}
+          <h1 className="font-serif text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-slate-950 leading-[1.1] mb-6 drop-shadow-sm">
             Authentic Tandoor Grills <br />
-            <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent font-extrabold">&amp; Handcrafted Cocktails</span>
+            <span className="bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-700 bg-clip-text text-transparent font-extrabold">&amp; Handcrafted Cocktails</span>
           </h1>
 
-          {/* Subtitle */}
-          <p className="max-w-2xl text-sm sm:text-base lg:text-lg text-slate-600 font-sans leading-relaxed mb-10 font-normal">
+          {/* Subtitle - Sharp & High Contrast */}
+          <p className="max-w-2xl text-sm sm:text-base lg:text-lg text-slate-900 font-sans leading-relaxed mb-10 font-medium drop-shadow-xs">
             Welcome to PUBLIQ — where fresh charcoal tandoor kebabs, rich butter chicken, delicious biryanis, and handcrafted cocktails come together for an unforgettable dining experience.
           </p>
 
@@ -357,7 +357,7 @@ export default function HomePage() {
 
             <a
               href="/login"
-              className="w-full sm:w-auto px-8 py-4 rounded-full bg-white hover:bg-slate-50 text-slate-800 hover:text-blue-700 font-cinzel font-bold text-xs tracking-[0.2em] uppercase transition-all shadow-md text-center border-2 border-slate-200"
+              className="w-full sm:w-auto px-8 py-4 rounded-full bg-white hover:bg-slate-50 text-slate-900 hover:text-blue-700 font-cinzel font-bold text-xs tracking-[0.2em] uppercase transition-all shadow-md text-center border-2 border-slate-300"
             >
               STAFF PORTAL
             </a>
@@ -365,10 +365,10 @@ export default function HomePage() {
 
         </div>
 
-        {/* Hero Audio Toggle Button */}
+        {/* Hero Audio Toggle Button - Sharp Solid White, Zero Blur */}
         <button
           onClick={handleHeroAudioToggle}
-          className="absolute bottom-8 right-6 sm:right-10 z-20 p-3 rounded-full bg-white/95 hover:bg-white border border-slate-200 text-slate-800 hover:text-blue-600 backdrop-blur-md transition-all shadow-md"
+          className="absolute bottom-8 right-6 sm:right-10 z-20 p-3 rounded-full bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 hover:text-blue-600 transition-all shadow-md"
           title={heroMuted ? "Unmute Ambient Video" : "Mute Video"}
           aria-label="Toggle Sound"
         >
@@ -376,7 +376,7 @@ export default function HomePage() {
         </button>
 
         {/* Scroll Indicator */}
-        <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 z-20 flex flex-col items-center gap-1.5 text-slate-500 text-[10px] font-cinzel tracking-widest uppercase font-bold">
+        <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 z-20 flex flex-col items-center gap-1.5 text-slate-600 text-[10px] font-cinzel tracking-widest uppercase font-bold">
           <span>SCROLL TO DISCOVER</span>
           <ChevronDown className="w-4 h-4 text-blue-600 animate-bounce" />
         </div>
@@ -384,11 +384,9 @@ export default function HomePage() {
 
 
       {/* ========================================================================= */}
-      {/* SECTION 2: RESTAURANT STORY & PHILOSOPHY (White & Light Blue Luxury Theme)*/}
+      {/* SECTION 2: RESTAURANT STORY & PHILOSOPHY (Crisp Luxury Theme, Zero Blur)  */}
       {/* ========================================================================= */}
       <section id="story" className="py-24 sm:py-32 bg-gradient-to-br from-[#FAFBFD] via-[#F0F7FF] to-[#E2E8F0] border-b border-slate-200 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-sky-200/40 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-96 h-96 bg-amber-200/40 rounded-full blur-3xl pointer-events-none" />
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
@@ -453,7 +451,7 @@ export default function HomePage() {
                 <div className="absolute inset-0 bg-gradient-to-t from-white/70 via-transparent to-transparent pointer-events-none" />
                 
                 {/* Floating Architectural Badge */}
-                <div className="absolute bottom-6 left-6 right-6 p-4 rounded-xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-lg flex items-center justify-between text-slate-900">
+                <div className="absolute bottom-6 left-6 right-6 p-4 rounded-xl bg-white border border-slate-200 shadow-lg flex items-center justify-between text-slate-900">
                   <div>
                     <span className="text-[10px] font-cinzel uppercase tracking-widest text-blue-600 font-bold">VENUE SPOTLIGHT</span>
                     <h4 className="font-serif text-base text-slate-900 font-bold">The Blossom Dining Atrium</h4>
@@ -645,7 +643,7 @@ export default function HomePage() {
                       }}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-white/70 via-transparent to-transparent pointer-events-none" />
-                    <span className={`absolute top-3 left-3 text-[10px] font-bold px-2.5 py-0.5 rounded-full ${tagBg} backdrop-blur-md border uppercase tracking-wider shadow-xs`}>
+                    <span className={`absolute top-3 left-3 text-[10px] font-bold px-2.5 py-0.5 rounded-full ${tagBg} border uppercase tracking-wider shadow-xs`}>
                       {c.is_alcohol ? "Bar Collection" : "Chef Special"}
                     </span>
                   </div>
@@ -733,7 +731,7 @@ export default function HomePage() {
                   </div>
 
                   {/* Price Tag Badge */}
-                  <div className="absolute bottom-3 left-3 bg-white/95 backdrop-blur-md px-3 py-1 rounded-full border border-slate-200 shadow-sm">
+                  <div className="absolute bottom-3 left-3 bg-white px-3 py-1 rounded-full border border-slate-200 shadow-md">
                     <span className="font-serif text-sm font-bold text-slate-900">
                       ₹{dish.base_price?.toFixed(0)}
                     </span>
@@ -825,7 +823,7 @@ export default function HomePage() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-white/70 via-transparent to-transparent pointer-events-none" />
                 
-                <div className="absolute bottom-6 left-6 right-6 p-5 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200 flex items-center justify-between shadow-lg">
+                <div className="absolute bottom-6 left-6 right-6 p-5 rounded-2xl bg-white border border-slate-200 flex items-center justify-between shadow-lg">
                   <div>
                     <span className="text-[10px] font-cinzel uppercase tracking-widest text-blue-600 font-bold">LIVE AMBIENCE</span>
                     <h4 className="font-serif text-lg font-bold text-slate-900">Evenings at PUBLIQ</h4>
@@ -922,7 +920,6 @@ export default function HomePage() {
       {/* SECTION 8: GUEST TESTIMONIALS (Crisp Ice Blue & White Luxury Theme)       */}
       {/* ========================================================================= */}
       <section id="testimonials" className="py-24 bg-gradient-to-b from-[#F0F7FF] via-[#E0F2FE] to-[#F8FAFC] border-b border-[#BAE6FD] relative overflow-hidden">
-        <div className="absolute top-0 left-1/4 w-80 h-80 bg-[#38BDF8]/15 rounded-full blur-3xl pointer-events-none" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           
           <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
@@ -1196,7 +1193,7 @@ export default function HomePage() {
       <div className="fixed bottom-6 left-6 z-40">
         <button
           onClick={() => setAiDrawerOpen(true)}
-          className="group flex items-center gap-3 px-4 py-3 rounded-full bg-white border border-slate-200 text-slate-800 hover:text-blue-600 shadow-xl backdrop-blur-md transition-all cursor-pointer"
+          className="group flex items-center gap-3 px-4 py-3 rounded-full bg-white border border-slate-200 text-slate-800 hover:text-blue-600 shadow-xl transition-all cursor-pointer"
           title="Open AI Sommelier & Restaurant Concierge"
         >
           <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 flex items-center justify-center text-white">
@@ -1280,19 +1277,19 @@ export default function HomePage() {
       {/* VIDEO CLIP MODAL (Full HD AVC1 Universal Playback)                       */}
       {/* ========================================================================= */}
       {activeModalVideo && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 animate-fadeIn">
+        <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 sm:p-6 animate-fadeIn">
           <div className="relative max-w-4xl w-full bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-2xl">
             <div className="absolute top-4 right-4 z-20 flex items-center gap-2">
               <button
                 onClick={() => setIsVideoMuted(!isVideoMuted)}
-                className="px-3 py-1.5 rounded-full bg-white/90 backdrop-blur-md text-slate-800 hover:text-blue-600 border border-slate-200 text-xs font-cinzel font-bold transition-colors flex items-center gap-1.5 shadow-sm"
+                className="px-3 py-1.5 rounded-full bg-white text-slate-800 hover:text-blue-600 border border-slate-200 text-xs font-cinzel font-bold transition-colors flex items-center gap-1.5 shadow-sm"
                 title={isVideoMuted ? "Unmute Audio" : "Mute Audio"}
               >
                 <span>{isVideoMuted ? "UNMUTE 🔊" : "MUTED 🔇"}</span>
               </button>
               <button
                 onClick={() => setActiveModalVideo(null)}
-                className="p-2 rounded-full bg-white/90 backdrop-blur-md text-slate-800 hover:text-rose-600 border border-slate-200 transition-colors shadow-sm"
+                className="p-2 rounded-full bg-white text-slate-800 hover:text-rose-600 border border-slate-200 transition-colors shadow-sm"
                 aria-label="Close Video Player"
               >
                 <X className="w-5 h-5" />
@@ -1341,7 +1338,7 @@ export default function HomePage() {
       {activeLightboxImg && (
         <div 
           onClick={() => setActiveLightboxImg(null)}
-          className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-md flex items-center justify-center p-4 cursor-pointer"
+          className="fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-4 cursor-pointer"
         >
           <div className="relative max-w-4xl max-h-[85vh] rounded-2xl overflow-hidden border border-white/20 shadow-2xl">
             <button

@@ -76,9 +76,9 @@ export const Navbar: React.FC = () => {
         </div>
       </div>
 
-      {/* Main Luxury Header (Pure White Background with Soft Shadow) */}
+      {/* Main Luxury Header (Pure White Background with Soft Shadow - Zero Blur) */}
       <header 
-        className={`sticky top-0 z-40 transition-all duration-300 bg-white/95 backdrop-blur-md border-b border-slate-200/90 ${
+        className={`sticky top-0 z-40 transition-all duration-300 bg-white border-b border-slate-200/90 ${
           scrolled ? "shadow-sm py-2.5" : "py-3.5"
         }`}
       >
@@ -169,10 +169,10 @@ export const Navbar: React.FC = () => {
         </div>
       </header>
 
-      {/* FULL-SCREEN NAVIGATION DRAWER (PURE WHITE BACKGROUND) */}
+      {/* FULL-SCREEN NAVIGATION DRAWER (PURE WHITE BACKGROUND - ZERO BLUR) */}
       {drawerOpen && (
         <div 
-          className="fixed inset-0 z-50 bg-white/98 backdrop-blur-2xl flex flex-col justify-between overflow-y-auto animate-fadeIn text-slate-900"
+          className="fixed inset-0 z-50 bg-white flex flex-col justify-between overflow-y-auto animate-fadeIn text-slate-900"
           style={{ animationDuration: "250ms" }}
         >
           {/* Top Bar inside Drawer */}

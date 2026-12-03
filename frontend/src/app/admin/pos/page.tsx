@@ -8,6 +8,7 @@ import {
   Search, ShieldCheck, Utensils, Wine
 } from "lucide-react";
 import { LiveClock } from "@/components/LiveClock";
+import { DepartmentInvoiceModal } from "@/components/DepartmentInvoiceModal";
 
 interface PosTable {
   id: string;
@@ -26,6 +27,32 @@ export default function PosPage() {
   const [paymentMode, setPaymentMode] = useState<"UPI" | "CARD" | "CASH" | "SPLIT">("UPI");
   const [settling, setSettling] = useState<boolean>(false);
   const [lastBill, setLastBill] = useState<any | null>(null);
+  const [deptInvoice, setDeptInvoice] = useState<any | null>(null);
+
+  const handleGeneratePosDeptInvoice = async (dept: "FOOD" | "BEVERAGE") => {
+    if (!selectedTable?.active_order?.order_id) return;
+    try {
+      const res = await fetch(`${API_BASE}/waiter/bills/generate-department-invoice`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          order_id: selectedTable.active_order.order_id,
+          table_number: selectedTable.table_number,
+          department: dept,
+          waiter_name: "Super Admin / POS",
+        }),
+      });
+      if (res.ok) {
+        const inv = await res.json();
+        setDeptInvoice(inv);
+      } else {
+        const err = await res.json().catch(() => ({}));
+        alert(err.detail || `No billable ${dept.toLowerCase()} items for Table ${selectedTable.table_number}.`);
+      }
+    } catch (_) {
+      alert("Network error generating department invoice.");
+    }
+  };
 
   // Quick dish menu for manual POS addition
   const quickDishes = [
@@ -416,6 +443,24 @@ export default function PosPage() {
               ))}
             </div>
 
+            {/* Separate Department Invoice Buttons */}
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                onClick={() => handleGeneratePosDeptInvoice("FOOD")}
+                className="py-2.5 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition cursor-pointer"
+              >
+                <Utensils className="w-3.5 h-3.5" />
+                <span>Food Invoice</span>
+              </button>
+              <button
+                onClick={() => handleGeneratePosDeptInvoice("BEVERAGE")}
+                className="py-2.5 px-3 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-300 text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition cursor-pointer"
+              >
+                <Wine className="w-3.5 h-3.5" />
+                <span>Bar Invoice</span>
+              </button>
+            </div>
+
             {/* Settle Action */}
             <button
               onClick={handleSettle}
@@ -497,6 +542,14 @@ export default function PosPage() {
               </div>
             </div>
           </div>
+        )}
+
+        {/* Separate Department Invoice Modal */}
+        {deptInvoice && (
+          <DepartmentInvoiceModal
+            invoice={deptInvoice}
+            onClose={() => setDeptInvoice(null)}
+          />
         )}
       </div>
     </div>

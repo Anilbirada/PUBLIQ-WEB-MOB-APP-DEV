@@ -253,13 +253,13 @@ export default function CartPage() {
                 href="/checkout"
                 className="w-full py-4 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md shadow-blue-500/25 hover:shadow-lg transition-all"
               >
-                <span>Proceed to Split Checkout</span>
+                <span>Proceed to Place Order</span>
                 <ArrowRight className="w-4 h-4" />
               </a>
 
               <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-400 font-medium">
                 <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
-                <span>Dual PhonePe QR Settlements (Anil Bar + Ramesh Food)</span>
+                <span>Separate Food &amp; Bar Invoices Generated at Table</span>
               </div>
             </div>
           </div>

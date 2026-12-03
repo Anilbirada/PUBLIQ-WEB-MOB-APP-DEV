@@ -4,9 +4,10 @@ import { API_BASE } from "@/lib/api";
 import React, { useState, useEffect } from "react";
 import {
   Flame, Clock, CheckCircle2, AlertTriangle, ArrowRight,
-  RefreshCw, ChefHat, Timer, Bell, User, Utensils, Sparkles
+  RefreshCw, ChefHat, Timer, Bell, User, Utensils, Sparkles, Receipt
 } from "lucide-react";
 import { LiveClock } from "@/components/LiveClock";
+import { DepartmentInvoiceModal } from "@/components/DepartmentInvoiceModal";
 
 export default function KotPage() {
   const [tickets, setTickets] = useState<any[]>([]);
@@ -14,6 +15,39 @@ export default function KotPage() {
   const [loading, setLoading] = useState<boolean>(true);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [activeInvoice, setActiveInvoice] = useState<any | null>(null);
+  const [generatingInvId, setGeneratingInvId] = useState<string | null>(null);
+
+  const handleGenerateFoodInvoice = async (orderId: string, tableNumber: string) => {
+    setGeneratingInvId(orderId);
+    try {
+      const res = await fetch(`${API_BASE}/waiter/bills/generate-department-invoice`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          order_id: orderId,
+          table_number: tableNumber,
+          department: "FOOD",
+          waiter_name: "KDS / Food Admin",
+        }),
+      });
+      if (res.ok) {
+        const inv = await res.json();
+        setActiveInvoice(inv);
+        setToastMsg(`Food Invoice ${inv.invoice_number} generated for Table ${tableNumber}`);
+        setTimeout(() => setToastMsg(null), 3000);
+      } else {
+        const err = await res.json().catch(() => ({}));
+        setToastMsg(err.detail || "Unable to generate Food Invoice for this ticket.");
+        setTimeout(() => setToastMsg(null), 3000);
+      }
+    } catch (_) {
+      setToastMsg("Network error generating Food Invoice.");
+      setTimeout(() => setToastMsg(null), 3000);
+    } finally {
+      setGeneratingInvId(null);
+    }
+  };
 
   const fetchTickets = async () => {
     try {
@@ -347,8 +381,8 @@ export default function KotPage() {
                 ))}
               </div>
 
-              {/* Action Bump Button */}
-              <div className="p-4 bg-slate-50/70 border-t border-slate-100">
+              {/* Action Bump & Invoice Buttons */}
+              <div className="p-4 bg-slate-50/70 border-t border-slate-100 space-y-2">
                 {t.is_approved === false ? (
                   <button
                     onClick={() => handleApproveOrder(t.order_id)}
@@ -375,11 +409,30 @@ export default function KotPage() {
                     {isReady && "✓ Order Delivered & Completed"}
                   </button>
                 )}
+
+                <button
+                  onClick={() => handleGenerateFoodInvoice(t.order_id, t.table_number)}
+                  disabled={generatingInvId === t.order_id}
+                  className="w-full py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-white hover:bg-amber-50 text-amber-800 border border-amber-300 shadow-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
+                >
+                  <Receipt className="w-3.5 h-3.5 text-amber-600" />
+                  <span>
+                    {generatingInvId === t.order_id ? "Generating Food Bill..." : "Generate Food Bill / Invoice"}
+                  </span>
+                </button>
               </div>
             </div>
           );
         })}
       </div>
+
+      {/* Department Invoice Modal */}
+      {activeInvoice && (
+        <DepartmentInvoiceModal
+          invoice={activeInvoice}
+          onClose={() => setActiveInvoice(null)}
+        />
+      )}
 
       {/* Real-time Refresh Toast Notification */}
       {toastMsg && (

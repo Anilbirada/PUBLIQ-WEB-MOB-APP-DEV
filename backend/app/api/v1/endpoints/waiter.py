@@ -1250,11 +1250,26 @@ def generate_department_invoice(payload: Dict[str, Any] = Body(...), db: Session
         sgst=sgst,
         grand_total=grand_total,
         payment_status="PENDING",
-        payment_method="UPI",
+        payment_method="COUNTER_BILLING",
         items_json=items_json
     )
     db.add(new_invoice)
     db.commit()
+    db.refresh(new_invoice)
+
+    AuditService.record(
+        db=db,
+        action="DEPARTMENT_INVOICE_GENERATED",
+        entity_type="INVOICE",
+        entity_id=new_invoice.id,
+        user_name=waiter_name,
+        user_role="STAFF",
+        order_id=order.id,
+        invoice_id=new_invoice.invoice_number,
+        updated_value=f"{dept} ₹{grand_total}",
+        details={"department": dept, "table_number": new_invoice.table_number, "grand_total": grand_total}
+    )
+
     db.refresh(new_invoice)
     return new_invoice
 
@@ -1374,7 +1389,7 @@ def generate_table_invoice(payload: Dict[str, Any] = Body(...), db: Session = De
         order = db.query(Order).filter(
             Order.table_number == table_number,
             Order.order_status.in_(["PLACED", "ACCEPTED", "PREPARING", "READY", "SERVED"]),
-            Order.payment_status == "PENDING"
+            Order.payment_status.in_(["PENDING", "PAY_AT_COUNTER"])
         ).order_by(Order.created_at.desc()).first()
         
     if not order:
@@ -1419,6 +1434,19 @@ def generate_table_invoice(payload: Dict[str, Any] = Body(...), db: Session = De
         bill.printed_at = datetime.now(timezone.utc)
         db.commit()
         db.refresh(bill)
+
+    AuditService.record(
+        db=db,
+        action="TABLE_INVOICE_GENERATED",
+        entity_type="INVOICE",
+        entity_id=bill.id,
+        user_name=waiter_name,
+        user_role="STAFF",
+        order_id=order.id,
+        invoice_id=bill.bill_number,
+        updated_value=f"COMBINED ₹{grand_total}",
+        details={"table_number": order.table_number, "grand_total": grand_total}
+    )
         
     return {
         "status": "success",

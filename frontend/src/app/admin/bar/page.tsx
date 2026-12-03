@@ -4,15 +4,46 @@ import { API_BASE } from "@/lib/api";
 import React, { useState, useEffect } from "react";
 import {
   Wine, Beer, CheckCircle2, GlassWater, Clock, Sparkles,
-  Flame, AlertTriangle, RefreshCw, Check, CheckCircle
+  Flame, AlertTriangle, RefreshCw, Check, CheckCircle, Receipt
 } from "lucide-react";
 import { LiveClock } from "@/components/LiveClock";
+import { DepartmentInvoiceModal } from "@/components/DepartmentInvoiceModal";
 
 export default function BarOrderPage() {
   const [tickets, setTickets] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [activeInvoice, setActiveInvoice] = useState<any | null>(null);
+  const [generatingInvId, setGeneratingInvId] = useState<string | null>(null);
+
+  const handleGenerateBarInvoice = async (orderId: string, tableNumber: string) => {
+    setGeneratingInvId(orderId);
+    try {
+      const res = await fetch(`${API_BASE}/waiter/bills/generate-department-invoice`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          order_id: orderId,
+          table_number: tableNumber,
+          department: "BEVERAGE",
+          waiter_name: "Bar Admin",
+        }),
+      });
+      if (res.ok) {
+        const inv = await res.json();
+        setActiveInvoice(inv);
+        showToast(`Bar Invoice ${inv.invoice_number} generated for Table ${tableNumber}`);
+      } else {
+        const err = await res.json().catch(() => ({}));
+        showToast(err.detail || "Unable to generate Bar Invoice for this ticket.");
+      }
+    } catch (_) {
+      showToast("Network error generating Bar Invoice.");
+    } finally {
+      setGeneratingInvId(null);
+    }
+  };
 
   const showToast = (msg: string) => {
     setToastMsg(msg);
@@ -238,7 +269,7 @@ export default function BarOrderPage() {
               </div>
             </div>
 
-            <div className="pt-4 mt-4 border-t border-slate-100">
+            <div className="pt-4 mt-4 border-t border-slate-100 space-y-2">
               {t.is_approved === false ? (
                 <button
                   onClick={async () => {
@@ -266,10 +297,29 @@ export default function BarOrderPage() {
                   Dispense & Deduct Liquor Stock
                 </button>
               )}
+
+              <button
+                onClick={() => handleGenerateBarInvoice(t.order_id, t.table_number)}
+                disabled={generatingInvId === t.order_id}
+                className="w-full py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-white hover:bg-cyan-50 text-cyan-800 border border-cyan-300 shadow-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
+              >
+                <Receipt className="w-3.5 h-3.5 text-cyan-600" />
+                <span>
+                  {generatingInvId === t.order_id ? "Generating Bar Bill..." : "Generate Bar Bill / Invoice"}
+                </span>
+              </button>
             </div>
           </div>
         ))}
       </div>
+
+      {/* Department Invoice Modal */}
+      {activeInvoice && (
+        <DepartmentInvoiceModal
+          invoice={activeInvoice}
+          onClose={() => setActiveInvoice(null)}
+        />
+      )}
     </div>
   );
 }

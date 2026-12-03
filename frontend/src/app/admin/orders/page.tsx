@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { API_BASE } from "@/lib/api";
 import { LiveClock } from "@/components/LiveClock";
+import { DepartmentInvoiceModal } from "@/components/DepartmentInvoiceModal";
 
 export default function SuperAdminOrdersWorkflowPage() {
   const [data, setData] = useState<any>(null);
@@ -18,6 +19,51 @@ export default function SuperAdminOrdersWorkflowPage() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [activeInvoice, setActiveInvoice] = useState<any | null>(null);
+
+  const handleGenerateOrderBill = async (ord: any, mode: "FOOD" | "BEVERAGE" | "COMBINED") => {
+    setActionLoading(ord.id);
+    try {
+      const endpoint =
+        mode === "COMBINED"
+          ? `${API_BASE}/waiter/bills/generate-invoice`
+          : `${API_BASE}/waiter/bills/generate-department-invoice`;
+      const bodyPayload =
+        mode === "COMBINED"
+          ? {
+              order_id: ord.id,
+              table_number: ord.table_number,
+              waiter_name: "Super Admin",
+            }
+          : {
+              order_id: ord.id,
+              table_number: ord.table_number,
+              department: mode,
+              waiter_name: "Super Admin",
+            };
+
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(bodyPayload),
+      });
+      if (res.ok) {
+        const inv = await res.json();
+        setActiveInvoice(inv);
+        setToastMsg(`Generated ${mode} Invoice ${inv.invoice_number} for Table ${ord.table_number}`);
+        setTimeout(() => setToastMsg(null), 3000);
+      } else {
+        const err = await res.json().catch(() => ({}));
+        setToastMsg(err.detail || `No billable ${mode.toLowerCase()} items for Table ${ord.table_number}`);
+        setTimeout(() => setToastMsg(null), 3000);
+      }
+    } catch (_) {
+      setToastMsg("Network error generating invoice.");
+      setTimeout(() => setToastMsg(null), 3000);
+    } finally {
+      setActionLoading(null);
+    }
+  };
 
   const fetchWorkflow = async () => {
     try {
@@ -407,6 +453,34 @@ export default function SuperAdminOrdersWorkflowPage() {
                     </div>
                   ) : null}
 
+                  {/* Super Admin Separate & Combined Invoice Generation */}
+                  <div className="grid grid-cols-3 gap-1.5 pt-1">
+                    <button
+                      onClick={() => handleGenerateOrderBill(ord, "FOOD")}
+                      disabled={actionLoading === ord.id}
+                      className="py-1.5 px-2 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold text-[10px] uppercase tracking-wider flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                    >
+                      <Receipt className="w-3 h-3" />
+                      <span>Food Bill</span>
+                    </button>
+                    <button
+                      onClick={() => handleGenerateOrderBill(ord, "BEVERAGE")}
+                      disabled={actionLoading === ord.id}
+                      className="py-1.5 px-2 rounded-lg bg-cyan-50 hover:bg-cyan-100 text-cyan-800 border border-cyan-200 font-bold text-[10px] uppercase tracking-wider flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                    >
+                      <Receipt className="w-3 h-3" />
+                      <span>Bar Bill</span>
+                    </button>
+                    <button
+                      onClick={() => handleGenerateOrderBill(ord, "COMBINED")}
+                      disabled={actionLoading === ord.id}
+                      className="py-1.5 px-2 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-bold text-[10px] uppercase tracking-wider flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                    >
+                      <Receipt className="w-3 h-3" />
+                      <span>Full Bill</span>
+                    </button>
+                  </div>
+
                   {/* Manual Override Controls */}
                   <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/60 text-[11px]">
                     <span className="text-slate-500 font-medium">Manual Override:</span>
@@ -451,6 +525,14 @@ export default function SuperAdminOrdersWorkflowPage() {
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>{toastMsg}</span>
         </div>
+      )}
+
+      {/* Printable Invoice Modal */}
+      {activeInvoice && (
+        <DepartmentInvoiceModal
+          invoice={activeInvoice}
+          onClose={() => setActiveInvoice(null)}
+        />
       )}
     </div>
   );

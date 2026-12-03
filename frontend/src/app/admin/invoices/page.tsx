@@ -230,7 +230,7 @@ export default function AdminInvoicesPage() {
             </div>
             <div className="text-2xl font-black text-slate-900 mt-1">₹{totalFoodRevenue.toFixed(2)}</div>
             <span className="text-[11px] text-amber-700 font-medium mt-1 block">
-              Ramesh S P • ramesh776059@ybl
+              Ramesh S P • Kitchen &amp; Food
             </span>
           </div>
 
@@ -241,7 +241,7 @@ export default function AdminInvoicesPage() {
             </div>
             <div className="text-2xl font-black text-slate-900 mt-1">₹{totalBarRevenue.toFixed(2)}</div>
             <span className="text-[11px] text-cyan-700 font-medium mt-1 block">
-              Anil • 8431712924-3@ybl
+              Anil • Bar &amp; Beverages
             </span>
           </div>
 

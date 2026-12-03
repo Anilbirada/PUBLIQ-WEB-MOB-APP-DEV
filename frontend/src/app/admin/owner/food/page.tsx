@@ -79,7 +79,7 @@ export default function FoodOwnerDashboardPage() {
                 {data?.owner_name || "RAMESH S P"} — Kitchen Revenue Portal
               </h1>
               <p className="text-xs text-slate-500 mt-1 font-medium">
-                Settlement UPI: <span className="font-mono text-amber-700 font-bold">{data?.upi_id || "ramesh776059@ybl"}</span> • 5% Indian Restaurant GST Composition Scheme
+                Department: <span className="font-bold text-amber-700">FOOD &amp; KITCHEN</span> • 5% Indian Restaurant GST Composition Scheme
               </p>
             </div>
           </div>
@@ -108,26 +108,23 @@ export default function FoodOwnerDashboardPage() {
           </div>
         ) : data && (
           <div className="space-y-8">
-            {/* PhonePe UPI QR Card for Food Admin (Pure White Card with Amber Accents) */}
+            {/* Food Department Billing Header */}
             <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/90 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xs">
               <div className="space-y-2 text-center md:text-left">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold uppercase tracking-wider">
-                  <ShieldCheck className="w-3.5 h-3.5" /> Official PhonePe Settlement QR
+                  <ShieldCheck className="w-3.5 h-3.5" /> Separate Food Department Billing
                 </div>
-                <h3 className="font-serif text-2xl font-bold text-slate-900">Ramesh S P — Kitchen & Dining Direct Payee</h3>
+                <h3 className="font-serif text-2xl font-bold text-slate-900">Ramesh S P — Kitchen &amp; Dining Division</h3>
                 <p className="text-xs text-slate-500 max-w-lg leading-relaxed">
-                  Every food order scanned at restaurant tables generates a separate food invoice routed directly to Ramesh S P&apos;s PhonePe VPA <span className="text-amber-700 font-mono font-bold">ramesh776059@ybl</span>.
+                  Every food order generates a separate Food GST Invoice (<span className="font-mono font-bold text-amber-700">PUB-FOOD</span>) managed by KDS, Waiter, and Super Admin.
                 </p>
               </div>
-              <div className="flex flex-col items-center bg-slate-50 p-4 rounded-2xl border border-slate-200 shrink-0">
-                <img
-                  src="/images/publiq/upi/ramesh_food_phonepe_qr.jpg"
-                  alt="Ramesh S P PhonePe Food UPI QR"
-                  className="w-40 h-40 object-contain rounded-xl shadow-xs border border-slate-200 bg-white"
-                />
-                <span className="text-xs font-mono font-bold text-slate-900 mt-2">ramesh776059@ybl</span>
-                <span className="text-[10px] text-slate-500 font-medium">PhonePe Verified Merchant</span>
-              </div>
+              <a
+                href="/admin/kot"
+                className="px-5 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs uppercase tracking-wider shadow-sm transition-colors shrink-0"
+              >
+                Open Kitchen KDS &amp; Billing →
+              </a>
             </div>
 
             {/* Revenue Highlights (Crisp White Cards) */}
@@ -135,7 +132,7 @@ export default function FoodOwnerDashboardPage() {
               <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">TODAY FOOD REVENUE</span>
                 <span className="font-serif text-3xl font-black text-amber-700 block mt-1">₹{data.today_revenue?.toFixed(2) || "0.00"}</span>
-                <span className="text-[10px] text-emerald-600 font-bold mt-2 block">Direct PhonePe Settlement</span>
+                <span className="text-[10px] text-emerald-600 font-bold mt-2 block">Food Invoice Billing</span>
               </div>
 
               <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs">

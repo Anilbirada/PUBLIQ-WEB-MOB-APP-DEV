@@ -123,7 +123,7 @@ export default function AdminOwnersConfigPage() {
               Business Proprietor Configuration
             </h1>
             <p className="text-xs text-slate-500 mt-1 font-medium">
-              Configure independent legal identities, SAC 996331 GST compliance, and PhonePe UPI routing for Food and Beverage operations.
+              Configure independent legal identities and SAC 996331 GST compliance for Food and Beverage operations.
             </p>
           </div>
           <button
@@ -268,8 +268,8 @@ export default function AdminOwnersConfigPage() {
 
                     <div>
                       <label className="block text-slate-700 font-bold mb-1.5 uppercase tracking-wider flex items-center justify-between">
-                        <span>PhonePe / UPI Virtual Payment Address (VPA)</span>
-                        <span className="text-emerald-700 text-[10px] font-semibold">Verified Direct Settlement</span>
+                        <span>Department Billing Code / Reference</span>
+                        <span className="text-emerald-700 text-[10px] font-semibold">Invoice-Only Billing</span>
                       </label>
                       <div className="relative">
                         <input
@@ -280,7 +280,7 @@ export default function AdminOwnersConfigPage() {
                         />
                       </div>
                       <p className="text-[10px] text-slate-500 mt-1">
-                        All guest payments for {owner.department.toLowerCase()} items route exclusively to this UPI ID.
+                        Separate {owner.department.toLowerCase()} GST invoices are generated under this business profile.
                       </p>
                     </div>
 

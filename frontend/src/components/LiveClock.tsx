@@ -133,15 +133,22 @@ export const LiveClock: React.FC<LiveClockProps> = ({
     );
   }
 
-  // Default Variant: Badge
+  // Default Variant: Badge (Small, single-line, high-contrast)
+  const isDark = className.includes("bg-slate-9") || className.includes("bg-[#0") || className.includes("bg-black");
   return (
-    <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200/80 text-blue-800 text-xs shadow-2xs ${className}`}>
-      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+    <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] whitespace-nowrap shrink-0 shadow-2xs ${
+      isDark ? "border-slate-700 text-slate-100" : "bg-blue-50 border-blue-200/80 text-blue-900"
+    } ${className}`}>
+      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
       {showDate && (
-        <span className="font-semibold text-slate-700">{dayName}, {dateFormatted}</span>
+        <span className={`font-semibold whitespace-nowrap ${isDark ? "text-slate-200" : "text-slate-700"}`}>
+          {dayName}, {dateFormatted}
+        </span>
       )}
-      {showDate && <span className="text-blue-300">•</span>}
-      <span className="font-mono font-bold text-blue-700">{timeFormatted}</span>
+      {showDate && <span className={isDark ? "text-slate-500" : "text-blue-300"}>•</span>}
+      <span className={`font-mono font-bold whitespace-nowrap ${isDark ? "text-amber-300" : "text-blue-700"}`}>
+        {timeFormatted}
+      </span>
     </div>
   );
 };

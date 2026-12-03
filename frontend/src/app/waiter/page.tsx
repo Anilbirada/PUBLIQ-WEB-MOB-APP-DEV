@@ -1997,7 +1997,7 @@ export default function WaiterMobileApp() {
                     </div>
                   )}
 
-                  {/* Invoice Generation & Payment Actions */}
+                  {/* Invoice Generation & Billing Actions */}
                   <div className="space-y-2 pt-2">
                     {/* 1. Generate GST Tax Invoice Button */}
                     <button
@@ -2009,31 +2009,22 @@ export default function WaiterMobileApp() {
                       {isGeneratingInvoice ? "Creating Invoice..." : "GENERATE OFFICIAL GST INVOICE"}
                     </button>
 
-                    {/* 2. Generate NPCI Dynamic UPI QR Button */}
-                    <button
-                      onClick={handleGenerateUPIQR}
-                      className="w-full py-3.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B38728] text-black text-xs font-black tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-[#D4AF37]/25 active:scale-95 transition-all"
-                    >
-                      <QrCode className="w-4 h-4" />
-                      GENERATE DYNAMIC UPI QR (₹{billPreview.grand_total.toFixed(2)})
-                    </button>
-
-                    {/* Cash & Card Fast Settle */}
+                    {/* Cash & Counter Bill Settlement */}
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         onClick={() => handleSettle("CASH")}
-                        className="py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-200 text-xs font-bold hover:bg-slate-800 flex items-center justify-center gap-1.5"
+                        className="py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 text-xs font-bold hover:bg-slate-800 flex items-center justify-center gap-1.5"
                       >
                         <Banknote className="w-4 h-4 text-emerald-400" />
-                        RECORD CASH
+                        SETTLE BILL (CASH)
                       </button>
 
                       <button
-                        onClick={() => handleSettle("CARD")}
-                        className="py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-200 text-xs font-bold hover:bg-slate-800 flex items-center justify-center gap-1.5"
+                        onClick={() => handleSettle("COUNTER_BILLING")}
+                        className="py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 text-xs font-bold hover:bg-slate-800 flex items-center justify-center gap-1.5"
                       >
-                        <CreditCard className="w-4 h-4 text-blue-400" />
-                        RECORD CARD
+                        <Receipt className="w-4 h-4 text-amber-400" />
+                        MARK BILL SETTLED
                       </button>
                     </div>
 
@@ -2146,131 +2137,6 @@ export default function WaiterMobileApp() {
             <span className="text-[8px] tracking-wider uppercase">BILLING</span>
           </button>
         </div>
-
-        {/* Dynamic UPI Payment QR Modal (Dual-Business Support: Food & Bar) */}
-        {showQRModal && qrPayload && (
-          <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 animate-in fade-in">
-            <div className="w-full max-w-2xl bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6 text-center max-h-[92vh] overflow-y-auto">
-              <div className="flex justify-between items-center border-b border-slate-100 pb-3">
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-blue-600 animate-pulse" />
-                  <span className="text-xs font-black text-slate-900 tracking-wider uppercase">
-                    INDEPENDENT DEPARTMENT UPI PAYMENTS
-                  </span>
-                </div>
-                <button onClick={() => setShowQRModal(false)} className="text-slate-400 hover:text-slate-700 text-lg font-bold">✕</button>
-              </div>
-
-              <div>
-                <p className="text-2xl font-black text-slate-900">{qrPayload.formatted_amount}</p>
-                <p className="text-xs text-slate-500 mt-1">
-                  Table {qrPayload.table_number} • {qrPayload.order_number}
-                </p>
-              </div>
-
-              {/* DUAL QR SIDE-BY-SIDE DISPLAY IF BOTH DEPARTMENTS PRESENT */}
-              {qrPayload.food_qr && qrPayload.beverage_qr && qrPayload.food_qr.amount > 0 && qrPayload.beverage_qr.amount > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-left">
-                  {/* FOOD PAYMENT QR (RAMESH S P) */}
-                  <div className="p-5 rounded-2xl border-2 border-emerald-400/80 bg-emerald-50/30 space-y-3 flex flex-col justify-between shadow-xs">
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-md">
-                          FOOD PAYMENT
-                        </span>
-                        <span className="font-serif font-black text-emerald-800 text-lg">
-                          ₹{qrPayload.food_qr.amount?.toFixed(2)}
-                        </span>
-                      </div>
-                      <p className="text-xs font-bold text-slate-900 mt-1.5">{qrPayload.food_qr.owner_name} (Kitchen)</p>
-                      <p className="text-[11px] font-mono text-slate-600">UPI: {qrPayload.food_qr.vpa}</p>
-                    </div>
-
-                    <div className="bg-white p-3 rounded-2xl mx-auto shadow-sm border border-slate-200">
-                      <img 
-                        src={qrPayload.food_qr.qr_image_url || "/images/publiq/upi/ramesh_food_phonepe_qr.jpg"}
-                        alt="Food Payment UPI QR"
-                        className="w-40 h-40 mx-auto object-contain"
-                        onError={(e) => {
-                          const target = e.target as HTMLImageElement;
-                          target.onerror = null;
-                          target.src = "/images/publiq/upi/ramesh_food_phonepe_qr.jpg";
-                        }}
-                      />
-                    </div>
-
-                    <p className="text-[10px] text-emerald-800 text-center font-medium">
-                      Scan with PhonePe, GPay or Paytm for Food settlement
-                    </p>
-                  </div>
-
-                  {/* BAR PAYMENT QR (ANIL) */}
-                  <div className="p-5 rounded-2xl border-2 border-sky-400/80 bg-sky-50/30 space-y-3 flex flex-col justify-between shadow-xs">
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-black uppercase tracking-wider text-sky-800 bg-sky-100 px-2 py-0.5 rounded-md">
-                          BAR PAYMENT
-                        </span>
-                        <span className="font-serif font-black text-sky-800 text-lg">
-                          ₹{qrPayload.beverage_qr.amount?.toFixed(2)}
-                        </span>
-                      </div>
-                      <p className="text-xs font-bold text-slate-900 mt-1.5">{qrPayload.beverage_qr.owner_name} (Bar & Drinks)</p>
-                      <p className="text-[11px] font-mono text-slate-600">UPI: {qrPayload.beverage_qr.vpa}</p>
-                    </div>
-
-                    <div className="bg-white p-3 rounded-2xl mx-auto shadow-sm border border-slate-200">
-                      <img 
-                        src={qrPayload.beverage_qr.qr_image_url || "/images/publiq/upi/anil_bar_phonepe_qr.jpg"}
-                        alt="Bar Payment UPI QR"
-                        className="w-40 h-40 mx-auto object-contain"
-                        onError={(e) => {
-                          const target = e.target as HTMLImageElement;
-                          target.onerror = null;
-                          target.src = "/images/publiq/upi/anil_bar_phonepe_qr.jpg";
-                        }}
-                      />
-                    </div>
-
-                    <p className="text-[10px] text-sky-800 text-center font-medium">
-                      Scan with PhonePe, GPay or Paytm for Drinks settlement
-                    </p>
-                  </div>
-                </div>
-              ) : (
-                /* SINGLE QR FALLBACK */
-                <div className="space-y-3">
-                  <div className="bg-white p-4 rounded-2xl mx-auto inline-block shadow-md border border-slate-200">
-                    <img 
-                      src={qrPayload.qr_image_url || "/images/publiq/upi/ramesh_food_phonepe_qr.jpg"}
-                      alt="UPI QR Code"
-                      className="w-44 h-44 mx-auto object-contain"
-                    />
-                  </div>
-                  <div className="text-xs text-slate-600 font-mono space-y-0.5">
-                    <p>Payee: <strong>{qrPayload.merchant_name}</strong></p>
-                    <p>VPA: {qrPayload.vpa}</p>
-                  </div>
-                </div>
-              )}
-
-              <div className="pt-2 border-t border-slate-100 flex gap-3">
-                <button
-                  onClick={() => setShowQRModal(false)}
-                  className="py-3 px-5 rounded-xl border border-slate-200 text-slate-600 text-xs font-bold hover:bg-slate-50 transition"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={() => handleSettle("UPI")}
-                  className="flex-1 py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-black tracking-wider shadow-lg transition"
-                >
-                  ✓ CONFIRM FULL PAYMENT SETTLED
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
 
         {/* Printable Tax Invoice Modal */}
         {showInvoiceModal && generatedInvoice && (

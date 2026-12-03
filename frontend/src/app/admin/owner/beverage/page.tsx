@@ -76,10 +76,10 @@ export default function BeverageOwnerDashboardPage() {
                 <span>BEVERAGE BUSINESS OWNER FINANCIALS • SAC 996331</span>
               </div>
               <h1 className="font-serif text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">
-                {data?.owner_name || "ANIL"} — Bar & Drinks Revenue Portal
+                {data?.owner_name || "ANIL"} — Bar &amp; Drinks Revenue Portal
               </h1>
               <p className="text-xs text-slate-500 mt-1 font-medium">
-                Settlement UPI: <span className="font-mono text-blue-700 font-bold">{data?.upi_id || "8431712924-3@ybl"}</span> • 5% Indian Bar & Restaurant GST Composition Scheme
+                Department: <span className="font-bold text-blue-700">BAR &amp; BEVERAGES</span> • 5% Indian Bar &amp; Restaurant GST Composition Scheme
               </p>
             </div>
           </div>
@@ -108,26 +108,23 @@ export default function BeverageOwnerDashboardPage() {
           </div>
         ) : data && (
           <div className="space-y-8">
-            {/* PhonePe UPI QR Card for Bar Admin (Pure White Card with Soft Cyan Accents) */}
+            {/* Bar Department Billing Header */}
             <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/90 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xs">
               <div className="space-y-2 text-center md:text-left">
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold uppercase tracking-wider">
-                  <ShieldCheck className="w-3.5 h-3.5" /> Official PhonePe Settlement QR
+                  <ShieldCheck className="w-3.5 h-3.5" /> Separate Bar Department Billing
                 </div>
-                <h3 className="font-serif text-2xl font-bold text-slate-900">Anil — Bar & Liquor Direct Payee</h3>
+                <h3 className="font-serif text-2xl font-bold text-slate-900">Anil — Bar &amp; Liquor Division</h3>
                 <p className="text-xs text-slate-500 max-w-lg leading-relaxed">
-                  Every drinks order scanned at restaurant tables generates a separate bar invoice routed directly to Anil&apos;s PhonePe VPA <span className="text-blue-700 font-mono font-bold">8431712924-3@ybl</span>.
+                  Every drinks order generates a separate Bar GST Invoice (<span className="font-mono font-bold text-blue-700">PUB-BEV</span>) managed by Bar Admin, Waiter, and Super Admin.
                 </p>
               </div>
-              <div className="flex flex-col items-center bg-slate-50 p-4 rounded-2xl border border-slate-200 shrink-0">
-                <img
-                  src="/images/publiq/upi/anil_bar_phonepe_qr.jpg"
-                  alt="Anil PhonePe Bar UPI QR"
-                  className="w-40 h-40 object-contain rounded-xl shadow-xs border border-slate-200 bg-white"
-                />
-                <span className="text-xs font-mono font-bold text-slate-900 mt-2">8431712924-3@ybl</span>
-                <span className="text-[10px] text-slate-500 font-medium">PhonePe Verified Merchant</span>
-              </div>
+              <a
+                href="/admin/bar"
+                className="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs uppercase tracking-wider shadow-sm transition-colors shrink-0"
+              >
+                Open Bar Station &amp; Billing →
+              </a>
             </div>
 
             {/* Revenue Highlights (Crisp White Cards) */}
@@ -135,7 +132,7 @@ export default function BeverageOwnerDashboardPage() {
               <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">TODAY BAR REVENUE</span>
                 <span className="font-serif text-3xl font-black text-blue-700 block mt-1">₹{data.today_revenue?.toFixed(2) || "0.00"}</span>
-                <span className="text-[10px] text-emerald-600 font-bold mt-2 block">Direct PhonePe Settlement</span>
+                <span className="text-[10px] text-emerald-600 font-bold mt-2 block">Bar Invoice Billing</span>
               </div>
 
               <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs">

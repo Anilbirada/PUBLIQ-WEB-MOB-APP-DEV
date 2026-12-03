@@ -131,8 +131,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       title: "MANAGEMENT & GOVERNANCE",
       items: [
         { name: "Dual Business Owners", href: "/admin/owners", icon: ShieldCheck, badge: "DUAL", badgeColor: "from-blue-600 to-indigo-600", roles: ["SUPER_ADMIN"] },
-        { name: "Bar Admin (Anil)", href: "/admin/owner/beverage", icon: Wine, badge: "8431712924-3@ybl", badgeColor: "from-cyan-500 to-blue-600", roles: ["SUPER_ADMIN", "BAR_ADMIN"] },
-        { name: "Food Admin (Ramesh)", href: "/admin/owner/food", icon: UtensilsCrossed, badge: "ramesh776059@ybl", badgeColor: "from-amber-500 to-orange-500", roles: ["SUPER_ADMIN", "FOOD_ADMIN", "EXECUTIVE_CHEF"] },
+        { name: "Bar Admin (Anil)", href: "/admin/owner/beverage", icon: Wine, badge: "BAR", badgeColor: "from-cyan-500 to-blue-600", roles: ["SUPER_ADMIN", "BAR_ADMIN"] },
+        { name: "Food Admin (Ramesh)", href: "/admin/owner/food", icon: UtensilsCrossed, badge: "FOOD", badgeColor: "from-amber-500 to-orange-500", roles: ["SUPER_ADMIN", "FOOD_ADMIN", "EXECUTIVE_CHEF"] },
         { name: "Staff & Attendance", href: "/admin/employees", icon: Users, roles: ["SUPER_ADMIN"] },
         { name: "Billing & Invoices", href: "/admin/invoices", icon: Receipt, badge: "GST", badgeColor: "from-emerald-500 to-teal-600", roles: ["SUPER_ADMIN", "CASHIER", "ACCOUNTANT"] },
         { name: "Customer Reviews", href: "/admin/reviews", icon: Star, badge: "5★", badgeColor: "from-amber-500 to-orange-500", roles: ["SUPER_ADMIN", "BAR_ADMIN", "FOOD_ADMIN"] },

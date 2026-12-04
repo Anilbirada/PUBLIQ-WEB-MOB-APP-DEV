@@ -16,7 +16,7 @@ from app.models import (
     Employee, Outlet, RestaurantTable, Order, OrderItem,
     PosBill, CashierShift, TableQrToken, AuditLog, MenuItem,
     MenuCategory, MenuVariant, MenuAddon, BusinessOwner, DepartmentInvoice,
-    TableTransferHistory, QrSession, Cart
+    TableTransferHistory, QrSession, Cart, Customer
 )
 from app.core.department import determine_item_department
 from app.core.security import create_access_token, require_staff_role
@@ -1001,9 +1001,24 @@ async def create_manual_waiter_order(
         outlet_id = outlet.id if outlet else None
         
     waiter_name = payload.get("waiter_name", "Service Steward")
-    customer_name = payload.get("customer_name", f"Table {table_number} Guest")
-    customer_phone = payload.get("customer_phone", "")
+    customer_name = str(payload.get("customer_name") or f"Table {table_number} Guest").strip()
+    customer_phone = str(payload.get("customer_phone") or "").strip()
     special_notes = payload.get("special_instructions", "")
+
+    cust_id = None
+    if customer_phone:
+        cust = db.query(Customer).filter(Customer.phone == customer_phone).first()
+        if not cust:
+            cust = Customer(
+                phone=customer_phone,
+                full_name=customer_name,
+                is_guest=False
+            )
+            db.add(cust)
+            db.flush()
+        elif customer_name and not customer_name.startswith("Table "):
+            cust.full_name = customer_name
+        cust_id = cust.id
     
     # Calculate pricing and prepare items
     subtotal = 0.0
@@ -1060,6 +1075,7 @@ async def create_manual_waiter_order(
     order_num = f"PUB-{datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())[:5].upper()}"
     new_order = Order(
         order_number=order_num,
+        customer_id=cust_id,
         outlet_id=outlet_id,
         dining_channel="DINE_IN",
         table_number=table_number,
@@ -1104,6 +1120,8 @@ async def create_manual_waiter_order(
     table = db.query(RestaurantTable).filter(RestaurantTable.table_number == table_number).first()
     if table:
         table.is_occupied = True
+        table.operational_status = "OCCUPIED"
+        table.current_order_id = new_order.id
         
     audit = AuditLog(
         entity_type="ORDER",

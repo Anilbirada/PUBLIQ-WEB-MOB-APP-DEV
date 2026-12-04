@@ -70,6 +70,10 @@ export default function WaiterMobileApp() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [cart, setCart] = useState<{ [id: string]: { item: any; quantity: number } }>({});
   const [posTableNumber, setPosTableNumber] = useState<string>("01");
+  const [posCustomerName, setPosCustomerName] = useState<string>("");
+  const [posCustomerPhone, setPosCustomerPhone] = useState<string>("");
+  const [posSpecialNotes, setPosSpecialNotes] = useState<string>("");
+  const [posOrderError, setPosOrderError] = useState<string>("");
 
   // Billing & Invoice State
   const [billTableNum, setBillTableNum] = useState<string>("01");
@@ -478,6 +482,7 @@ export default function WaiterMobileApp() {
   const cartGrandTotal = cartSubtotal + cartGST;
 
   const handleDispatchManualOrder = async () => {
+    setPosOrderError("");
     const items = Object.values(cart).map(c => ({
       item_id: c.item.id,
       item_name: c.item.name,
@@ -487,7 +492,19 @@ export default function WaiterMobileApp() {
     }));
 
     if (items.length === 0) {
-      alert("Please add at least one item.");
+      setPosOrderError("Please add at least one item.");
+      return;
+    }
+
+    const cleanName = posCustomerName.trim();
+    if (cleanName.length < 2 || !/[a-zA-Z]/.test(cleanName)) {
+      setPosOrderError("Please enter the Customer Name (at least 2 letters).");
+      return;
+    }
+
+    const cleanPhone = posCustomerPhone.replace(/\D/g, "");
+    if (cleanPhone.length !== 10) {
+      setPosOrderError("Please enter a valid 10-digit Customer Mobile Number.");
       return;
     }
 
@@ -501,17 +518,28 @@ export default function WaiterMobileApp() {
         body: JSON.stringify({
           table_number: posTableNumber,
           waiter_name: waiter?.name || "Service Steward",
+          customer_name: cleanName,
+          customer_phone: `+91${cleanPhone}`,
+          special_instructions: posSpecialNotes.trim() || undefined,
           items
         })
       });
       if (res.ok) {
         setCart({});
+        setPosCustomerName("");
+        setPosCustomerPhone("");
+        setPosSpecialNotes("");
+        setPosOrderError("");
         fetchData();
-        alert(`Order created for Table ${posTableNumber}! Dispatched to Kitchen & Bar.`);
+        setWaiterToast(`✓ Order dispatched for ${cleanName} (Table ${posTableNumber}) to Kitchen & Bar!`);
+        setTimeout(() => setWaiterToast(null), 4000);
         setActiveTab("tracking");
+      } else {
+        const err = await res.json().catch(() => ({}));
+        setPosOrderError(err.detail || "Failed to create order.");
       }
     } catch (e) {
-      alert("Failed to create order.");
+      setPosOrderError("Network error creating order.");
     }
   };
 
@@ -2101,14 +2129,69 @@ export default function WaiterMobileApp() {
                     ))}
                   </div>
 
-                  <div className="border-t border-slate-200 pt-2 flex justify-between text-sm font-black text-white">
+                  <div className="border-t border-slate-700 pt-2 flex justify-between text-sm font-black text-white">
                     <span>Grand Total (incl 5% GST):</span>
                     <span className="text-[#D4AF37]">₹{cartGrandTotal.toFixed(2)}</span>
                   </div>
 
+                  {/* Required Customer Name & Mobile Number */}
+                  <div className="space-y-2.5 pt-2 border-t border-slate-700/80">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300 block">
+                      Guest Details (Required for KOT &amp; Billing)
+                    </span>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <div>
+                        <label className="text-[10px] font-semibold text-slate-300 block mb-1">
+                          Customer Name <span className="text-amber-400">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="e.g. Rohan Sharma"
+                          value={posCustomerName}
+                          onChange={(e) => {
+                            setPosCustomerName(e.target.value);
+                            setPosOrderError("");
+                          }}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-600 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-[#D4AF37]"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[10px] font-semibold text-slate-300 block mb-1">
+                          Customer Mobile (10 digits) <span className="text-amber-400">*</span>
+                        </label>
+                        <input
+                          type="tel"
+                          maxLength={10}
+                          placeholder="e.g. 9876543210"
+                          value={posCustomerPhone}
+                          onChange={(e) => {
+                            setPosCustomerPhone(e.target.value.replace(/\D/g, ""));
+                            setPosOrderError("");
+                          }}
+                          className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-600 text-xs text-white placeholder-slate-400 font-mono focus:outline-none focus:border-[#D4AF37]"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <input
+                        type="text"
+                        placeholder="Special Kitchen / Bar Note (Optional)"
+                        value={posSpecialNotes}
+                        onChange={(e) => setPosSpecialNotes(e.target.value)}
+                        className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-[#D4AF37]"
+                      />
+                    </div>
+
+                    {posOrderError && (
+                      <div className="p-2.5 rounded-xl bg-rose-950/90 border border-rose-500/60 text-rose-200 text-xs font-semibold">
+                        {posOrderError}
+                      </div>
+                    )}
+                  </div>
+
                   <button
                     onClick={handleDispatchManualOrder}
-                    className="w-full py-3 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B38728] text-black font-black text-xs tracking-wider flex items-center justify-center gap-2 shadow-lg"
+                    className="w-full py-3 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B38728] text-black font-black text-xs tracking-wider flex items-center justify-center gap-2 shadow-lg cursor-pointer"
                   >
                     <Send className="w-4 h-4" />
                     DISPATCH ORDER TO KITCHEN &amp; BAR

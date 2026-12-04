@@ -22,7 +22,8 @@ def run_db_migrations():
                 ("client_order_id", "VARCHAR(64)"),
                 ("idempotency_key", "VARCHAR(64)"),
                 ("sync_status", "VARCHAR(30) DEFAULT 'SYNCED'"),
-                ("sync_source", "VARCHAR(30) DEFAULT 'CLOUD'")
+                ("sync_source", "VARCHAR(30) DEFAULT 'CLOUD'"),
+                ("dining_session_id", "VARCHAR(64)")
             ]
             
             # Check existing columns in orders

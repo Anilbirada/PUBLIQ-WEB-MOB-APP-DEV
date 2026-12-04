@@ -367,6 +367,7 @@ class Order(Base):
     customer_id = Column(String(36), ForeignKey("customers.id"), nullable=True)
     outlet_id = Column(String(36), ForeignKey("outlets.id"), nullable=False)
     qr_session_id = Column(String(36), ForeignKey("qr_sessions.id"), nullable=True)
+    dining_session_id = Column(String(64), nullable=True, index=True)
     dining_channel = Column(SQLEnum(DiningChannelEnum), default=DiningChannelEnum.DINE_IN)
     table_number = Column(String(20), nullable=True)
     

@@ -78,6 +78,19 @@ def update_table_status(payload: dict, db: Session = Depends(get_db)):
     if not table:
         raise HTTPException(status_code=404, detail="Table not found")
 
+    norm_status = str(status or "").strip().upper()
+    if norm_status in ["AVAILABLE", "RELEASED", "CLEANING", "CLEANED"]:
+        unpaid_orders = db.query(Order).filter(
+            Order.table_number == table.table_number,
+            Order.payment_status != "PAID",
+            Order.order_status.notin_(["CANCELLED", "REJECTED", "COMPLETED"]),
+        ).all()
+        if unpaid_orders:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Cannot release Table {table.table_number}: {len(unpaid_orders)} unpaid order(s) still active. Settle payment first."
+            )
+
     table.operational_status = "RELEASED" if status in ["CLEANING", "CLEANED", "RELEASED"] else status
     table.is_occupied = status in ["OCCUPIED", "PAYMENT_PENDING"]
     if status == "AVAILABLE":

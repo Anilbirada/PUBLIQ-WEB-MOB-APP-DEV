@@ -5,6 +5,7 @@ KDS/Bar dispense tracking, item serving management, GST billing, and dynamic UPI
 """
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Body, status
+from sqlalchemy import or_, and_
 from sqlalchemy.orm import Session
 from datetime import datetime, timezone
 from typing import List, Optional, Dict, Any
@@ -183,6 +184,45 @@ def get_waiter_dashboard(outlet_id: Optional[str] = None, db: Session = Depends(
 # 3. TABLE MANAGEMENT
 # -----------------------------------------------------------------------------
 
+def _table_number_candidates(table_number: str) -> List[str]:
+    raw = str(table_number or "").strip()
+    cands = [raw, raw.replace("T-", "").replace("T", "").strip()]
+    if len(cands) > 1 and cands[1].isdigit():
+        cands.append(cands[1].zfill(2))
+        cands.append(str(int(cands[1])))
+    return list(dict.fromkeys(c for c in cands if c))
+
+
+def _get_table_session_orders(
+    db: Session,
+    table_number: str,
+    table: Optional[RestaurantTable] = None,
+    unpaid_only: bool = False,
+) -> List[Order]:
+    """Return all active dining-session orders for a table in chronological order."""
+    cands = _table_number_candidates(table_number)
+    if table is None and table_number:
+        table = db.query(RestaurantTable).filter(RestaurantTable.table_number.in_(cands)).first()
+
+    filters = [Order.order_status.notin_(["CANCELLED", "REJECTED", "COMPLETED"])]
+    if unpaid_only:
+        filters.append(Order.payment_status != "PAID")
+
+    if table and table.active_session_id:
+        filters.append(
+            or_(
+                Order.dining_session_id == table.active_session_id,
+                and_(Order.table_number.in_(cands), Order.payment_status != "PAID"),
+            )
+        )
+    else:
+        filters.append(Order.table_number.in_(cands))
+        if not unpaid_only:
+            filters.append(Order.payment_status != "PAID")
+
+    return db.query(Order).filter(*filters).order_by(Order.created_at.asc()).all()
+
+
 @router.get("/tables")
 def get_waiter_tables(outlet_id: Optional[str] = None, waiter_id: Optional[str] = None, db: Session = Depends(get_db)):
     """
@@ -202,31 +242,74 @@ def get_waiter_tables(outlet_id: Optional[str] = None, waiter_id: Optional[str] 
     
     results = []
     for t in tables:
-        # Check active order
-        cands = [t.table_number, t.table_number.replace("T-", "").replace("T", "").strip()]
-        active_order = db.query(Order).filter(
-            Order.table_number.in_(cands),
-            Order.payment_status != "PAID",
-            Order.order_status.notin_(["CANCELLED", "REJECTED", "COMPLETED"])
-        ).order_by(Order.created_at.desc()).first()
+        # Check all active dining-session orders for this table
+        session_orders = _get_table_session_orders(db, t.table_number, t, unpaid_only=False)
+        unpaid_orders = [
+            o for o in session_orders
+            if (o.payment_status.value if hasattr(o.payment_status, "value") else str(o.payment_status)) != "PAID"
+        ]
+        active_order = unpaid_orders[-1] if unpaid_orders else (session_orders[-1] if session_orders else None)
         
-        op = calculate_table_operational_status(t, active_order)
+        op = calculate_table_operational_status(t, active_order if unpaid_orders else None)
         
         order_summary = None
-        if active_order:
-            items_count = db.query(OrderItem).filter(OrderItem.order_id == active_order.id).count()
+        total_items_count = 0
+        total_subtotal = 0.0
+        total_final_amount = 0.0
+        distinct_customers = []
+        orders_brief = []
+
+        if session_orders:
+            order_ids = [o.id for o in session_orders]
+            all_items = db.query(OrderItem).filter(
+                OrderItem.order_id.in_(order_ids),
+                OrderItem.item_status != "REJECTED"
+            ).all()
+            items_by_order: Dict[str, List[OrderItem]] = {}
+            for it in all_items:
+                items_by_order.setdefault(it.order_id, []).append(it)
+
+            for o in session_orders:
+                o_items = items_by_order.get(o.id, [])
+                cname = (o.customer_name or "Table Guest").strip()
+                if cname and cname not in distinct_customers:
+                    distinct_customers.append(cname)
+                o_pay = o.payment_status.value if hasattr(o.payment_status, "value") else str(o.payment_status)
+                o_status = o.order_status.value if hasattr(o.order_status, "value") else str(o.order_status)
+                if o_pay != "PAID":
+                    total_items_count += sum(it.quantity or 1 for it in o_items)
+                    total_subtotal += float(o.subtotal or 0.0)
+                    total_final_amount += float(o.final_amount or 0.0)
+                orders_brief.append({
+                    "order_id": o.id,
+                    "order_number": o.order_number,
+                    "customer_name": cname,
+                    "customer_phone": o.customer_phone,
+                    "items_count": len(o_items),
+                    "subtotal": round(float(o.subtotal or 0.0), 2),
+                    "final_amount": round(float(o.final_amount or 0.0), 2),
+                    "order_status": o_status,
+                    "food_status": o.food_status,
+                    "beverage_status": o.beverage_status,
+                    "payment_status": o_pay,
+                    "created_at": o.created_at.isoformat() if o.created_at else None,
+                })
+
+            ref_order = active_order or session_orders[-1]
             order_summary = {
-                "order_id": active_order.id,
-                "order_number": active_order.order_number,
-                "customer_name": active_order.customer_name or "Table Guest",
-                "customer_phone": active_order.customer_phone,
-                "items_count": items_count,
-                "subtotal": active_order.subtotal,
-                "final_amount": active_order.final_amount,
-                "created_at": active_order.created_at.isoformat() if active_order.created_at else None,
-                "food_status": active_order.food_status,
-                "beverage_status": active_order.beverage_status,
-                "payment_status": active_order.payment_status.value if hasattr(active_order.payment_status, "value") else str(active_order.payment_status)
+                "order_id": ref_order.id,
+                "order_number": ref_order.order_number,
+                "customer_name": ", ".join(distinct_customers) if distinct_customers else (ref_order.customer_name or "Table Guest"),
+                "customer_phone": ref_order.customer_phone,
+                "items_count": total_items_count or sum(b["items_count"] for b in orders_brief),
+                "subtotal": round(total_subtotal or float(ref_order.subtotal or 0.0), 2),
+                "final_amount": round(total_final_amount or float(ref_order.final_amount or 0.0), 2),
+                "created_at": session_orders[0].created_at.isoformat() if session_orders[0].created_at else None,
+                "food_status": ref_order.food_status,
+                "beverage_status": ref_order.beverage_status,
+                "payment_status": ref_order.payment_status.value if hasattr(ref_order.payment_status, "value") else str(ref_order.payment_status),
+                "total_orders": len(session_orders),
+                "total_customers": len(distinct_customers) or 1,
             }
             
         results.append({
@@ -243,8 +326,13 @@ def get_waiter_tables(outlet_id: Optional[str] = None, waiter_id: Optional[str] 
             "customer_name": op["customer_name"],
             "customer_phone": op["customer_phone"],
             "active_order_id": op["active_order_id"],
-            "has_unsettled_order": active_order is not None,
-            "wants_bill": active_order is not None and op["status"] in ["PAYMENT_PENDING", "ORDER_READY"],
+            "dining_session_id": t.active_session_id or (active_order.dining_session_id if active_order else None),
+            "total_orders": len(session_orders),
+            "total_customers": len(distinct_customers) if distinct_customers else (1 if session_orders else 0),
+            "running_bill_amount": round(total_final_amount, 2),
+            "orders": orders_brief,
+            "has_unsettled_order": len(unpaid_orders) > 0,
+            "wants_bill": len(unpaid_orders) > 0 and op["status"] in ["PAYMENT_PENDING", "ORDER_READY"],
             "active_order": order_summary
         })
         
@@ -252,53 +340,124 @@ def get_waiter_tables(outlet_id: Optional[str] = None, waiter_id: Optional[str] 
 
 @router.get("/tables/{table_number}")
 def get_table_details(table_number: str, outlet_id: Optional[str] = None, db: Session = Depends(get_db)):
-    """Fetch complete detail for a table including items and active orders."""
-    table = db.query(RestaurantTable).filter(RestaurantTable.table_number == table_number).first()
+    """Fetch complete detail for a table including all previous and current orders in its dining session."""
+    cands = _table_number_candidates(table_number)
+    table = db.query(RestaurantTable).filter(RestaurantTable.table_number.in_(cands)).first()
     if not table:
         raise HTTPException(status_code=404, detail=f"Table {table_number} not found.")
-        
-    active_order = db.query(Order).filter(
-        Order.table_number == table_number,
-        Order.order_status.in_(["PLACED", "ACCEPTED", "PREPARING", "READY", "SERVED"]),
-        Order.payment_status == "PENDING"
-    ).order_by(Order.created_at.desc()).first()
-    
-    order_detail = None
-    if active_order:
-        items = db.query(OrderItem).filter(OrderItem.order_id == active_order.id).all()
-        order_detail = {
-            "order_id": active_order.id,
-            "order_number": active_order.order_number,
-            "order_status": active_order.order_status.value if hasattr(active_order.order_status, "value") else active_order.order_status,
-            "food_status": active_order.food_status or "Queued",
-            "beverage_status": active_order.beverage_status or "Queued",
-            "customer_name": active_order.customer_name,
-            "customer_phone": active_order.customer_phone,
-            "special_instructions": active_order.special_instructions,
-            "subtotal": active_order.subtotal,
-            "cgst": active_order.cgst,
-            "sgst": active_order.sgst,
-            "final_amount": active_order.final_amount,
-            "created_at": active_order.created_at.isoformat() if active_order.created_at else None,
-            "items": [
-                {
-                    "id": it.id,
-                    "item_name": it.item_name,
-                    "quantity": it.quantity,
-                    "unit_price": it.unit_price,
-                    "total_price": it.total_price,
-                    "variant_name": it.variant_name,
-                    "special_request": it.special_request,
-                    "kitchen_station": it.kitchen_station
-                } for it in items
-            ]
+
+    session_orders = _get_table_session_orders(db, table.table_number, table, unpaid_only=False)
+    all_orders_serialized = []
+    consolidated_items = []
+    total_subtotal = 0.0
+    total_cgst = 0.0
+    total_sgst = 0.0
+    total_final = 0.0
+    food_items_count = 0
+    beverage_items_count = 0
+    distinct_customers = []
+
+    for o in session_orders:
+        items = db.query(OrderItem).filter(
+            OrderItem.order_id == o.id,
+            OrderItem.item_status != "REJECTED"
+        ).all()
+        o_status = o.order_status.value if hasattr(o.order_status, "value") else str(o.order_status)
+        o_pay = o.payment_status.value if hasattr(o.payment_status, "value") else str(o.payment_status)
+        cname = (o.customer_name or "Dine-in Guest").strip()
+        if cname and cname not in distinct_customers:
+            distinct_customers.append(cname)
+
+        serialized_items = []
+        for it in items:
+            is_bev = it.department == "BEVERAGE" or (not it.department and ("BAR" in (it.kitchen_station or "")))
+            if is_bev:
+                beverage_items_count += it.quantity or 1
+            else:
+                food_items_count += it.quantity or 1
+            item_dict = {
+                "id": it.id,
+                "order_id": o.id,
+                "order_number": o.order_number,
+                "customer_name": cname,
+                "item_name": it.item_name,
+                "quantity": it.quantity,
+                "unit_price": it.unit_price,
+                "total_price": it.total_price,
+                "variant_name": it.variant_name,
+                "special_request": it.special_request,
+                "kitchen_station": it.kitchen_station,
+                "department": it.department or ("BEVERAGE" if is_bev else "FOOD"),
+                "item_status": it.item_status,
+            }
+            serialized_items.append(item_dict)
+            if o_pay != "PAID":
+                consolidated_items.append(item_dict)
+
+        if o_pay != "PAID":
+            total_subtotal += float(o.subtotal or 0.0)
+            total_cgst += float(o.cgst or 0.0)
+            total_sgst += float(o.sgst or 0.0)
+            total_final += float(o.final_amount or 0.0)
+
+        all_orders_serialized.append({
+            "order_id": o.id,
+            "order_number": o.order_number,
+            "dining_session_id": o.dining_session_id,
+            "order_status": o_status,
+            "payment_status": o_pay,
+            "food_status": o.food_status or "Queued",
+            "beverage_status": o.beverage_status or "Queued",
+            "customer_name": cname,
+            "customer_phone": o.customer_phone,
+            "special_instructions": o.special_instructions,
+            "subtotal": round(float(o.subtotal or 0.0), 2),
+            "cgst": round(float(o.cgst or 0.0), 2),
+            "sgst": round(float(o.sgst or 0.0), 2),
+            "final_amount": round(float(o.final_amount or 0.0), 2),
+            "created_at": o.created_at.isoformat() if o.created_at else None,
+            "items": serialized_items,
+        })
+
+    previous_orders = all_orders_serialized[:-1] if len(all_orders_serialized) > 1 else []
+    current_orders = [all_orders_serialized[-1]] if all_orders_serialized else []
+
+    active_order = None
+    if session_orders:
+        latest = session_orders[-1]
+        active_order = {
+            "order_id": latest.id,
+            "order_number": latest.order_number,
+            "dining_session_id": table.active_session_id or latest.dining_session_id,
+            "order_status": latest.order_status.value if hasattr(latest.order_status, "value") else latest.order_status,
+            "food_status": latest.food_status or "Queued",
+            "beverage_status": latest.beverage_status or "Queued",
+            "customer_name": ", ".join(distinct_customers) if distinct_customers else (latest.customer_name or "Dine-in Guest"),
+            "customer_phone": latest.customer_phone,
+            "special_instructions": latest.special_instructions,
+            "subtotal": round(total_subtotal, 2),
+            "cgst": round(total_cgst, 2),
+            "sgst": round(total_sgst, 2),
+            "final_amount": round(total_final, 2),
+            "created_at": session_orders[0].created_at.isoformat() if session_orders[0].created_at else None,
+            "total_orders": len(all_orders_serialized),
+            "items": consolidated_items if consolidated_items else all_orders_serialized[-1]["items"],
         }
-        
+
     return {
         "table_number": table.table_number,
         "capacity": table.capacity,
         "is_occupied": table.is_occupied,
-        "active_order": order_detail
+        "dining_session_id": table.active_session_id or (session_orders[0].dining_session_id if session_orders else None),
+        "total_orders": len(all_orders_serialized),
+        "total_customers": len(distinct_customers),
+        "food_items_count": food_items_count,
+        "beverage_items_count": beverage_items_count,
+        "running_bill_amount": round(total_final, 2),
+        "previous_orders": previous_orders,
+        "current_orders": current_orders,
+        "all_orders": all_orders_serialized,
+        "active_order": active_order,
     }
 
 @router.post("/tables/{table_number}/status")
@@ -318,6 +477,15 @@ def update_table_status(table_number: str, payload: Dict[str, Any] = Body(...), 
     table = db.query(RestaurantTable).filter(RestaurantTable.table_number == table_number).first()
     if not table:
         raise HTTPException(status_code=404, detail=f"Table {table_number} not found.")
+
+    # Strict Table Release Protection: block releasing if any unpaid order exists
+    if status_val in ["AVAILABLE", "RELEASED"]:
+        unpaid_orders = _get_table_session_orders(db, table.table_number, table, unpaid_only=True)
+        if unpaid_orders:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Cannot release Table {table.table_number}: {len(unpaid_orders)} unpaid order(s) still active. Please settle all bills before releasing."
+            )
 
     table.operational_status = status_val
     if status_val in ["AVAILABLE", "RELEASED", "UNAVAILABLE"]:
@@ -1071,6 +1239,16 @@ async def create_manual_waiter_order(
     sgst = round(subtotal * 0.025, 2)
     final_amount = round(subtotal + cgst + sgst, 2)
     
+    # Resolve or create persistent dining_session_id for this table
+    table = db.query(RestaurantTable).filter(RestaurantTable.table_number == table_number).first()
+    dining_sess_id = None
+    if table:
+        if table.active_session_id:
+            dining_sess_id = table.active_session_id
+        else:
+            dining_sess_id = f"DS-{table.table_number}-{uuid.uuid4().hex[:8].upper()}"
+            table.active_session_id = dining_sess_id
+
     # Create Order
     order_num = f"PUB-{datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())[:5].upper()}"
     new_order = Order(
@@ -1079,6 +1257,7 @@ async def create_manual_waiter_order(
         outlet_id=outlet_id,
         dining_channel="DINE_IN",
         table_number=table_number,
+        dining_session_id=dining_sess_id,
         order_status="ACCEPTED",
         payment_status="PENDING",
         food_status="ACCEPTED" if food_subtotal > 0 else "NOT_ORDERED",
@@ -1252,26 +1431,17 @@ async def mark_order_served(order_id: str, payload: Dict[str, Any] = Body(defaul
 @router.get("/bills/department-preview/{table_number}")
 def preview_department_bills(table_number: str, discount_pct: float = 0.0, db: Session = Depends(get_db)):
     """
-    Generate independent Food Bill (Anil: 8431712924-3@ybl) and Beverage Bill (Ramesh S P: ramesh776059@ybl)
-    along with combined summary for the table.
+    Generate independent Food Bill (Ramesh S P: ramesh776059@ybl) and Beverage Bill (Anil: 8431712924-3@ybl)
+    consolidated across ALL unsettled orders in the table's active dining session.
     """
-    cands = [table_number, table_number.replace("T-", "").replace("T", "").strip()]
-    if len(cands) > 1 and cands[1].isdigit():
-        cands.append(cands[1].zfill(2))
-        cands.append(str(int(cands[1])))
-    cands = list(set(c for c in cands if c))
-
-    order = db.query(Order).filter(
-        Order.table_number.in_(cands),
-        Order.order_status.notin_(["CANCELLED", "REJECTED"]),
-        Order.payment_status != "PAID"
-    ).order_by(Order.created_at.desc()).first()
-    
-    if not order:
+    orders = _get_table_session_orders(db, table_number, unpaid_only=True)
+    if not orders:
         raise HTTPException(status_code=404, detail=f"No active unsettled order found for Table {table_number}.")
-        
+
+    order = orders[-1]
+    order_ids = [o.id for o in orders]
     items = db.query(OrderItem).filter(
-        OrderItem.order_id == order.id,
+        OrderItem.order_id.in_(order_ids),
         OrderItem.item_status != "REJECTED"
     ).all()
     
@@ -1293,9 +1463,9 @@ def preview_department_bills(table_number: str, discount_pct: float = 0.0, db: S
     food_items = [it for it in items if (it.department == "FOOD" or (not it.department and ("BAR" not in (it.kitchen_station or ""))))]
     bev_items = [it for it in items if (it.department == "BEVERAGE" or (not it.department and ("BAR" in (it.kitchen_station or ""))))]
     
-    # Existing invoices
-    food_inv = db.query(DepartmentInvoice).filter(DepartmentInvoice.order_id == order.id, DepartmentInvoice.department == "FOOD").first()
-    bev_inv = db.query(DepartmentInvoice).filter(DepartmentInvoice.order_id == order.id, DepartmentInvoice.department == "BEVERAGE").first()
+    # Existing invoices across any order in the session
+    food_inv = db.query(DepartmentInvoice).filter(DepartmentInvoice.order_id.in_(order_ids), DepartmentInvoice.department == "FOOD").order_by(DepartmentInvoice.created_at.desc()).first()
+    bev_inv = db.query(DepartmentInvoice).filter(DepartmentInvoice.order_id.in_(order_ids), DepartmentInvoice.department == "BEVERAGE").order_by(DepartmentInvoice.created_at.desc()).first()
     
     # Food calculations
     f_subtotal = round(sum(it.total_price for it in food_items), 2)
@@ -1427,30 +1597,33 @@ def generate_department_invoice(payload: Dict[str, Any] = Body(...), db: Session
     if dept not in ["FOOD", "BEVERAGE"]:
         raise HTTPException(status_code=400, detail="Department must be 'FOOD' or 'BEVERAGE'.")
         
-    order = None
+    orders: List[Order] = []
     if order_id:
-        order = db.query(Order).filter(Order.id == order_id).first()
+        single = db.query(Order).filter(Order.id == order_id).first()
+        if single:
+            orders = _get_table_session_orders(db, single.table_number, unpaid_only=True) if single.table_number else [single]
+            if single not in orders:
+                orders.append(single)
     elif table_number:
-        order = db.query(Order).filter(
-            Order.table_number == table_number,
-            Order.order_status.in_(["PLACED", "ACCEPTED", "PREPARING", "READY", "SERVED"]),
-            Order.payment_status.in_(["PENDING", "PAY_AT_COUNTER"])
-        ).order_by(Order.created_at.desc()).first()
-        
-    if not order:
+        orders = _get_table_session_orders(db, table_number, unpaid_only=True)
+
+    if not orders:
         raise HTTPException(status_code=404, detail=f"No active unsettled order found for Table {table_number or order_id}.")
-        
-    # Check if invoice already exists
+
+    order = orders[-1]
+    order_ids = [o.id for o in orders]
+
+    # Check if invoice already exists for this session
     existing_inv = db.query(DepartmentInvoice).filter(
-        DepartmentInvoice.order_id == order.id,
+        DepartmentInvoice.order_id.in_(order_ids),
         DepartmentInvoice.department == dept
-    ).first()
+    ).order_by(DepartmentInvoice.created_at.desc()).first()
     if existing_inv:
         return existing_inv
-        
-    # Query items for this department
+
+    # Query items for this department across all unsettled session orders
     all_items = db.query(OrderItem).filter(
-        OrderItem.order_id == order.id,
+        OrderItem.order_id.in_(order_ids),
         OrderItem.item_status != "REJECTED"
     ).all()
     
@@ -1545,25 +1718,20 @@ def generate_department_invoice(payload: Dict[str, Any] = Body(...), db: Session
 @router.get("/bills/preview/{table_number}")
 def preview_table_bill(table_number: str, discount_pct: float = 0.0, db: Session = Depends(get_db)):
     """
-    Generate an itemized bill preview with Indian 5% GST computation.
+    Generate an itemized bill preview with Indian 5% GST computation
+    consolidated across all active unsettled orders in the table's dining session.
     """
-    cands = [table_number, table_number.replace("T-", "").replace("T", "").strip()]
-    if len(cands) > 1 and cands[1].isdigit():
-        cands.append(cands[1].zfill(2))
-        cands.append(str(int(cands[1])))
-    cands = list(set(c for c in cands if c))
-
-    order = db.query(Order).filter(
-        Order.table_number.in_(cands),
-        Order.order_status.notin_(["CANCELLED", "REJECTED"]),
-        Order.payment_status != "PAID"
-    ).order_by(Order.created_at.desc()).first()
-    
-    if not order:
+    orders = _get_table_session_orders(db, table_number, unpaid_only=True)
+    if not orders:
         raise HTTPException(status_code=404, detail=f"No active unsettled order found for Table {table_number}.")
-        
-    items = db.query(OrderItem).filter(OrderItem.order_id == order.id).all()
-    subtotal = float(order.subtotal or sum(it.total_price for it in items))
+
+    order = orders[-1]
+    order_ids = [o.id for o in orders]
+    items = db.query(OrderItem).filter(
+        OrderItem.order_id.in_(order_ids),
+        OrderItem.item_status != "REJECTED"
+    ).all()
+    subtotal = round(sum(float(it.total_price or 0.0) for it in items) if items else sum(float(o.subtotal or 0.0) for o in orders), 2)
     
     # Calculate discount
     discount_amount = round(subtotal * (discount_pct / 100.0), 2)
@@ -1605,35 +1773,44 @@ def get_pending_billing_tables(db: Session = Depends(get_db)):
     """Fetch all tables with active unsettled orders awaiting billing or settlement."""
     orders = db.query(Order).filter(
         Order.payment_status != "PAID",
-        Order.order_status.notin_(["CANCELLED", "REJECTED"])
-    ).order_by(Order.created_at.desc()).all()
-    
-    seen_tables = set()
-    pending_list = []
-    
+        Order.order_status.notin_(["CANCELLED", "REJECTED", "COMPLETED"])
+    ).order_by(Order.created_at.asc()).all()
+
+    grouped: Dict[str, List[Order]] = {}
     for order in orders:
-        if not order.table_number or order.table_number in seen_tables:
+        if not order.table_number:
             continue
-        seen_tables.add(order.table_number)
-        
-        items_count = db.query(OrderItem).filter(OrderItem.order_id == order.id).count()
-        table = db.query(RestaurantTable).filter(RestaurantTable.table_number == order.table_number).first()
-        
+        grouped.setdefault(order.table_number, []).append(order)
+
+    pending_list = []
+    for tbl_num, tbl_orders in grouped.items():
+        latest = tbl_orders[-1]
+        order_ids = [o.id for o in tbl_orders]
+        items_count = db.query(OrderItem).filter(
+            OrderItem.order_id.in_(order_ids),
+            OrderItem.item_status != "REJECTED"
+        ).count()
+        table = db.query(RestaurantTable).filter(RestaurantTable.table_number == tbl_num).first()
+        total_sub = round(sum(float(o.subtotal or 0.0) for o in tbl_orders), 2)
+        total_final = round(sum(float(o.final_amount or 0.0) for o in tbl_orders), 2)
+        customers = list(dict.fromkeys((o.customer_name or "Dine-in Guest").strip() for o in tbl_orders))
+
         pending_list.append({
-            "table_number": order.table_number,
+            "table_number": tbl_num,
             "table_id": table.id if table else None,
-            "order_id": order.id,
-            "order_number": order.order_number,
-            "order_status": order.order_status,
-            "customer_name": order.customer_name or "Dine-in Guest",
-            "customer_phone": order.customer_phone,
+            "order_id": latest.id,
+            "order_number": latest.order_number,
+            "total_orders": len(tbl_orders),
+            "order_status": latest.order_status,
+            "customer_name": ", ".join(customers) if customers else "Dine-in Guest",
+            "customer_phone": latest.customer_phone,
             "items_count": items_count,
-            "subtotal": order.subtotal,
-            "final_amount": order.final_amount,
-            "wants_bill": order.order_status in ["SERVED", "READY"],
-            "created_at": order.created_at.isoformat() if order.created_at else None
+            "subtotal": total_sub,
+            "final_amount": total_final,
+            "wants_bill": any(o.order_status in ["SERVED", "READY"] for o in tbl_orders),
+            "created_at": tbl_orders[0].created_at.isoformat() if tbl_orders[0].created_at else None
         })
-        
+
     return pending_list
 
 @router.post("/bills/generate-invoice")
@@ -1647,21 +1824,26 @@ def generate_table_invoice(payload: Dict[str, Any] = Body(...), db: Session = De
     discount_pct = float(payload.get("discount_pct", 0.0))
     waiter_name = str(payload.get("waiter_name", "Service Steward"))
     
-    order = None
+    orders: List[Order] = []
     if order_id:
-        order = db.query(Order).filter(Order.id == order_id).first()
+        single = db.query(Order).filter(Order.id == order_id).first()
+        if single:
+            orders = _get_table_session_orders(db, single.table_number, unpaid_only=True) if single.table_number else [single]
+            if single not in orders:
+                orders.append(single)
     elif table_number:
-        order = db.query(Order).filter(
-            Order.table_number == table_number,
-            Order.order_status.in_(["PLACED", "ACCEPTED", "PREPARING", "READY", "SERVED"]),
-            Order.payment_status.in_(["PENDING", "PAY_AT_COUNTER"])
-        ).order_by(Order.created_at.desc()).first()
-        
-    if not order:
+        orders = _get_table_session_orders(db, table_number, unpaid_only=True)
+
+    if not orders:
         raise HTTPException(status_code=404, detail=f"No active unsettled order found for Table {table_number}.")
-        
-    items = db.query(OrderItem).filter(OrderItem.order_id == order.id).all()
-    subtotal = float(order.subtotal or sum(it.total_price for it in items))
+
+    order = orders[-1]
+    order_ids = [o.id for o in orders]
+    items = db.query(OrderItem).filter(
+        OrderItem.order_id.in_(order_ids),
+        OrderItem.item_status != "REJECTED"
+    ).all()
+    subtotal = round(sum(float(it.total_price or 0.0) for it in items) if items else sum(float(o.subtotal or 0.0) for o in orders), 2)
     
     discount_amount = round(subtotal * (discount_pct / 100.0), 2)
     taxable_value = subtotal - discount_amount
@@ -1905,48 +2087,61 @@ async def settle_waiter_payment(payload: Dict[str, Any] = Body(...), db: Session
     waiter_name = payload.get("waiter_name", "Service Steward")
     transaction_ref = payload.get("transaction_ref") or str(uuid.uuid4())[:8].upper()
     
-    order = None
+    orders_to_settle: List[Order] = []
     if order_id:
-        order = db.query(Order).filter(Order.id == order_id).first()
+        single = db.query(Order).filter(Order.id == order_id).first()
+        if single:
+            if single.table_number:
+                orders_to_settle = _get_table_session_orders(db, single.table_number, unpaid_only=True)
+            if single not in orders_to_settle:
+                orders_to_settle.append(single)
     elif table_number:
-        order = db.query(Order).filter(
-            Order.table_number == table_number,
-            Order.payment_status == "PENDING"
-        ).order_by(Order.created_at.desc()).first()
-        
-    if not order:
+        orders_to_settle = _get_table_session_orders(db, table_number, unpaid_only=True)
+
+    if not orders_to_settle:
         raise HTTPException(status_code=404, detail="No active unpaid order found for settlement.")
-        
+
+    order = orders_to_settle[-1]
+    order_ids = [o.id for o in orders_to_settle]
+    total_subtotal = round(sum(float(o.subtotal or 0.0) for o in orders_to_settle), 2)
+    total_discount = round(sum(float(o.discount_amount or 0.0) for o in orders_to_settle), 2)
+    total_cgst = round(sum(float(o.cgst or 0.0) for o in orders_to_settle), 2)
+    total_sgst = round(sum(float(o.sgst or 0.0) for o in orders_to_settle), 2)
+    total_final = round(sum(float(o.final_amount or 0.0) for o in orders_to_settle), 2)
+    settled_amount = amount_paid or total_final
+
     bill_number = f"PUB-INV-{datetime.now().strftime('%Y%m')}-{str(uuid.uuid4())[:5].upper()}"
-    
-    # Create permanent PosBill
+
+    # Create permanent PosBill for the consolidated dining session
     bill = PosBill(
         outlet_id=order.outlet_id,
         order_id=order.id,
         bill_number=bill_number,
-        table_number=order.table_number,
+        table_number=order.table_number or table_number,
         cashier_id=waiter_name,
-        subtotal=order.subtotal,
-        discount_amount=order.discount_amount or 0.0,
-        cgst=order.cgst or 0.0,
-        sgst=order.sgst or 0.0,
-        final_amount=amount_paid or order.final_amount,
+        subtotal=total_subtotal,
+        discount_amount=total_discount,
+        cgst=total_cgst,
+        sgst=total_sgst,
+        final_amount=settled_amount,
         payment_mode=payment_mode,
         split_details=payload.get("split_details", {}),
         status="PAID"
     )
     db.add(bill)
     db.flush()
-    
-    # Mark order completed
-    order.order_status = "SERVED"
-    order.payment_status = "PAID"
-    order.payment_method = "COUNTER_BILLING" if payment_mode in ["CASH", "SPLIT", "COMPLIMENTARY"] else (payment_mode if payment_mode in ["UPI", "CARD", "NETBANKING"] else "COUNTER_BILLING")
-    order.final_amount = amount_paid or order.final_amount
-    order.updated_at = datetime.now(timezone.utc)
-    
-    # Also update associated DepartmentInvoices so Anil & Ramesh dashboards reflect settlement
-    dept_invoices = db.query(DepartmentInvoice).filter(DepartmentInvoice.order_id == order.id).all()
+
+    resolved_method = "COUNTER_BILLING" if payment_mode in ["CASH", "SPLIT", "COMPLIMENTARY"] else (payment_mode if payment_mode in ["UPI", "CARD", "NETBANKING"] else "COUNTER_BILLING")
+    for o in orders_to_settle:
+        o.order_status = "SERVED"
+        o.payment_status = "PAID"
+        o.payment_method = resolved_method
+        o.updated_at = datetime.now(timezone.utc)
+    if len(orders_to_settle) == 1 and amount_paid:
+        order.final_amount = amount_paid
+
+    # Also update associated DepartmentInvoices across all session orders
+    dept_invoices = db.query(DepartmentInvoice).filter(DepartmentInvoice.order_id.in_(order_ids)).all()
     for di in dept_invoices:
         di.payment_status = "PAID"
         di.payment_mode = payment_mode
@@ -1965,13 +2160,12 @@ async def settle_waiter_payment(payload: Dict[str, Any] = Body(...), db: Session
         CashierShift.status == "OPEN"
     ).first()
     if shift:
-        settled_amt = amount_paid or order.final_amount
         if payment_mode == "CASH":
-            shift.total_cash_collected += settled_amt
+            shift.total_cash_collected += settled_amount
         elif payment_mode == "UPI":
-            shift.total_upi_collected += settled_amt
+            shift.total_upi_collected += settled_amount
         elif payment_mode == "CARD":
-            shift.total_card_collected += settled_amt
+            shift.total_card_collected += settled_amount
             
     audit = AuditLog(
         entity_type="BILL",
@@ -1984,7 +2178,8 @@ async def settle_waiter_payment(payload: Dict[str, Any] = Body(...), db: Session
         details={
             "bill_number": bill_number,
             "mode": payment_mode,
-            "amount": amount_paid or order.final_amount,
+            "amount": settled_amount,
+            "orders_count": len(orders_to_settle),
             "table": order.table_number,
             "waiter": waiter_name
         }
@@ -1997,7 +2192,7 @@ async def settle_waiter_payment(payload: Dict[str, Any] = Body(...), db: Session
         "event": "BILL_PAID",
         "order_id": order.id,
         "bill_number": bill_number,
-        "amount": amount_paid or order.final_amount,
+        "amount": settled_amount,
         "table": order.table_number
     })
     
@@ -2005,7 +2200,8 @@ async def settle_waiter_payment(payload: Dict[str, Any] = Body(...), db: Session
         "status": "success",
         "message": f"Bill {bill_number} settled successfully via {payment_mode}.",
         "bill_number": bill_number,
-        "amount_settled": amount_paid or order.final_amount,
+        "amount_settled": settled_amount,
+        "settled_orders_count": len(orders_to_settle),
         "payment_mode": payment_mode,
         "table_number": order.table_number,
         "settled_at": datetime.now(timezone.utc).isoformat()

@@ -93,56 +93,9 @@ export default function KotPage() {
         const data = await res.json();
         setTickets(data);
       }
-    } catch (_) {
-      // Mock fallback tickets
-      setTickets([
-        {
-          order_id: "ord-kot-1",
-          order_number: "PUB-HQ-01-9481",
-          table_number: "08",
-          customer_name: "Aakash Mehta",
-          status: "PREPARING",
-          food_status: "Cooking in Clay Tandoor",
-          elapsed_minutes: 12,
-          is_delayed: false,
-          special_instructions: "Make Kalmi Kebab extra crisp, less butter in Dal",
-          items: [
-            { id: "1", item_name: "Charcoal Kalmi Kebab", quantity: 2, variant_name: "Full Portion", special_instructions: "Crisp char" },
-            { id: "2", item_name: "24-Hour Dal Makhani", quantity: 1, variant_name: "Regular Handi", special_instructions: "Less butter" },
-            { id: "3", item_name: "Garlic Butter Naan", quantity: 3, variant_name: null },
-          ]
-        },
-        {
-          order_id: "ord-kot-2",
-          order_number: "PUB-HQ-01-9485",
-          table_number: "CABANA-01",
-          customer_name: "Pooja Hegde",
-          status: "ACCEPTED",
-          food_status: "Ticket Confirmed by Chef",
-          elapsed_minutes: 24,
-          is_delayed: true,
-          special_instructions: "No onions, Jain preparation where possible",
-          items: [
-            { id: "4", item_name: "Royal Paneer Malai Tikka", quantity: 1, variant_name: "Standard Platter" },
-            { id: "5", item_name: "Truffle Malai Broccoli", quantity: 1, variant_name: null },
-          ]
-        },
-        {
-          order_id: "ord-kot-3",
-          order_number: "PUB-HQ-01-9490",
-          table_number: "04",
-          customer_name: "Siddharth Rao",
-          status: "PLACED",
-          food_status: "New Ticket Queued",
-          elapsed_minutes: 4,
-          is_delayed: false,
-          special_instructions: null,
-          items: [
-            { id: "6", item_name: "Old Delhi Butter Chicken", quantity: 1, variant_name: "Family Handi Bowl" },
-            { id: "7", item_name: "Hyderabadi Chicken Dum Biryani", quantity: 1, variant_name: "Double Handi" },
-          ]
-        }
-      ]);
+    } catch (err) {
+      // Preserve last fetched database tickets on transient network error
+      console.warn("KOT ticket sync error:", err);
     } finally {
       setLoading(false);
     }

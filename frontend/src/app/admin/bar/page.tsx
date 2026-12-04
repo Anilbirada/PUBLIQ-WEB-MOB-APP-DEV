@@ -94,33 +94,9 @@ export default function BarOrderPage() {
         const data = await res.json();
         setTickets(data);
       }
-    } catch (_) {
-      // Mock bar tickets fallback
-      setTickets([
-        {
-          order_id: "ord-bar-1",
-          order_number: "PUB-HQ-01-9481",
-          table_number: "08",
-          customer_name: "Aakash Mehta",
-          beverage_status: "Bar Ticket Active",
-          elapsed_minutes: 8,
-          items: [
-            { id: "b1", item_name: "Smoked Bourbon Old Fashioned", quantity: 2, serving_size: "180ml Coupe", special_instructions: "Heavy applewood smoke cloche" },
-          ]
-        },
-        {
-          order_id: "ord-bar-2",
-          order_number: "PUB-HQ-01-8812",
-          table_number: "BAR-02",
-          customer_name: "Rohit & Friends",
-          beverage_status: "Mixologist Shaking",
-          elapsed_minutes: 3,
-          items: [
-            { id: "b2", item_name: "Glenfiddich 12 Yrs Speyside", quantity: 2, serving_size: "30ml Single Peg", special_instructions: "On the rocks, sphere ice" },
-            { id: "b3", item_name: "Botanical Garden Gin Cooler", quantity: 1, serving_size: "Highball", special_instructions: "Extra cucumber ribbon" },
-          ]
-        }
-      ]);
+    } catch (err) {
+      // Preserve last fetched database tickets on transient network error
+      console.warn("Bar ticket sync error:", err);
     } finally {
       setLoading(false);
     }

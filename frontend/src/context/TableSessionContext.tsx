@@ -38,11 +38,22 @@ export const TableSessionProvider: React.FC<{ children: React.ReactNode }> = ({ 
     isDineInActive: false,
   });
 
-  // Automatic table selection is strictly disabled across the entire application
+  // Restore existing active dining session on refresh/navigation
   useEffect(() => {
     try {
-      localStorage.removeItem(STORAGE_KEY);
-      sessionStorage.removeItem(STORAGE_KEY);
+      const saved =
+        sessionStorage.getItem(STORAGE_KEY) ||
+        localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed.tableNumber === "string" && parsed.tableNumber.trim()) {
+          setSession((prev) => ({
+            ...prev,
+            ...parsed,
+            isDineInActive: true,
+          }));
+        }
+      }
     } catch (_) {}
   }, []);
 

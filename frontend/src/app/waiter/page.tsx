@@ -51,6 +51,7 @@ export default function WaiterMobileApp() {
   const [livePrepOrders, setLivePrepOrders] = useState<any[]>([]);
   const [pendingBillingTables, setPendingBillingTables] = useState<any[]>([]);
   const [selectedTable, setSelectedTable] = useState<any | null>(null);
+  const [selectedTableDetail, setSelectedTableDetail] = useState<any | null>(null);
   const [tableFilter, setTableFilter] = useState<"ALL" | "OCCUPIED" | "AVAILABLE" | "BILL_REQUESTED">("ALL");
 
   // Physical Table QR Scanner State
@@ -319,6 +320,25 @@ export default function WaiterMobileApp() {
       };
     }
   }, [token]);
+
+  useEffect(() => {
+    if (!selectedTable || !token) {
+      setSelectedTableDetail(null);
+      return;
+    }
+    let cancelled = false;
+    fetch(`${API_BASE}/waiter/tables/${encodeURIComponent(selectedTable.table_number)}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data) setSelectedTableDetail(data);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedTable, token]);
 
   const fetchMenu = async () => {
     // Instant cache-first catalog retrieval
@@ -1315,19 +1335,79 @@ export default function WaiterMobileApp() {
                       <span>Section / Area</span>
                       <span className="font-bold text-slate-900">{selectedTable.dining_area || "Main Dining & Atrium"}</span>
                     </div>
-                    {selectedTable.active_order && (
+                    {(selectedTable.active_order || (selectedTableDetail?.all_orders?.length > 0)) && (
                       <>
                         <div className="flex justify-between text-slate-600 pt-1.5 border-t border-slate-200">
-                          <span>Active KOT Order</span>
-                          <span className="font-mono font-bold text-blue-700">#{selectedTable.active_order.order_number}</span>
+                          <span>Active KOT / Session</span>
+                          <span className="font-mono font-bold text-blue-700">
+                            {selectedTableDetail?.total_orders || selectedTable.total_orders || 1} Order(s) · {selectedTableDetail?.total_customers || selectedTable.total_customers || 1} Guest(s)
+                          </span>
                         </div>
                         <div className="flex justify-between text-slate-600">
-                          <span>Order Subtotal</span>
-                          <span className="font-bold text-slate-900">₹{selectedTable.active_order.final_amount || selectedTable.active_order.subtotal}</span>
+                          <span>Running Bill Total</span>
+                          <span className="font-bold text-slate-900">
+                            ₹{(selectedTableDetail?.running_bill_amount ?? selectedTable.running_bill_amount ?? selectedTable.active_order?.final_amount ?? selectedTable.active_order?.subtotal ?? 0).toFixed(2)}
+                          </span>
                         </div>
                       </>
                     )}
                   </div>
+
+                  {selectedTableDetail?.all_orders && selectedTableDetail.all_orders.length > 0 && (
+                    <div className="max-h-52 overflow-y-auto space-y-2 pr-1">
+                      {selectedTableDetail.current_orders?.length > 0 && (
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-blue-700 mb-1">
+                            Current Orders ({selectedTableDetail.current_orders.length})
+                          </p>
+                          {selectedTableDetail.current_orders.map((ord: any) => (
+                            <div key={ord.order_id} className="bg-blue-50/70 border border-blue-100 rounded-xl p-2.5 text-xs space-y-1 mb-1.5">
+                              <div className="flex items-center justify-between font-bold text-slate-900">
+                                <span>#{ord.order_number} · {ord.customer_name}</span>
+                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-100 text-blue-800">{ord.order_status}</span>
+                              </div>
+                              {ord.customer_phone && (
+                                <p className="text-[10px] text-slate-500">📱 {ord.customer_phone}</p>
+                              )}
+                              <div className="text-[11px] text-slate-700">
+                                {ord.items?.map((it: any) => `${it.quantity}x ${it.item_name}`).join(", ")}
+                              </div>
+                              <div className="flex justify-between text-[10px] text-slate-500 pt-0.5">
+                                <span>{ord.created_at ? new Date(ord.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""}</span>
+                                <span className="font-bold text-slate-800">₹{Number(ord.final_amount || 0).toFixed(2)} · {ord.payment_status}</span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {selectedTableDetail.previous_orders?.length > 0 && (
+                        <div>
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                            Previous Orders ({selectedTableDetail.previous_orders.length})
+                          </p>
+                          {selectedTableDetail.previous_orders.map((ord: any) => (
+                            <div key={ord.order_id} className="bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs space-y-1 mb-1.5">
+                              <div className="flex items-center justify-between font-bold text-slate-800">
+                                <span>#{ord.order_number} · {ord.customer_name}</span>
+                                <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">{ord.order_status}</span>
+                              </div>
+                              {ord.customer_phone && (
+                                <p className="text-[10px] text-slate-500">📱 {ord.customer_phone}</p>
+                              )}
+                              <div className="text-[11px] text-slate-600">
+                                {ord.items?.map((it: any) => `${it.quantity}x ${it.item_name}`).join(", ")}
+                              </div>
+                              <div className="flex justify-between text-[10px] text-slate-500 pt-0.5">
+                                <span>{ord.created_at ? new Date(ord.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""}</span>
+                                <span className="font-bold text-slate-800">₹{Number(ord.final_amount || 0).toFixed(2)} · {ord.payment_status}</span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   <div className="grid grid-cols-2 gap-3 pt-2">
                     <button

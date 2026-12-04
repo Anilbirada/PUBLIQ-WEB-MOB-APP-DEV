@@ -124,6 +124,20 @@ class OrderService:
                 db.flush()
                 cust_id = cust.id
 
+        # Resolve or create persistent dining_session_id for this table
+        dining_sess_id = None
+        tbl_for_sess = None
+        if target_table_number:
+            cands = [target_table_number, target_table_number.replace("T-", "").replace("T", "").strip()]
+            tbl_for_sess = db.query(RestaurantTable).filter(RestaurantTable.table_number.in_(cands)).first()
+            if tbl_for_sess:
+                if tbl_for_sess.active_session_id:
+                    dining_sess_id = tbl_for_sess.active_session_id
+                else:
+                    import uuid as _uuid
+                    dining_sess_id = f"DS-{tbl_for_sess.table_number}-{_uuid.uuid4().hex[:8].upper()}"
+                    tbl_for_sess.active_session_id = dining_sess_id
+
         order = Order(
             order_number=order_number,
             customer_id=cust_id,
@@ -131,6 +145,7 @@ class OrderService:
             dining_channel=req.dining_channel,
             table_number=target_table_number,
             qr_session_id=req.qr_session_id or cart.qr_session_id,
+            dining_session_id=dining_sess_id,
             order_status=OrderStatusEnum.PLACED,
             payment_status=initial_payment_status,
             payment_method=req.payment_method,

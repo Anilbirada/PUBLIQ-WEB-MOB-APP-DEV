@@ -225,8 +225,8 @@ export default function CheckoutPage() {
         };
 
         await enqueueOfflineOrder(offlineRecord);
+        try { localStorage.setItem("publiq_customer_phone", `+91${cleanPhone}`); } catch (_) {}
         clearCart();
-        clearTableSession();
         router.push(`/order-confirmation/${clientOrderId}`);
         return;
       }
@@ -251,8 +251,8 @@ export default function CheckoutPage() {
       };
 
       const order = await api.createOrder(orderPayload);
+      try { localStorage.setItem("publiq_customer_phone", `+91${cleanPhone}`); } catch (_) {}
       clearCart();
-      clearTableSession();
       router.push(`/order-confirmation/${order.id}`);
     } catch (err: any) {
       // If network dropped during fetch, save to offline queue safely!
@@ -292,8 +292,8 @@ export default function CheckoutPage() {
           retry_count: 0
         };
         await enqueueOfflineOrder(offlineRecord);
+        try { localStorage.setItem("publiq_customer_phone", `+91${cleanPhone}`); } catch (_) {}
         clearCart();
-        clearTableSession();
         router.push(`/order-confirmation/${fallbackClientId}`);
         return;
       }

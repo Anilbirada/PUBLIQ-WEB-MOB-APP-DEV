@@ -11,9 +11,11 @@ from app.core.database import engine, Base
 from app.api.v1.router import api_router
 from app.schemas import HealthResponse
 
-# Create tables defensively
+# Create tables defensively & run schema migrations
 try:
     Base.metadata.create_all(bind=engine)
+    from app.core.db_migrations import run_db_migrations
+    run_db_migrations()
 except Exception as e:
     import logging
     logging.getLogger(__name__).warning(f"Initial table check note: {e}")

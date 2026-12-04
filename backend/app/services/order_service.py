@@ -166,6 +166,7 @@ class OrderService:
             tbl = db.query(RestaurantTable).filter(RestaurantTable.table_number.in_(cands)).first()
             if tbl:
                 tbl.is_occupied = True
+                tbl.operational_status = "OCCUPIED"
                 tbl.current_order_id = order.id
         
         # 4. Copy line items with dual-business department tagging

@@ -137,6 +137,7 @@ class RestaurantTable(Base):
     table_number = Column(String(20), nullable=False)  # "01", "08", "CABANA-02"
     capacity = Column(Integer, default=4)
     is_occupied = Column(Boolean, default=False)
+    operational_status = Column(String(30), default="AVAILABLE") # AVAILABLE, OCCUPIED, PAYMENT_PENDING, PAYMENT_COMPLETED, RELEASED, RESERVED, UNAVAILABLE
     active_session_id = Column(String(36), nullable=True)
     assigned_waiter_id = Column(String(36), nullable=True)
     assigned_waiter_name = Column(String(100), nullable=True)
@@ -910,5 +911,22 @@ class CustomerReview(Base):
     is_moderated = Column(Boolean, default=False)
     is_published = Column(Boolean, default=True)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), index=True)
+
+
+class TableTransferHistory(Base):
+    __tablename__ = "table_transfer_history"
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    from_table_number = Column(String(20), nullable=False, index=True)
+    to_table_number = Column(String(20), nullable=False, index=True)
+    order_id = Column(String(36), ForeignKey("orders.id"), nullable=True, index=True)
+    waiter_id = Column(String(36), nullable=True)
+    waiter_name = Column(String(100), nullable=False)
+    reason = Column(String(300), nullable=True)
+    food_items_count = Column(Integer, default=0)
+    drink_items_count = Column(Integer, default=0)
+    transferred_amount = Column(Float, default=0.0)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), index=True)
+
 
 

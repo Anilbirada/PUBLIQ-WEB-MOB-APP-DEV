@@ -8,6 +8,7 @@ import {
   ArrowRightLeft, Layers, Plus, RefreshCw, QrCode, ExternalLink,
   Search, ShieldCheck, Check
 } from "lucide-react";
+import { TABLE_STATUS_CONFIG, getTableStatusStyle } from "@/lib/tableStatus";
 
 interface RestaurantTableItem {
   id: string;
@@ -256,67 +257,50 @@ export default function TableManagementPage() {
         </div>
       </div>
 
-      {/* Floor Plan Cards Grid (Pure White Cards) */}
+      {/* 7-Status Color Legend */}
+      <div className="bg-white rounded-2xl p-4 border border-slate-200/90 shadow-xs flex flex-wrap items-center gap-3">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mr-1">
+          Table Status Legend:
+        </span>
+        {Object.values(TABLE_STATUS_CONFIG).map((st) => (
+          <div
+            key={st.key}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-800"
+            title={st.meaning}
+          >
+            <span className={`w-3 h-3 rounded-full ${st.dotClass}`} />
+            <span>{st.label}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* Floor Plan Cards Grid (7-Status Color Coded) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
         {filteredTables.map((t) => {
-          const isAvailable = t.status === "AVAILABLE";
-          const isOrderPending = t.status === "ORDER_PENDING";
-          const isFoodPrep = t.status === "FOOD_PREPARING";
-          const isDrinksPrep = t.status === "DRINKS_PREPARING";
-          const isOrderReady = t.status === "ORDER_READY";
-          const isPaymentPending = t.status === "PAYMENT_PENDING";
-          const isReserved = t.status === "RESERVED";
-          const isCleaning = t.status === "CLEANING";
-          const isOccupied = t.status === "OCCUPIED" || (!isAvailable && !isReserved && !isCleaning);
+          const style = getTableStatusStyle(t.status);
 
           return (
             <div
               key={t.id}
-              className={`p-5 rounded-2xl border transition-all flex flex-col justify-between space-y-4 shadow-xs hover:shadow-md bg-white ${
-                isPaymentPending
-                  ? "border-rose-300 ring-1 ring-rose-200"
-                  : isOrderReady
-                  ? "border-indigo-400 ring-1 ring-indigo-200"
-                  : isOrderPending
-                  ? "border-amber-400 ring-1 ring-amber-200 animate-pulse"
-                  : isFoodPrep || isDrinksPrep
-                  ? "border-sky-300"
-                  : isOccupied
-                  ? "border-amber-200"
-                  : "border-slate-200 hover:border-emerald-300"
-              }`}
+              className={`p-5 rounded-2xl border-2 transition-all flex flex-col justify-between space-y-4 shadow-xs hover:shadow-md ${style.cardClass}`}
             >
               {/* Card Header */}
               <div>
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-blue-700 block">
+                    <span className="text-[10px] font-bold uppercase tracking-wider opacity-75 block">
                       PUBLIQ TABLE
                     </span>
-                    <h3 className="font-serif text-2xl font-extrabold text-slate-900">
+                    <h3 className="font-serif text-2xl font-extrabold">
                       Table {t.table_number}
                     </h3>
                   </div>
 
                   {/* Status Badge */}
                   <span
-                    className={`text-[9px] font-extrabold px-2.5 py-1 rounded-full uppercase tracking-wider border shadow-xs ${
-                      isPaymentPending
-                        ? "bg-rose-50 text-rose-800 border-rose-200"
-                        : isOrderReady
-                        ? "bg-indigo-50 text-indigo-800 border-indigo-200"
-                        : isOrderPending
-                        ? "bg-amber-100 text-amber-900 border-amber-300 animate-pulse"
-                        : isFoodPrep
-                        ? "bg-orange-50 text-orange-800 border-orange-200"
-                        : isDrinksPrep
-                        ? "bg-sky-50 text-sky-800 border-sky-200"
-                        : isAvailable
-                        ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                        : "bg-slate-100 text-slate-800 border-slate-200"
-                    }`}
+                    className={`text-[9px] font-extrabold px-2.5 py-1 rounded-full uppercase tracking-wider shadow-xs ${style.badgeClass}`}
                   >
-                    {t.status.replace("_", " ")}
+                    {style.label}
                   </span>
                 </div>
 
@@ -374,55 +358,21 @@ export default function TableManagementPage() {
                 </span>
               </div>
 
-              {/* Interactive Status Switcher Buttons */}
-              <div className="grid grid-cols-4 gap-1.5 pt-1">
-                <button
-                  onClick={() => handleStatusChange(t.id, t.table_number, "AVAILABLE")}
-                  className={`py-1.5 px-1 rounded-xl text-[10px] font-bold border transition ${
-                    isAvailable
-                      ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
-                      : "bg-slate-50 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 border-slate-200"
-                  }`}
-                  title="Mark Vacant / Available"
+              {/* Interactive 7-Status Switcher */}
+              <div className="pt-1">
+                <select
+                  value={style.key}
+                  onChange={(e) => handleStatusChange(t.id, t.table_number, e.target.value)}
+                  className="w-full py-2 px-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-xs font-bold focus:outline-none focus:border-blue-600 cursor-pointer"
                 >
-                  Vacant
-                </button>
-
-                <button
-                  onClick={() => handleStatusChange(t.id, t.table_number, "OCCUPIED")}
-                  className={`py-1.5 px-1 rounded-xl text-[10px] font-bold border transition ${
-                    isOccupied
-                      ? "bg-amber-500 text-white border-amber-500 shadow-xs"
-                      : "bg-slate-50 hover:bg-amber-50 text-slate-600 hover:text-amber-700 border-slate-200"
-                  }`}
-                  title="Mark Table Occupied"
-                >
-                  Occupied
-                </button>
-
-                <button
-                  onClick={() => handleStatusChange(t.id, t.table_number, "RESERVED")}
-                  className={`py-1.5 px-1 rounded-xl text-[10px] font-bold border transition ${
-                    isReserved
-                      ? "bg-purple-600 text-white border-purple-600 shadow-xs"
-                      : "bg-slate-50 hover:bg-purple-50 text-slate-600 hover:text-purple-700 border-slate-200"
-                  }`}
-                  title="Mark Reserved"
-                >
-                  Reserved
-                </button>
-
-                <button
-                  onClick={() => handleStatusChange(t.id, t.table_number, "CLEANING")}
-                  className={`py-1.5 px-1 rounded-xl text-[10px] font-bold border transition ${
-                    isCleaning
-                      ? "bg-sky-500 text-white border-sky-500 shadow-xs"
-                      : "bg-slate-50 hover:bg-sky-50 text-slate-600 hover:text-sky-700 border-slate-200"
-                  }`}
-                  title="Mark Cleaning"
-                >
-                  Clean
-                </button>
+                  <option value="AVAILABLE">🟢 Available (Green)</option>
+                  <option value="OCCUPIED">🔵 Occupied (Blue)</option>
+                  <option value="PAYMENT_PENDING">🟠 Payment Pending (Orange)</option>
+                  <option value="PAYMENT_COMPLETED">🟣 Payment Completed (Purple)</option>
+                  <option value="RELEASED">⚪ Released / Cleaned (Light Grey)</option>
+                  <option value="RESERVED">🟡 Reserved (Yellow)</option>
+                  <option value="UNAVAILABLE">🔴 Unavailable (Red)</option>
+                </select>
               </div>
             </div>
           );

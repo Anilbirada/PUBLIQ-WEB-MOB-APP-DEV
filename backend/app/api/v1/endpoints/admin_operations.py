@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Body
 from sqlalchemy.orm import Session
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
+from typing import Optional
 
 from app.core.database import get_db
 from app.models import Order, OrderItem, LiquorItem, LiquorTransaction, AuditLog, RestaurantTable, OrderStatusEnum
@@ -604,3 +605,239 @@ def super_admin_manual_transition(order_id: str, payload: dict = Body(default={}
         "beverage_status": order.beverage_status,
         "payment_status": str(order.payment_status)
     }
+
+
+def _resolve_ist_date_window(date_range: str, start_date: Optional[str] = None, end_date: Optional[str] = None):
+    """Resolve date_range in Indian Standard Time (UTC+05:30) and return UTC naive/aware bounds."""
+    ist_tz = timezone(timedelta(hours=5, minutes=30))
+    now_ist = datetime.now(ist_tz)
+    today_start = now_ist.replace(hour=0, minute=0, second=0, microsecond=0)
+    today_end = now_ist.replace(hour=23, minute=59, second=59, microsecond=999999)
+
+    dr = (date_range or "today").strip().lower()
+    if dr in ["today", "daily"]:
+        s_ist, e_ist = today_start, today_end
+    elif dr == "yesterday":
+        s_ist = today_start - timedelta(days=1)
+        e_ist = today_end - timedelta(days=1)
+    elif dr in ["this_week", "weekly"]:
+        s_ist = today_start - timedelta(days=today_start.weekday())
+        e_ist = today_end
+    elif dr == "last_week":
+        this_week_start = today_start - timedelta(days=today_start.weekday())
+        s_ist = this_week_start - timedelta(days=7)
+        e_ist = this_week_start - timedelta(microseconds=1)
+    elif dr in ["this_month", "monthly"]:
+        s_ist = today_start.replace(day=1)
+        e_ist = today_end
+    elif dr == "last_month":
+        first_this_month = today_start.replace(day=1)
+        e_ist = first_this_month - timedelta(microseconds=1)
+        s_ist = e_ist.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    elif dr == "custom" and start_date and end_date:
+        try:
+            sd = datetime.strptime(start_date[:10], "%Y-%m-%d").replace(tzinfo=ist_tz)
+            ed = datetime.strptime(end_date[:10], "%Y-%m-%d").replace(hour=23, minute=59, second=59, microsecond=999999, tzinfo=ist_tz)
+            s_ist, e_ist = sd, ed
+        except Exception:
+            s_ist, e_ist = today_start, today_end
+    else:
+        return None, None
+
+    return s_ist.astimezone(timezone.utc), e_ist.astimezone(timezone.utc)
+
+
+def _normalize_dept_stage(order_status: str, dept_status: str) -> str:
+    os_u = (order_status or "").upper()
+    ds_u = (dept_status or "").upper()
+    if os_u in ["CANCELLED", "REJECTED"] or ds_u == "REJECTED":
+        return "CANCELLED"
+    if os_u == "COMPLETED" or ds_u == "SERVED":
+        return "DELIVERED"
+    if ds_u == "READY" or os_u == "READY":
+        return "PREPARED"
+    if ds_u == "PREPARING":
+        return "PREPARING"
+    if ds_u == "ACCEPTED":
+        return "ACCEPTED"
+    return "PENDING"
+
+
+@router.get("/kot/history")
+@router.get("/kds/history")
+def get_kot_order_history(
+    date_range: str = "today",
+    start_date: Optional[str] = None,
+    end_date: Optional[str] = None,
+    status_filter: str = "ALL",
+    outlet_id: Optional[str] = None,
+    db: Session = Depends(get_db)
+):
+    """
+    Complete KDS (Food) Order History & Date-Wise Reporting.
+    Reflects current destination table numbers after any table transfer.
+    """
+    s_utc, e_utc = _resolve_ist_date_window(date_range, start_date, end_date)
+    q = db.query(Order)
+    if outlet_id:
+        q = q.filter(Order.outlet_id == outlet_id)
+    if s_utc and e_utc:
+        s_naive = s_utc.replace(tzinfo=None)
+        e_naive = e_utc.replace(tzinfo=None)
+        q = q.filter(Order.created_at >= s_naive, Order.created_at <= e_naive)
+
+    orders = q.order_by(Order.created_at.desc()).all()
+    ist_tz = timezone(timedelta(hours=5, minutes=30))
+
+    summary = {
+        "total_orders": 0,
+        "pending": 0,
+        "accepted": 0,
+        "preparing": 0,
+        "prepared": 0,
+        "delivered": 0,
+        "cancelled": 0,
+    }
+    rows = []
+    sf = (status_filter or "ALL").upper()
+
+    for ord in orders:
+        food_items = db.query(OrderItem).filter(
+            OrderItem.order_id == ord.id,
+            (OrderItem.department == "FOOD") | (OrderItem.department == None)
+        ).all()
+        if not food_items:
+            continue
+
+        o_status = ord.order_status.value if hasattr(ord.order_status, "value") else str(ord.order_status)
+        stage = _normalize_dept_stage(o_status, ord.food_status or "PENDING")
+
+        summary["total_orders"] += 1
+        summary[stage.lower()] = summary.get(stage.lower(), 0) + 1
+
+        if sf != "ALL" and stage != sf:
+            continue
+
+        created_ist = None
+        if ord.created_at:
+            dt_utc = ord.created_at.replace(tzinfo=timezone.utc) if ord.created_at.tzinfo is None else ord.created_at
+            created_ist = dt_utc.astimezone(ist_tz)
+
+        rows.append({
+            "order_id": ord.id,
+            "order_number": ord.order_number,
+            "table_number": ord.table_number or "Takeaway",
+            "customer_name": ord.customer_name or "Dine-in Guest",
+            "order_status": o_status,
+            "food_status": ord.food_status or "PENDING",
+            "normalized_stage": stage,
+            "special_instructions": ord.special_instructions,
+            "assigned_staff": ord.food_admin_name or ord.approved_by_waiter or ord.waiter_name or "Kitchen Team",
+            "order_date": created_ist.strftime("%d-%b-%Y") if created_ist else "",
+            "order_time": created_ist.strftime("%I:%M %p") if created_ist else "",
+            "created_at": ord.created_at.isoformat() if ord.created_at else None,
+            "items": [
+                {
+                    "id": it.id,
+                    "item_name": it.item_name,
+                    "quantity": it.quantity,
+                    "variant_name": it.variant_name,
+                    "item_status": it.item_status or "ACCEPTED",
+                    "special_instructions": getattr(it, "special_instructions", None) or it.special_request,
+                }
+                for it in food_items
+            ]
+        })
+
+    return {"date_range": date_range, "summary": summary, "orders": rows}
+
+
+@router.get("/bar/history")
+def get_bar_order_history(
+    date_range: str = "daily",
+    start_date: Optional[str] = None,
+    end_date: Optional[str] = None,
+    status_filter: str = "ALL",
+    outlet_id: Optional[str] = None,
+    db: Session = Depends(get_db)
+):
+    """
+    Complete Bar Admin (Beverage) Order History & Date-Wise Reporting.
+    Reflects current destination table numbers after any table transfer.
+    """
+    s_utc, e_utc = _resolve_ist_date_window(date_range, start_date, end_date)
+    q = db.query(Order)
+    if outlet_id:
+        q = q.filter(Order.outlet_id == outlet_id)
+    if s_utc and e_utc:
+        s_naive = s_utc.replace(tzinfo=None)
+        e_naive = e_utc.replace(tzinfo=None)
+        q = q.filter(Order.created_at >= s_naive, Order.created_at <= e_naive)
+
+    orders = q.order_by(Order.created_at.desc()).all()
+    ist_tz = timezone(timedelta(hours=5, minutes=30))
+
+    summary = {
+        "total_orders": 0,
+        "pending": 0,
+        "accepted": 0,
+        "preparing": 0,
+        "prepared": 0,
+        "delivered": 0,
+        "cancelled": 0,
+    }
+    rows = []
+    sf = (status_filter or "ALL").upper()
+
+    for ord in orders:
+        bar_items = db.query(OrderItem).filter(
+            OrderItem.order_id == ord.id,
+            OrderItem.department == "BEVERAGE"
+        ).all()
+        if not bar_items:
+            continue
+
+        o_status = ord.order_status.value if hasattr(ord.order_status, "value") else str(ord.order_status)
+        p_status = ord.payment_status.value if hasattr(ord.payment_status, "value") else str(ord.payment_status)
+        b_status = ord.beverage_status or "PENDING"
+        stage = _normalize_dept_stage(o_status, b_status)
+
+        summary["total_orders"] += 1
+        summary[stage.lower()] = summary.get(stage.lower(), 0) + 1
+
+        if sf != "ALL" and stage != sf:
+            continue
+
+        created_ist = None
+        if ord.created_at:
+            dt_utc = ord.created_at.replace(tzinfo=timezone.utc) if ord.created_at.tzinfo is None else ord.created_at
+            created_ist = dt_utc.astimezone(ist_tz)
+
+        rows.append({
+            "order_id": ord.id,
+            "order_number": ord.order_number,
+            "table_number": ord.table_number or "Takeaway",
+            "customer_name": ord.customer_name or "Dine-in Guest",
+            "order_status": o_status,
+            "preparation_status": b_status,
+            "delivery_status": "DELIVERED" if stage == "DELIVERED" else ("CANCELLED" if stage == "CANCELLED" else "PENDING_DELIVERY"),
+            "payment_status": p_status,
+            "normalized_stage": stage,
+            "assigned_staff": ord.bar_admin_name or ord.approved_by_waiter or ord.waiter_name or "Bar Mixologist",
+            "order_date": created_ist.strftime("%d-%b-%Y") if created_ist else "",
+            "order_time": created_ist.strftime("%I:%M %p") if created_ist else "",
+            "created_at": ord.created_at.isoformat() if ord.created_at else None,
+            "items": [
+                {
+                    "id": it.id,
+                    "item_name": it.item_name,
+                    "quantity": it.quantity,
+                    "serving_size": it.variant_name or "Standard Pour",
+                    "item_status": it.item_status or "ACCEPTED",
+                    "special_instructions": getattr(it, "special_instructions", None) or it.special_request,
+                }
+                for it in bar_items
+            ]
+        })
+
+    return {"date_range": date_range, "summary": summary, "orders": rows}

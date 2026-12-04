@@ -78,9 +78,13 @@ def update_table_status(payload: dict, db: Session = Depends(get_db)):
     if not table:
         raise HTTPException(status_code=404, detail="Table not found")
 
-    table.is_occupied = (status == "OCCUPIED")
+    table.operational_status = "RELEASED" if status in ["CLEANING", "CLEANED", "RELEASED"] else status
+    table.is_occupied = status in ["OCCUPIED", "PAYMENT_PENDING"]
+    if status == "AVAILABLE":
+        table.current_order_id = None
+        table.active_session_id = None
     db.commit()
-    return {"success": True, "table_number": table.table_number, "status": "OCCUPIED" if table.is_occupied else "AVAILABLE"}
+    return {"success": True, "table_number": table.table_number, "status": table.operational_status}
 
 # --- 2. QR CODE MANAGEMENT ---
 @router.get("/qr/list")

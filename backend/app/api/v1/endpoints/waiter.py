@@ -15,10 +15,11 @@ from app.core.outlet_helper import get_or_create_primary_outlet, calculate_table
 from app.models import (
     Employee, Outlet, RestaurantTable, Order, OrderItem,
     PosBill, CashierShift, TableQrToken, AuditLog, MenuItem,
-    MenuCategory, MenuVariant, MenuAddon, BusinessOwner, DepartmentInvoice
+    MenuCategory, MenuVariant, MenuAddon, BusinessOwner, DepartmentInvoice,
+    TableTransferHistory, QrSession, Cart
 )
 from app.core.department import determine_item_department
-from app.core.security import create_access_token
+from app.core.security import create_access_token, require_staff_role
 from app.services.audit_service import AuditService
 from app.websockets.connection_manager import manager
 
@@ -234,6 +235,8 @@ def get_waiter_tables(outlet_id: Optional[str] = None, waiter_id: Optional[str] 
             "capacity": t.capacity,
             "status": op["status"],
             "occupancy_status": op["occupancy_status"],
+            "sub_stage": op.get("sub_stage", op["status"]),
+            "operational_status": getattr(t, "operational_status", op["status"]),
             "is_occupied": op["is_occupied"],
             "assigned_waiter": op["assigned_waiter"] or "Unassigned",
             "assigned_waiter_id": op["assigned_waiter_id"],
@@ -300,19 +303,263 @@ def get_table_details(table_number: str, outlet_id: Optional[str] = None, db: Se
 
 @router.post("/tables/{table_number}/status")
 def update_table_status(table_number: str, payload: Dict[str, Any] = Body(...), db: Session = Depends(get_db)):
-    """Set table occupancy or cleaning status."""
-    status_val = payload.get("status", "AVAILABLE").upper()
+    """Set table operational status across all 7 canonical states."""
+    status_val = str(payload.get("status", "AVAILABLE")).strip().upper()
+    if status_val == "CLEANED" or status_val == "CLEANING":
+        status_val = "RELEASED"
+
+    allowed_statuses = {
+        "AVAILABLE", "OCCUPIED", "PAYMENT_PENDING", "PAYMENT_COMPLETED",
+        "RELEASED", "RESERVED", "UNAVAILABLE"
+    }
+    if status_val not in allowed_statuses:
+        raise HTTPException(status_code=400, detail=f"Invalid table status '{status_val}'.")
+
     table = db.query(RestaurantTable).filter(RestaurantTable.table_number == table_number).first()
     if not table:
         raise HTTPException(status_code=404, detail=f"Table {table_number} not found.")
-        
-    if status_val == "AVAILABLE":
+
+    table.operational_status = status_val
+    if status_val in ["AVAILABLE", "RELEASED", "UNAVAILABLE"]:
         table.is_occupied = False
-    elif status_val in ["OCCUPIED", "CLEANING"]:
-        table.is_occupied = (status_val == "OCCUPIED")
-        
+        if status_val == "AVAILABLE":
+            table.current_order_id = None
+            table.active_session_id = None
+    elif status_val in ["OCCUPIED", "PAYMENT_PENDING", "PAYMENT_COMPLETED", "RESERVED"]:
+        table.is_occupied = status_val in ["OCCUPIED", "PAYMENT_PENDING"]
+
     db.commit()
     return {"status": "success", "table_number": table_number, "table_status": status_val}
+
+
+@router.get("/tables/transfer-history")
+def get_table_transfer_history(
+    limit: int = 50,
+    staff: dict = Depends(require_staff_role(["WAITER", "SUPER_ADMIN", "ADMIN", "GENERAL_MANAGER", "CAPTAIN"])),
+    db: Session = Depends(get_db)
+):
+    """Fetch immutable table shift audit history (Waiter / Admin only)."""
+    rows = db.query(TableTransferHistory).order_by(TableTransferHistory.created_at.desc()).limit(limit).all()
+    return [
+        {
+            "id": r.id,
+            "from_table_number": r.from_table_number,
+            "to_table_number": r.to_table_number,
+            "order_id": r.order_id,
+            "waiter_id": r.waiter_id,
+            "waiter_name": r.waiter_name,
+            "reason": r.reason,
+            "food_items_count": r.food_items_count,
+            "drink_items_count": r.drink_items_count,
+            "transferred_amount": r.transferred_amount,
+            "created_at": r.created_at.isoformat() if r.created_at else None,
+        }
+        for r in rows
+    ]
+
+
+@router.post("/tables/shift")
+async def shift_table(
+    payload: Dict[str, Any] = Body(...),
+    staff: dict = Depends(require_staff_role(["WAITER", "SUPER_ADMIN", "ADMIN", "GENERAL_MANAGER", "CAPTAIN"])),
+    db: Session = Depends(get_db)
+):
+    """
+    Atomically shift an occupied table (including all food/drink orders, running bills,
+    invoices, and active session) to an available destination table.
+    Restricted strictly to authenticated Waiters and Administrators.
+    """
+    from_num = str(payload.get("from_table_number") or "").strip()
+    to_num = str(payload.get("to_table_number") or "").strip()
+    reason = str(payload.get("reason") or "Guest requested larger/different table").strip()
+    guest_count = payload.get("guest_count")
+
+    if not from_num or not to_num:
+        raise HTTPException(status_code=400, detail="Both source and destination table numbers are required.")
+    if from_num == to_num:
+        raise HTTPException(status_code=400, detail="Source and destination tables cannot be the same.")
+
+    from_table = db.query(RestaurantTable).filter(RestaurantTable.table_number == from_num).first()
+    to_table = db.query(RestaurantTable).filter(RestaurantTable.table_number == to_num).first()
+
+    if not from_table:
+        raise HTTPException(status_code=404, detail=f"Source table {from_num} not found.")
+    if not to_table:
+        raise HTTPException(status_code=404, detail=f"Destination table {to_num} not found.")
+
+    # Check destination table availability
+    dest_op = (getattr(to_table, "operational_status", None) or "AVAILABLE").upper()
+    if dest_op in ["UNAVAILABLE", "RESERVED", "PAYMENT_PENDING", "PAYMENT_COMPLETED"] or to_table.is_occupied:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Destination Table {to_num} is currently {dest_op if dest_op != 'AVAILABLE' else 'OCCUPIED'} and cannot accept transfers."
+        )
+
+    dest_active = db.query(Order).filter(
+        Order.table_number == to_num,
+        Order.payment_status != "PAID",
+        Order.order_status.notin_(["CANCELLED", "REJECTED", "COMPLETED"])
+    ).first()
+    if dest_active:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Destination Table {to_num} already has an active order ({dest_active.order_number})."
+        )
+
+    if guest_count is not None:
+        try:
+            g_cnt = int(guest_count)
+            if g_cnt > 0 and to_table.capacity and to_table.capacity < g_cnt:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Table {to_num} has capacity {to_table.capacity}, which is insufficient for {g_cnt} guests."
+                )
+        except ValueError:
+            pass
+
+    # Find all active/unclosed orders on source table
+    from_cands = list({from_num, from_num.replace("T-", "").replace("T", "").strip()})
+    active_orders = db.query(Order).filter(
+        Order.table_number.in_(from_cands),
+        Order.order_status.notin_(["CANCELLED", "REJECTED", "COMPLETED"])
+    ).order_by(Order.created_at.asc()).all()
+
+    if not active_orders and not from_table.is_occupied:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Table {from_num} has no active guests or orders to transfer."
+        )
+
+    waiter_name = str(payload.get("waiter_name") or staff.get("name") or "Service Steward").strip()
+    waiter_id = staff.get("sub")
+    staff_role = str(staff.get("role") or "WAITER").upper()
+
+    food_items_count = 0
+    drink_items_count = 0
+    transferred_amount = 0.0
+    transferred_order_ids = []
+
+    try:
+        for ord in active_orders:
+            ord.table_number = to_table.table_number
+            ord.updated_at = datetime.now(timezone.utc)
+            transferred_order_ids.append(ord.id)
+            transferred_amount += float(ord.final_amount or 0.0)
+
+            ord_items = db.query(OrderItem).filter(
+                OrderItem.order_id == ord.id,
+                OrderItem.item_status != "REJECTED"
+            ).all()
+            for it in ord_items:
+                dept = it.department or determine_item_department(it.kitchen_station or "", False)
+                if dept == "BEVERAGE":
+                    drink_items_count += int(it.quantity or 1)
+                else:
+                    food_items_count += int(it.quantity or 1)
+
+            # Transfer department invoices & POS bills
+            dept_invs = db.query(DepartmentInvoice).filter(DepartmentInvoice.order_id == ord.id).all()
+            for di in dept_invs:
+                di.table_number = to_table.table_number
+
+            pos_bills = db.query(PosBill).filter(PosBill.order_id == ord.id).all()
+            for pb in pos_bills:
+                pb.table_number = to_table.table_number
+
+        # Transfer active QR sessions & carts
+        qr_sessions = db.query(QrSession).filter(
+            QrSession.table_id == from_table.id,
+            QrSession.is_active == True
+        ).all()
+        for qs in qr_sessions:
+            qs.table_id = to_table.id
+
+        carts = db.query(Cart).filter(Cart.table_number.in_(from_cands)).all()
+        for c in carts:
+            c.table_number = to_table.table_number
+
+        # Update destination & source table statuses
+        prev_from_op = (getattr(from_table, "operational_status", None) or "OCCUPIED").upper()
+        if prev_from_op == "AVAILABLE":
+            prev_from_op = "OCCUPIED"
+
+        to_table.is_occupied = True
+        to_table.operational_status = prev_from_op
+        to_table.current_order_id = active_orders[-1].id if active_orders else from_table.current_order_id
+        to_table.active_session_id = from_table.active_session_id
+        to_table.assigned_waiter_id = from_table.assigned_waiter_id or waiter_id
+        to_table.assigned_waiter_name = from_table.assigned_waiter_name or waiter_name
+
+        from_table.is_occupied = False
+        from_table.operational_status = "AVAILABLE"
+        from_table.current_order_id = None
+        from_table.active_session_id = None
+
+        transfer_rec = TableTransferHistory(
+            from_table_number=from_table.table_number,
+            to_table_number=to_table.table_number,
+            order_id=active_orders[-1].id if active_orders else None,
+            waiter_id=waiter_id,
+            waiter_name=waiter_name,
+            reason=reason,
+            food_items_count=food_items_count,
+            drink_items_count=drink_items_count,
+            transferred_amount=round(transferred_amount, 2),
+        )
+        db.add(transfer_rec)
+
+        AuditService.record(
+            db=db,
+            action="TABLE_SHIFTED",
+            entity_type="TABLE",
+            entity_id=to_table.id,
+            actor_id=waiter_id,
+            user_name=waiter_name,
+            user_role=staff_role,
+            order_id=active_orders[-1].id if active_orders else None,
+            previous_value=f"Table {from_table.table_number}",
+            updated_value=f"Table {to_table.table_number}",
+            details={
+                "from_table": from_table.table_number,
+                "to_table": to_table.table_number,
+                "orders_transferred": len(transferred_order_ids),
+                "food_items_count": food_items_count,
+                "drink_items_count": drink_items_count,
+                "transferred_amount": round(transferred_amount, 2),
+                "reason": reason
+            }
+        )
+
+        db.commit()
+    except HTTPException:
+        db.rollback()
+        raise
+    except Exception as exc:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Failed to transfer table: {str(exc)}")
+
+    # Real-time WebSocket broadcast
+    for oid in transferred_order_ids:
+        await manager.broadcast_order_update(oid, {
+            "event": "TABLE_SHIFTED",
+            "order_id": oid,
+            "from_table": from_table.table_number,
+            "to_table": to_table.table_number,
+            "waiter_name": waiter_name,
+        })
+
+    return {
+        "status": "success",
+        "message": f"Successfully shifted Table {from_table.table_number} to Table {to_table.table_number}.",
+        "from_table_number": from_table.table_number,
+        "to_table_number": to_table.table_number,
+        "orders_transferred": len(transferred_order_ids),
+        "food_items_count": food_items_count,
+        "drink_items_count": drink_items_count,
+        "transferred_amount": round(transferred_amount, 2),
+        "transfer_id": transfer_rec.id,
+        "transferred_at": transfer_rec.created_at.isoformat() if transfer_rec.created_at else datetime.now(timezone.utc).isoformat()
+    }
 
 # -----------------------------------------------------------------------------
 # 4. CUSTOMER QR ORDER APPROVAL WORKFLOW
@@ -1687,11 +1934,12 @@ async def settle_waiter_payment(payload: Dict[str, Any] = Body(...), db: Session
         di.payment_mode = payment_mode
         di.settled_at = datetime.now(timezone.utc)
     
-    # Free up table
+    # Mark table payment completed (awaiting clearance)
     if order.table_number:
         table = db.query(RestaurantTable).filter(RestaurantTable.table_number == order.table_number).first()
         if table:
             table.is_occupied = False
+            table.operational_status = "PAYMENT_COMPLETED"
             
     # Update CashierShift if open
     shift = db.query(CashierShift).filter(

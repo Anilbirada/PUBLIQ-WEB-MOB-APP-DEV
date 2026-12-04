@@ -112,3 +112,39 @@ def verify_and_decode_qr_token(token: str, max_age_hours: Optional[int] = None) 
         return True, payload, "Valid QR token"
     except Exception as e:
         return False, None, f"Failed to parse QR token payload: {str(e)}"
+
+
+# --- ROLE-BASED AUTHORIZATION DEPENDENCY ---
+from fastapi import Header, HTTPException, status
+
+def require_staff_role(allowed_roles: list[str]):
+    """
+    FastAPI dependency enforcing JWT authentication and role-based access control.
+    Rejects unauthenticated requests (401) and customer/guest tokens (403).
+    """
+    def _verify(authorization: Optional[str] = Header(None)):
+        if not authorization or not authorization.startswith("Bearer "):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Authentication required. Please sign in with staff credentials."
+            )
+        token = authorization.split(" ", 1)[1].strip()
+        payload = decode_access_token(token)
+        if not payload:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid or expired session token."
+            )
+        if payload.get("is_guest"):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Forbidden: Customers and guests are not permitted to perform staff operations."
+            )
+        role = str(payload.get("role") or "").upper()
+        if not role or role == "CUSTOMER" or role not in [r.upper() for r in allowed_roles]:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Forbidden: Insufficient role permissions for this operation."
+            )
+        return payload
+    return _verify

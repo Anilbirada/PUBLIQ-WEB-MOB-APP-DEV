@@ -18,6 +18,43 @@ export default function KotPage() {
   const [activeInvoice, setActiveInvoice] = useState<any | null>(null);
   const [generatingInvId, setGeneratingInvId] = useState<string | null>(null);
 
+  // KDS Order History & Date-Wise Reporting State
+  const [viewMode, setViewMode] = useState<"LIVE" | "HISTORY">("LIVE");
+  const [historyDateRange, setHistoryDateRange] = useState<string>("today");
+  const [customStart, setCustomStart] = useState<string>("");
+  const [customEnd, setCustomEnd] = useState<string>("");
+  const [historyStatusFilter, setHistoryStatusFilter] = useState<string>("ALL");
+  const [historyData, setHistoryData] = useState<{ summary: any; orders: any[] }>({ summary: {}, orders: [] });
+  const [historyLoading, setHistoryLoading] = useState<boolean>(false);
+
+  const fetchHistory = async () => {
+    setHistoryLoading(true);
+    try {
+      const params = new URLSearchParams({
+        date_range: historyDateRange,
+        status_filter: historyStatusFilter,
+      });
+      if (historyDateRange === "custom" && customStart && customEnd) {
+        params.append("start_date", customStart);
+        params.append("end_date", customEnd);
+      }
+      const res = await fetch(`${API_BASE}/admin/operations/kot/history?${params.toString()}`);
+      if (res.ok) {
+        const json = await res.json();
+        setHistoryData({ summary: json.summary || {}, orders: json.orders || [] });
+      }
+    } catch (_) {
+    } finally {
+      setHistoryLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (viewMode === "HISTORY") {
+      fetchHistory();
+    }
+  }, [viewMode, historyDateRange, historyStatusFilter, customStart, customEnd]);
+
   const handleGenerateFoodInvoice = async (orderId: string, tableNumber: string) => {
     setGeneratingInvId(orderId);
     try {
@@ -242,29 +279,189 @@ export default function KotPage() {
         </div>
       </div>
 
-      {/* 2. Station Filter Tabs */}
-      <div className="flex items-center gap-2 p-1.5 bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-x-auto">
-        {[
-          { key: "ALL", label: "All Live Stations" },
-          { key: "TANDOOR", label: "Clay Oven Tandoor" },
-          { key: "CURRIES", label: "Indian Curries & Biryani" },
-          { key: "CONTINENTAL", label: "Continental & Sizzlers" },
-        ].map((st) => (
+      {/* 2. Mode Switcher (Live Queue vs Order History & Reports) + Station Tabs */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="inline-flex p-1 bg-white rounded-xl border border-slate-200 shadow-xs">
           <button
-            key={st.key}
-            onClick={() => setActiveStation(st.key)}
-            className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
-              activeStation === st.key
-                ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-xs font-bold"
-                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            onClick={() => setViewMode("LIVE")}
+            className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
+              viewMode === "LIVE" ? "bg-blue-600 text-white shadow-xs" : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            {st.label}
+            Live Kitchen Queue ({tickets.length})
           </button>
-        ))}
+          <button
+            onClick={() => setViewMode("HISTORY")}
+            className={`px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
+              viewMode === "HISTORY" ? "bg-slate-900 text-white shadow-xs" : "text-slate-600 hover:text-slate-900"
+            }`}
+          >
+            Order History &amp; Reports
+          </button>
+        </div>
+
+        {viewMode === "LIVE" && (
+          <div className="flex items-center gap-2 p-1.5 bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-x-auto">
+            {[
+              { key: "ALL", label: "All Live Stations" },
+              { key: "TANDOOR", label: "Clay Oven Tandoor" },
+              { key: "CURRIES", label: "Indian Curries & Biryani" },
+              { key: "CONTINENTAL", label: "Continental & Sizzlers" },
+            ].map((st) => (
+              <button
+                key={st.key}
+                onClick={() => setActiveStation(st.key)}
+                className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
+                  activeStation === st.key
+                    ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-xs font-bold"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+                }`}
+              >
+                {st.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* 3. Tickets Grid (Crisp White Ticket Cards) */}
+      {viewMode === "HISTORY" ? (
+        <div className="space-y-5">
+          {/* Date-Wise & Status Filters */}
+          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+            <div className="flex flex-wrap items-center gap-2">
+              {[
+                { key: "today", label: "Today" },
+                { key: "yesterday", label: "Yesterday" },
+                { key: "this_week", label: "This Week" },
+                { key: "last_week", label: "Last Week" },
+                { key: "this_month", label: "This Month" },
+                { key: "last_month", label: "Last Month" },
+                { key: "custom", label: "Custom Range" },
+              ].map((dr) => (
+                <button
+                  key={dr.key}
+                  onClick={() => setHistoryDateRange(dr.key)}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    historyDateRange === dr.key
+                      ? "bg-blue-600 text-white shadow-xs"
+                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  }`}
+                >
+                  {dr.label}
+                </button>
+              ))}
+            </div>
+
+            {historyDateRange === "custom" && (
+              <div className="flex flex-wrap items-center gap-3 text-xs pt-1">
+                <div>
+                  <label className="font-bold text-slate-600 mr-2">From:</label>
+                  <input
+                    type="date"
+                    value={customStart}
+                    onChange={(e) => setCustomStart(e.target.value)}
+                    className="px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-slate-900"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-slate-600 mr-2">To:</label>
+                  <input
+                    type="date"
+                    value={customEnd}
+                    onChange={(e) => setCustomEnd(e.target.value)}
+                    className="px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-slate-900"
+                  />
+                </div>
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
+              {["ALL", "PENDING", "ACCEPTED", "PREPARING", "PREPARED", "DELIVERED", "CANCELLED"].map((st) => (
+                <button
+                  key={st}
+                  onClick={() => setHistoryStatusFilter(st)}
+                  className={`px-3 py-1 rounded-lg text-[11px] font-bold uppercase cursor-pointer ${
+                    historyStatusFilter === st
+                      ? "bg-slate-900 text-white"
+                      : "bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100"
+                  }`}
+                >
+                  {st}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Summary KPI Row */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+            {[
+              { label: "Total", val: historyData.summary.total_orders || 0, cls: "text-slate-900" },
+              { label: "Pending", val: historyData.summary.pending || 0, cls: "text-amber-600" },
+              { label: "Accepted", val: historyData.summary.accepted || 0, cls: "text-blue-600" },
+              { label: "Preparing", val: historyData.summary.preparing || 0, cls: "text-indigo-600" },
+              { label: "Prepared", val: historyData.summary.prepared || 0, cls: "text-teal-600" },
+              { label: "Delivered", val: historyData.summary.delivered || 0, cls: "text-emerald-600" },
+              { label: "Cancelled", val: historyData.summary.cancelled || 0, cls: "text-rose-600" },
+            ].map((k) => (
+              <div key={k.label} className="bg-white p-3.5 rounded-xl border border-slate-200 text-center shadow-2xs">
+                <span className="text-[10px] font-bold uppercase text-slate-400 block">{k.label}</span>
+                <span className={`font-serif text-2xl font-black ${k.cls}`}>{k.val}</span>
+              </div>
+            ))}
+          </div>
+
+          {/* History Table */}
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-x-auto">
+            {historyLoading ? (
+              <div className="p-10 text-center text-xs text-slate-500">Loading kitchen order history...</div>
+            ) : historyData.orders.length === 0 ? (
+              <div className="p-10 text-center text-xs text-slate-500">No kitchen orders found for the selected filter.</div>
+            ) : (
+              <table className="w-full text-xs text-left">
+                <thead className="bg-slate-50 border-b border-slate-200 text-[10px] font-bold uppercase text-slate-500">
+                  <tr>
+                    <th className="px-4 py-3">Order ID</th>
+                    <th className="px-4 py-3">Table</th>
+                    <th className="px-4 py-3">Food Items &amp; Qty</th>
+                    <th className="px-4 py-3">Instructions</th>
+                    <th className="px-4 py-3">Date &amp; Time (IST)</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3">Staff</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {historyData.orders.map((ord) => (
+                    <tr key={ord.order_id} className="hover:bg-slate-50/70">
+                      <td className="px-4 py-3 font-mono font-bold text-slate-900">#{ord.order_number}</td>
+                      <td className="px-4 py-3 font-bold text-blue-700">Table {ord.table_number}</td>
+                      <td className="px-4 py-3 space-y-0.5">
+                        {ord.items.map((it: any) => (
+                          <div key={it.id} className="font-medium text-slate-800">
+                            <span className="font-bold text-blue-700">{it.quantity}x</span> {it.item_name}
+                          </div>
+                        ))}
+                      </td>
+                      <td className="px-4 py-3 text-slate-600 italic">{ord.special_instructions || "—"}</td>
+                      <td className="px-4 py-3 whitespace-nowrap text-slate-600">
+                        <span className="font-semibold block">{ord.order_date}</span>
+                        <span className="text-[11px] font-mono">{ord.order_time}</span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-slate-100 text-slate-800 border border-slate-200">
+                          {ord.normalized_stage}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 font-medium text-slate-700">{ord.assigned_staff}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        </div>
+      ) : (
+        <>
+          {/* 3. Tickets Grid (Crisp White Ticket Cards) */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {tickets.map((t) => {
           const isReady = t.status === "READY";
@@ -425,6 +622,8 @@ export default function KotPage() {
           );
         })}
       </div>
+        </>
+      )}
 
       {/* Department Invoice Modal */}
       {activeInvoice && (

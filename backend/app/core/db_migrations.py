@@ -74,6 +74,24 @@ def run_db_migrations():
                     except Exception as ex:
                         logger.warning(f"Note on audit_logs.{col_name}: {ex}")
 
+            # 3. RestaurantTable operational_status migration
+            existing_table_cols = set()
+            if dialect == "sqlite":
+                res = conn.execute(text("PRAGMA table_info(restaurant_tables)"))
+                for row in res.fetchall():
+                    existing_table_cols.add(row[1])
+            else:
+                res = conn.execute(text("SELECT column_name FROM information_schema.columns WHERE table_name='restaurant_tables'"))
+                for row in res.fetchall():
+                    existing_table_cols.add(row[0])
+
+            if "operational_status" not in existing_table_cols:
+                logger.info("Adding column 'operational_status' to 'restaurant_tables'")
+                try:
+                    conn.execute(text("ALTER TABLE restaurant_tables ADD COLUMN operational_status VARCHAR(30) DEFAULT 'AVAILABLE'"))
+                except Exception as ex:
+                    logger.warning(f"Note on restaurant_tables.operational_status: {ex}")
+
             if dialect != "sqlite":
                 conn.commit()
             logger.info("Database schema migration verification completed successfully.")

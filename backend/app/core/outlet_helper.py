@@ -49,35 +49,57 @@ def get_or_create_primary_outlet(db: Session) -> Outlet:
 def calculate_table_operational_status(table, active_order=None) -> dict:
     """
     Computes single-source-of-truth table status based on database state.
-    Statuses:
-    1. AVAILABLE
-    2. OCCUPIED (Seated before ordering)
-    3. ORDER_PENDING (Order placed, awaiting waiter approval)
-    4. FOOD_PREPARING (Food items preparing in kitchen)
-    5. DRINKS_PREPARING (Drink items preparing at bar)
-    6. ORDER_READY (All active items prepared / ready for service)
-    7. PAYMENT_PENDING (Delivered to table, invoice generated, awaiting settlement)
+    7 Canonical Table Statuses:
+    1. AVAILABLE (Green)
+    2. OCCUPIED (Blue) - includes sub_stage: ORDER_PENDING, FOOD_PREPARING, DRINKS_PREPARING, ORDER_READY
+    3. PAYMENT_PENDING (Orange)
+    4. PAYMENT_COMPLETED (Purple)
+    5. RELEASED (Light Grey - Released / Cleaned)
+    6. RESERVED (Yellow)
+    7. UNAVAILABLE (Red)
     """
-    if not active_order and not table.is_occupied:
-        return {
-            "status": "AVAILABLE",
-            "occupancy_status": "AVAILABLE",
-            "is_occupied": False,
-            "assigned_waiter": table.assigned_waiter_name,
-            "assigned_waiter_id": table.assigned_waiter_id,
-            "customer_name": None,
-            "customer_phone": None,
-            "active_order_id": None,
-            "order_number": None,
-            "order_status": None,
-            "order_creation_time": None,
-            "payment_status": None
-        }
+    explicit_op = (getattr(table, "operational_status", None) or "").upper()
 
-    if not active_order and table.is_occupied:
+    if not active_order:
+        if explicit_op in ["RESERVED", "UNAVAILABLE", "RELEASED", "CLEANED", "PAYMENT_COMPLETED"]:
+            norm_status = "RELEASED" if explicit_op == "CLEANED" else explicit_op
+            return {
+                "status": norm_status,
+                "occupancy_status": norm_status,
+                "sub_stage": norm_status,
+                "is_occupied": norm_status in ["PAYMENT_COMPLETED", "RESERVED"],
+                "assigned_waiter": table.assigned_waiter_name,
+                "assigned_waiter_id": table.assigned_waiter_id,
+                "customer_name": None,
+                "customer_phone": None,
+                "active_order_id": None,
+                "order_number": None,
+                "order_status": None,
+                "order_creation_time": None,
+                "payment_status": None
+            }
+
+        if not table.is_occupied:
+            return {
+                "status": "AVAILABLE",
+                "occupancy_status": "AVAILABLE",
+                "sub_stage": "AVAILABLE",
+                "is_occupied": False,
+                "assigned_waiter": table.assigned_waiter_name,
+                "assigned_waiter_id": table.assigned_waiter_id,
+                "customer_name": None,
+                "customer_phone": None,
+                "active_order_id": None,
+                "order_number": None,
+                "order_status": None,
+                "order_creation_time": None,
+                "payment_status": None
+            }
+
         return {
             "status": "OCCUPIED",
             "occupancy_status": "OCCUPIED",
+            "sub_stage": "OCCUPIED",
             "is_occupied": True,
             "assigned_waiter": table.assigned_waiter_name,
             "assigned_waiter_id": table.assigned_waiter_id,
@@ -99,43 +121,50 @@ def calculate_table_operational_status(table, active_order=None) -> dict:
     waiter_name = active_order.approved_by_waiter or active_order.waiter_name or table.assigned_waiter_name
     waiter_id = active_order.waiter_id or table.assigned_waiter_id
 
-    # 1. Order Pending (Needs Waiter Approval)
-    if (
+    sub_stage = "OCCUPIED"
+    if p_status == "PAID":
+        if explicit_op == "RELEASED":
+            status_label = "RELEASED"
+            sub_stage = "RELEASED"
+        elif explicit_op == "PAYMENT_COMPLETED":
+            status_label = "PAYMENT_COMPLETED"
+            sub_stage = "PAYMENT_COMPLETED"
+        else:
+            status_label = "PAYMENT_COMPLETED"
+            sub_stage = "PAYMENT_COMPLETED"
+    elif explicit_op == "PAYMENT_PENDING":
+        status_label = "PAYMENT_PENDING"
+        sub_stage = "PAYMENT_PENDING"
+    elif (
         o_status == "PLACED" or
         f_status == "PENDING_APPROVAL" or
         b_status == "PENDING_APPROVAL" or
         active_order.approved_by_waiter is None
     ):
-        status_label = "ORDER_PENDING"
-
-    # 2. Preparation Stages
-    elif f_status in ["ACCEPTED", "PREPARING"] and b_status not in ["ACCEPTED", "PREPARING"]:
-        status_label = "FOOD_PREPARING"
-    elif b_status in ["ACCEPTED", "PREPARING"] and f_status not in ["ACCEPTED", "PREPARING"]:
-        status_label = "DRINKS_PREPARING"
-    elif f_status in ["ACCEPTED", "PREPARING"] and b_status in ["ACCEPTED", "PREPARING"]:
-        status_label = "FOOD_PREPARING" # Both preparing
-
-    # 3. Ready for Delivery
+        status_label = "OCCUPIED"
+        sub_stage = "ORDER_PENDING"
+    elif f_status in ["ACCEPTED", "PREPARING"]:
+        status_label = "OCCUPIED"
+        sub_stage = "FOOD_PREPARING"
+    elif b_status in ["ACCEPTED", "PREPARING"]:
+        status_label = "OCCUPIED"
+        sub_stage = "DRINKS_PREPARING"
     elif f_status == "READY" or b_status == "READY" or o_status == "READY":
-        status_label = "ORDER_READY"
-
-    # 4. Delivered / Served & Waiting Payment
+        status_label = "OCCUPIED"
+        sub_stage = "ORDER_READY"
     elif f_status in ["SERVED", "REJECTED", "NOT_ORDERED"] and b_status in ["SERVED", "REJECTED", "NOT_ORDERED"]:
-        if p_status != "PAID":
-            status_label = "PAYMENT_PENDING"
-        else:
-            status_label = "AVAILABLE"
-    elif p_status != "PAID":
         status_label = "PAYMENT_PENDING"
+        sub_stage = "PAYMENT_PENDING"
     else:
         status_label = "OCCUPIED"
+        sub_stage = "OCCUPIED"
 
-    is_table_occupied = status_label != "AVAILABLE"
+    is_table_occupied = status_label not in ["AVAILABLE", "RELEASED", "UNAVAILABLE"]
 
     return {
         "status": status_label,
         "occupancy_status": status_label,
+        "sub_stage": sub_stage,
         "is_occupied": is_table_occupied,
         "assigned_waiter": waiter_name,
         "assigned_waiter_id": waiter_id,

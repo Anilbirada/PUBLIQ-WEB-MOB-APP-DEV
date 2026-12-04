@@ -7,11 +7,13 @@ import {
   Smartphone, Utensils, QrCode, Clock, CheckCircle2, AlertTriangle, 
   Search, Plus, Minus, UserCheck, ShieldAlert, ArrowRight, X, RefreshCw,
   CreditCard, Banknote, Split, Send, Bell, Download, Camera, Scan,
-  Receipt, FileText, Check, ChevronRight, Hash, Printer, Eye, LogOut
+  Receipt, FileText, Check, ChevronRight, Hash, Printer, Eye, LogOut,
+  ArrowRightLeft
 } from "lucide-react";
 import { API_BASE } from "@/lib/api";
 import { LiveClock } from "@/components/LiveClock";
 import { cacheMenuCatalog, getCachedMenuCatalog, cacheAppConfig, getCachedAppConfig } from "@/lib/offline/db";
+import { TABLE_STATUS_CONFIG, getTableStatusStyle, normalizeTableStatus } from "@/lib/tableStatus";
 
 export default function WaiterMobileApp() {
   const router = useRouter();
@@ -88,6 +90,108 @@ export default function WaiterMobileApp() {
   const [managerNotice, setManagerNotice] = useState<string>("");
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [waiterToast, setWaiterToast] = useState<string | null>(null);
+
+  // Table Shifting State
+  const [shiftSourceTable, setShiftSourceTable] = useState<any | null>(null);
+  const [shiftDestTableNum, setShiftDestTableNum] = useState<string>("");
+  const [shiftReason, setShiftReason] = useState<string>("Additional guests joined — larger table needed");
+  const [shiftGuestCount, setShiftGuestCount] = useState<string>("");
+  const [shiftDetail, setShiftDetail] = useState<{ foodCount: number; drinkCount: number; totalAmount: number } | null>(null);
+  const [shiftStep, setShiftStep] = useState<"SELECT" | "CONFIRM">("SELECT");
+  const [isShifting, setIsShifting] = useState<boolean>(false);
+  const [shiftError, setShiftError] = useState<string>("");
+
+  const openShiftModal = async (tbl: any) => {
+    setShiftSourceTable(tbl);
+    setShiftDestTableNum("");
+    setShiftReason("Additional guests joined — larger table needed");
+    setShiftGuestCount("");
+    setShiftStep("SELECT");
+    setShiftError("");
+    setShiftDetail({
+      foodCount: tbl.active_order?.items_count || 0,
+      drinkCount: 0,
+      totalAmount: tbl.active_order?.final_amount || 0,
+    });
+    try {
+      const res = await fetch(`${API_BASE}/waiter/tables/${encodeURIComponent(tbl.table_number)}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) {
+        const d = await res.json();
+        const items: any[] = d.active_order?.items || [];
+        let fCnt = 0;
+        let bCnt = 0;
+        items.forEach((it) => {
+          const st = String(it.kitchen_station || "").toUpperCase();
+          if (st.includes("BAR")) bCnt += Number(it.quantity || 1);
+          else fCnt += Number(it.quantity || 1);
+        });
+        setShiftDetail({
+          foodCount: fCnt,
+          drinkCount: bCnt,
+          totalAmount: Number(d.active_order?.final_amount || tbl.active_order?.final_amount || 0),
+        });
+      }
+    } catch (_) {}
+  };
+
+  const handleConfirmShiftTable = async () => {
+    if (!shiftSourceTable || !shiftDestTableNum) return;
+    setIsShifting(true);
+    setShiftError("");
+    try {
+      const res = await fetch(`${API_BASE}/waiter/tables/shift`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          from_table_number: shiftSourceTable.table_number,
+          to_table_number: shiftDestTableNum,
+          reason: shiftReason.trim() || "Table shift requested",
+          guest_count: shiftGuestCount ? Number(shiftGuestCount) : undefined,
+          waiter_name: waiter?.name || "Service Steward",
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setShiftError(data.detail || "Unable to shift table.");
+        return;
+      }
+      setShiftSourceTable(null);
+      setSelectedTable(null);
+      setWaiterToast(
+        `✓ Shifted Table ${data.from_table_number} → Table ${data.to_table_number} (${data.food_items_count} food, ${data.drink_items_count} drinks, ₹${Number(data.transferred_amount || 0).toFixed(2)})`
+      );
+      setTimeout(() => setWaiterToast(null), 5000);
+      await fetchData();
+    } catch (_) {
+      setShiftError("Network error while shifting table.");
+    } finally {
+      setIsShifting(false);
+    }
+  };
+
+  const handleQuickTableStatus = async (tableNum: string, newStatus: string) => {
+    try {
+      const res = await fetch(`${API_BASE}/waiter/tables/${encodeURIComponent(tableNum)}/status`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ status: newStatus }),
+      });
+      if (res.ok) {
+        setSelectedTable(null);
+        setWaiterToast(`Table ${tableNum} status updated to ${newStatus.replace(/_/g, " ")}`);
+        setTimeout(() => setWaiterToast(null), 3000);
+        await fetchData();
+      }
+    } catch (_) {}
+  };
 
   const handleManualRefresh = async () => {
     setIsRefreshing(true);
@@ -1095,46 +1199,51 @@ export default function WaiterMobileApp() {
                 ))}
               </div>
 
+              {/* 7-Status Color Legend */}
+              <div className="flex flex-wrap items-center gap-2 p-2.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
+                {Object.values(TABLE_STATUS_CONFIG).map((st) => (
+                  <span key={st.key} className="inline-flex items-center gap-1.5 text-[10px] font-bold text-slate-700">
+                    <span className={`w-2.5 h-2.5 rounded-full ${st.dotClass}`} />
+                    <span>{st.label}</span>
+                  </span>
+                ))}
+              </div>
+
               {/* Tables Grid */}
               <div className="grid grid-cols-2 gap-3">
                 {filteredTables.map(t => {
                   const hasOrder = !!t.active_order;
+                  const style = getTableStatusStyle(t.status);
+                  const subStage = t.sub_stage && t.sub_stage !== style.key ? t.sub_stage.replace(/_/g, " ") : null;
                   return (
                     <div
                       key={t.id || t.table_number}
                       onClick={() => setSelectedTable(t)}
-                      className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between min-h-[125px] shadow-sm ${
-                        hasOrder
-                          ? "bg-[#131B2A] border-[#D4AF37]/60 shadow-md text-white"
-                          : t.is_occupied
-                          ? "bg-slate-900 border-amber-600/40 text-white"
-                          : "bg-white border-slate-200 hover:border-blue-400 text-slate-900"
-                      }`}
+                      className={`p-3.5 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between min-h-[130px] shadow-sm ${style.cardClass}`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className={`text-base font-black ${hasOrder || t.is_occupied ? "text-white" : "text-slate-900"}`}>T-{t.table_number}</span>
-                        <span className="text-[10px] text-slate-400 font-medium">👥 {t.capacity}</span>
+                        <span className="text-base font-black">T-{t.table_number}</span>
+                        <span className="text-[10px] font-bold opacity-75">👥 {t.capacity}</span>
                       </div>
 
-                      <div className="my-1.5">
-                        <span className={`text-[9px] font-extrabold uppercase px-2 py-0.5 rounded inline-block ${
-                          t.status === "AVAILABLE" ? "bg-emerald-50 text-emerald-800 border border-emerald-300" :
-                          t.status === "READY_TO_SERVE" ? "bg-emerald-100 text-emerald-900 border border-emerald-500" :
-                          t.status === "PREPARING" ? "bg-blue-100 text-blue-900 border border-blue-400" :
-                          t.status === "BILLING" ? "bg-amber-100 text-amber-900 border border-amber-400" :
-                          "bg-slate-100 text-slate-800 border border-slate-300"
-                        }`}>
-                          {t.status.replace(/_/g, " ")}
+                      <div className="my-1.5 space-y-1">
+                        <span className={`text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-md inline-block ${style.badgeClass}`}>
+                          {style.label}
                         </span>
+                        {subStage && (
+                          <span className="block text-[9px] font-bold uppercase opacity-80">
+                            • {subStage}
+                          </span>
+                        )}
                       </div>
 
                       {hasOrder ? (
-                        <div className="border-t border-slate-200/80 pt-1.5 flex items-center justify-between">
-                          <span className="text-xs font-bold text-[#D4AF37]">₹{t.active_order.final_amount.toFixed(0)}</span>
-                          <span className="text-[10px] text-slate-400">{t.active_order.items_count} items</span>
+                        <div className="border-t border-current/15 pt-1.5 flex items-center justify-between">
+                          <span className="text-xs font-extrabold">₹{t.active_order.final_amount.toFixed(0)}</span>
+                          <span className="text-[10px] font-semibold opacity-80">{t.active_order.items_count} items</span>
                         </div>
                       ) : (
-                        <p className="text-[10px] text-slate-500 font-medium">Tap to seat guest</p>
+                        <p className="text-[10px] font-medium opacity-75">{style.meaning}</p>
                       )}
                     </div>
                   );
@@ -1216,7 +1325,210 @@ export default function WaiterMobileApp() {
                       <span>View Bill / Settle</span>
                     </button>
                   </div>
+
+                  {/* Shift Table & Status Controls */}
+                  {(selectedTable.is_occupied || selectedTable.active_order) && (
+                    <button
+                      onClick={() => openShiftModal(selectedTable)}
+                      className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold text-xs uppercase tracking-wider shadow-md flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <ArrowRightLeft className="w-4 h-4" />
+                      <span>Shift Table (Transfer Orders &amp; Bill)</span>
+                    </button>
+                  )}
+
+                  <div className="grid grid-cols-3 gap-2 pt-1 border-t border-slate-100">
+                    <button
+                      onClick={() => handleQuickTableStatus(selectedTable.table_number, "PAYMENT_PENDING")}
+                      className="py-2 px-2 rounded-lg bg-orange-50 hover:bg-orange-100 text-orange-800 border border-orange-200 text-[10px] font-bold uppercase cursor-pointer"
+                    >
+                      Payment Pending
+                    </button>
+                    <button
+                      onClick={() => handleQuickTableStatus(selectedTable.table_number, "RELEASED")}
+                      className="py-2 px-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-[10px] font-bold uppercase cursor-pointer"
+                    >
+                      Clear / Release
+                    </button>
+                    <button
+                      onClick={() => handleQuickTableStatus(selectedTable.table_number, "AVAILABLE")}
+                      className="py-2 px-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold uppercase cursor-pointer"
+                    >
+                      Mark Available
+                    </button>
+                  </div>
                 </div>
+              </div>
+            </div>
+          )}
+
+          {/* SHIFT TABLE MODAL */}
+          {shiftSourceTable && (
+            <div className="fixed inset-0 z-50 bg-slate-950/75 flex items-center justify-center p-4">
+              <div className="bg-white w-full max-w-lg rounded-3xl p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto text-slate-900">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700">
+                      <ArrowRightLeft className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <h3 className="font-serif font-bold text-lg text-slate-900">
+                        Shift Table T-{shiftSourceTable.table_number}
+                      </h3>
+                      <p className="text-[11px] text-slate-500">
+                        Transfer all food orders, drinks, and running bill atomically
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setShiftSourceTable(null)}
+                    className="p-2 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                {/* Running Summary */}
+                {shiftDetail && (
+                  <div className="grid grid-cols-3 gap-2 bg-slate-50 p-3.5 rounded-2xl border border-slate-200 text-center text-xs">
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-400 uppercase block">Food Items</span>
+                      <span className="font-black text-amber-700 text-base">{shiftDetail.foodCount}</span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-400 uppercase block">Drink Items</span>
+                      <span className="font-black text-cyan-700 text-base">{shiftDetail.drinkCount}</span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-400 uppercase block">Current Bill</span>
+                      <span className="font-black text-blue-700 text-base">₹{shiftDetail.totalAmount.toFixed(2)}</span>
+                    </div>
+                  </div>
+                )}
+
+                {shiftError && (
+                  <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
+                    {shiftError}
+                  </div>
+                )}
+
+                {shiftStep === "SELECT" ? (
+                  <>
+                    <div className="space-y-2">
+                      <label className="text-xs font-bold text-slate-700 uppercase tracking-wider block">
+                        Select Available Destination Table
+                      </label>
+                      <div className="grid grid-cols-3 gap-2 max-h-52 overflow-y-auto pr-1">
+                        {tables
+                          .filter((tb) => tb.table_number !== shiftSourceTable.table_number)
+                          .map((tb) => {
+                            const norm = normalizeTableStatus(tb.status);
+                            const isAvail = norm === "AVAILABLE" && !tb.is_occupied && !tb.active_order;
+                            const isSelected = shiftDestTableNum === tb.table_number;
+                            return (
+                              <button
+                                key={tb.id || tb.table_number}
+                                type="button"
+                                disabled={!isAvail}
+                                onClick={() => {
+                                  setShiftDestTableNum(tb.table_number);
+                                  setShiftError("");
+                                }}
+                                className={`p-2.5 rounded-xl border text-left transition-all ${
+                                  !isAvail
+                                    ? "bg-slate-100 border-slate-200 text-slate-400 opacity-55 cursor-not-allowed"
+                                    : isSelected
+                                    ? "bg-blue-600 border-blue-700 text-white shadow-md"
+                                    : "bg-emerald-50 border-emerald-300 text-emerald-950 hover:bg-emerald-100 cursor-pointer"
+                                }`}
+                              >
+                                <div className="font-black text-xs">T-{tb.table_number}</div>
+                                <div className="text-[10px] opacity-80">Cap: {tb.capacity}</div>
+                                <div className="text-[9px] font-bold uppercase mt-0.5">
+                                  {isAvail ? "Available" : norm.replace(/_/g, " ")}
+                                </div>
+                              </button>
+                            );
+                          })}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3 text-xs">
+                      <div>
+                        <label className="font-bold text-slate-700 block mb-1">Party Size (Optional)</label>
+                        <input
+                          type="number"
+                          min={1}
+                          max={20}
+                          placeholder="e.g. 6"
+                          value={shiftGuestCount}
+                          onChange={(e) => setShiftGuestCount(e.target.value)}
+                          className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900"
+                        />
+                      </div>
+                      <div>
+                        <label className="font-bold text-slate-700 block mb-1">Transfer Reason</label>
+                        <input
+                          type="text"
+                          value={shiftReason}
+                          onChange={(e) => setShiftReason(e.target.value)}
+                          className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900"
+                        />
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={!shiftDestTableNum}
+                      onClick={() => setShiftStep("CONFIRM")}
+                      className="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs uppercase tracking-wider disabled:opacity-40 cursor-pointer"
+                    >
+                      Review Table Transfer →
+                    </button>
+                  </>
+                ) : (
+                  <div className="space-y-4">
+                    <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs space-y-2">
+                      <p className="font-bold text-amber-900 text-sm">Confirm Table Transfer</p>
+                      <div className="flex justify-between">
+                        <span className="text-slate-600">From Table:</span>
+                        <span className="font-bold text-slate-900">Table {shiftSourceTable.table_number}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-600">To Table:</span>
+                        <span className="font-bold text-blue-700">Table {shiftDestTableNum}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-600">Items &amp; Bill:</span>
+                        <span className="font-bold text-slate-900">
+                          {shiftDetail?.foodCount || 0} Food, {shiftDetail?.drinkCount || 0} Drinks • ₹{(shiftDetail?.totalAmount || 0).toFixed(2)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-600">Reason:</span>
+                        <span className="font-medium text-slate-800">{shiftReason}</span>
+                      </div>
+                    </div>
+
+                    <div className="flex gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setShiftStep("SELECT")}
+                        className="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs uppercase"
+                      >
+                        ← Back
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isShifting}
+                        onClick={handleConfirmShiftTable}
+                        className="flex-1 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-xs uppercase tracking-wider shadow-md disabled:opacity-50 cursor-pointer"
+                      >
+                        {isShifting ? "Transferring..." : "✓ Confirm & Shift Table"}
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           )}

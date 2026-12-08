@@ -125,6 +125,16 @@ export default function DigitalMenuPage() {
           bar: pdfRes.value.bar || null,
         });
       }
+
+      // If Render backend is waking from cold start and returned empty, auto-retry once
+      if (
+        (menuRes.status !== "fulfilled" || !Array.isArray(menuRes.value) || menuRes.value.length === 0) &&
+        !manual
+      ) {
+        setTimeout(() => {
+          loadData(true);
+        }, 3500);
+      }
     } catch (_) {
       // Never populate sample/dummy fallback items
     } finally {
@@ -265,6 +275,14 @@ export default function DigitalMenuPage() {
   };
 
   const modalPdfInfo = pdfModalType === "FOOD" ? activePdfs.food : pdfModalType === "BAR" ? activePdfs.bar : null;
+  const fallbackStaticPdf =
+    pdfModalType === "FOOD"
+      ? "/menus/publiq-food-menu.pdf"
+      : pdfModalType === "BAR"
+      ? "/menus/publiq-bar-menu.pdf"
+      : null;
+  const resolvedModalPdfUrl = formatPdfUrl(modalPdfInfo?.view_url) || fallbackStaticPdf;
+  const resolvedModalDownloadUrl = formatPdfUrl(modalPdfInfo?.download_url) || fallbackStaticPdf;
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-slate-50 via-white to-amber-50/30 text-slate-900 pb-28">
@@ -724,10 +742,13 @@ export default function DigitalMenuPage() {
         isOpen={pdfModalType !== null}
         onClose={() => setPdfModalType(null)}
         menuType={pdfModalType || "BAR"}
-        pdfUrl={formatPdfUrl(modalPdfInfo?.view_url)}
-        downloadUrl={formatPdfUrl(modalPdfInfo?.download_url)}
-        filename={modalPdfInfo?.original_filename}
-        pageCount={modalPdfInfo?.page_count}
+        pdfUrl={resolvedModalPdfUrl}
+        downloadUrl={resolvedModalDownloadUrl}
+        filename={
+          modalPdfInfo?.original_filename ||
+          (pdfModalType === "FOOD" ? "PUBLIQ-Food-Menu.pdf" : "PUBLIQ-Bar-Menu.pdf")
+        }
+        pageCount={modalPdfInfo?.page_count || (pdfModalType === "FOOD" ? 4 : 8)}
       />
     </div>
   );

@@ -41,6 +41,11 @@ def send_customer_otp(payload: Dict[str, Any] = Body(...), db: Session = Depends
     clean_digits = raw_phone.replace("+91", "").replace(" ", "").replace("-", "")[-10:]
     formatted_phone = f"+91 {clean_digits}"
 
+    from app.core.config import settings
+    from app.core.security import check_rate_limit
+    if not check_rate_limit(f"otp:{clean_digits}", max_requests=10, window_seconds=60):
+        raise HTTPException(status_code=429, detail="Too many OTP requests. Please wait a minute before retrying.")
+
     # Generate a realistic 6-digit OTP code
     rand_otp = str(random.randint(100000, 999999))
     OTP_CACHE[clean_digits] = {
@@ -48,13 +53,14 @@ def send_customer_otp(payload: Dict[str, Any] = Body(...), db: Session = Depends
         "expires_at": datetime.now(timezone.utc) + timedelta(minutes=10)
     }
 
-    # Standard verified test OTP 123456 or generated dynamic OTP for instant testing and live SMS gateway
-    return {
+    resp = {
         "status": "success",
         "message": f"Real-time SMS verification code sent to {formatted_phone}.",
         "phone": formatted_phone,
-        "otp_debug": rand_otp
     }
+    if settings.ENVIRONMENT != "production":
+        resp["otp_debug"] = rand_otp
+    return resp
 
 @router.post("/verify-otp")
 def verify_customer_otp(payload: Dict[str, Any] = Body(...), db: Session = Depends(get_db)):
@@ -69,14 +75,14 @@ def verify_customer_otp(payload: Dict[str, Any] = Body(...), db: Session = Depen
     clean_digits = raw_phone.replace("+91", "").replace(" ", "").replace("-", "")[-10:]
     formatted_phone = f"+91{clean_digits}"
 
+    from app.core.config import settings
     cached = OTP_CACHE.get(clean_digits)
-    cached_otp = cached.get("otp") if cached else None
-    
-    # Valid if matches dynamic issued OTP, 123456, or standard bypass codes
-    is_valid = (
-        otp in ["123456", "7778", "8888", "9999"] or
-        (cached_otp and otp == cached_otp)
-    )
+    cached_otp = None
+    if cached and cached.get("expires_at") and cached["expires_at"] > datetime.now(timezone.utc):
+        cached_otp = cached.get("otp")
+
+    is_dev_bypass = settings.ENVIRONMENT != "production" and otp in ["123456", "7778", "8888", "9999"]
+    is_valid = is_dev_bypass or (cached_otp is not None and otp == cached_otp)
 
     if not is_valid:
         raise HTTPException(status_code=400, detail="Invalid OTP code. Please enter the valid 6-digit verification code.")

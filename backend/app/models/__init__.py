@@ -930,4 +930,35 @@ class TableTransferHistory(Base):
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), index=True)
 
 
+# PUBLIQ 3.0 Enterprise Models
+from app.models.enterprise_v3 import (  # noqa: E402,F401
+    TaxConfiguration,
+    CouponCode,
+    HeldBill,
+    PaymentTransaction,
+    BillRefund,
+    KitchenStation,
+    PrinterDevice,
+    PrintJobLog,
+    BarPourEvent,
+    InventoryBatch,
+    RecipeDeductionLog,
+    PurchaseRequisition,
+    GoodsReceiptNote,
+    VendorPayment,
+    LoyaltyRule,
+    LoyaltyLedger,
+    AggregatorConnector,
+    AggregatorOrder,
+    IntegrationLog,
+    WhatsAppTemplate,
+    WhatsAppConsent,
+    WhatsAppMessageLog,
+    TallyExportBatch,
+    StaffLeaveRequest,
+    StaffShiftAssignment,
+    InterOutletTransfer,
+)
+
+
 

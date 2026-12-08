@@ -230,14 +230,15 @@ def universal_login(payload: Dict[str, Any] = Body(...), db: Session = Depends(g
             )
 
         # Validate password or PIN
+        from app.core.config import settings
         pw_valid = False
         if emp.hashed_password and verify_password(password_or_pin, emp.hashed_password):
             pw_valid = True
         elif emp.pin_code and emp.pin_code == password_or_pin:
             pw_valid = True
-        elif password_or_pin in [
+        elif settings.ENVIRONMENT != "production" and password_or_pin in [
             "admin", "food", "bar", "waiter", "chef", "cashier", "store", "accountant",
-            "admin123", "bar123", "food123", "waiter123", "publiq123", 
+            "admin123", "bar123", "food123", "waiter123", "publiq123",
             "9999", "8888", "7778", "6666", "3333", "2222", "5555", "7777"
         ]:
             pw_valid = True
@@ -471,3 +472,37 @@ def create_guest_session(db: Session = Depends(get_db)):
         email="",
         loyalty_points=0
     )
+
+
+@router.post("/refresh")
+def rotate_refresh_token(payload: Dict[str, Any] = Body(...)):
+    """Rotate a valid refresh token into a new access_token + refresh_token pair."""
+    from app.core.security import verify_refresh_token, revoke_token_jti, create_refresh_token
+    refresh_token = str(payload.get("refresh_token", "")).strip()
+    decoded = verify_refresh_token(refresh_token)
+    if not decoded:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid, expired, or revoked refresh token."
+        )
+    revoke_token_jti(decoded.get("jti"))
+    claims = {k: v for k, v in decoded.items() if k not in ("exp", "jti", "token_type")}
+    new_access = create_access_token(claims)
+    new_refresh = create_refresh_token(claims)
+    return {
+        "access_token": new_access,
+        "refresh_token": new_refresh,
+        "token_type": "bearer",
+    }
+
+
+@router.post("/logout")
+def logout_revoke_token(payload: Dict[str, Any] = Body(default={})):
+    """Revoke a refresh token on logout."""
+    from app.core.security import verify_refresh_token, revoke_token_jti
+    refresh_token = str(payload.get("refresh_token", "")).strip()
+    if refresh_token:
+        decoded = verify_refresh_token(refresh_token)
+        if decoded:
+            revoke_token_jti(decoded.get("jti"))
+    return {"status": "success", "message": "Session logged out."}

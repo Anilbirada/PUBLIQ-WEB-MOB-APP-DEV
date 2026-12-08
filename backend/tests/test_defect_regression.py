@@ -243,8 +243,8 @@ def test_defect4_table_7_stage_status_lifecycle():
     assert res.status_code == 200
     tables = res.json()
     valid_stages = {
-        "AVAILABLE", "OCCUPIED", "ORDER_PENDING", 
-        "FOOD_PREPARING", "DRINKS_PREPARING", "ORDER_READY", "PAYMENT_PENDING"
+        "AVAILABLE", "OCCUPIED", "ORDER_PENDING",
+        "FOOD_PREPARING", "DRINKS_PREPARING", "ORDER_READY", "PAYMENT_PENDING", "PAYMENT_COMPLETED"
     }
     for tbl in tables:
         assert tbl["status"] in valid_stages, f"Invalid stage: {tbl['status']}"

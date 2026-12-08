@@ -16,9 +16,11 @@ class Settings(BaseSettings):
     SQL_ECHO: bool = False
     
     # Security
+    ENVIRONMENT: str = os.getenv("ENVIRONMENT", "development")
     SECRET_KEY: str = os.getenv("SECRET_KEY", "publiq_bar_and_restaurant_luxury_secret_jwt_key_2026_production")
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days
+    REFRESH_TOKEN_EXPIRE_DAYS: int = 30
     
     # QR Token Security
     QR_TOKEN_SALT: str = os.getenv("QR_TOKEN_SALT", "publiq_table_qr_salt_secret_hash_2026")

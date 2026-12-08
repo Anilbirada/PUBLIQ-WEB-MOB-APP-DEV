@@ -52,6 +52,27 @@ def test_waiter_tables_listing():
 
 def test_waiter_manual_order_creation_and_serving():
     """Test manual dine-in order creation by waiter with Indian 5% GST computation."""
+    from app.core.database import SessionLocal
+    from app.models import Order, RestaurantTable
+    db = SessionLocal()
+    try:
+        stale = db.query(Order).filter(
+            Order.table_number == "01",
+            Order.order_status.notin_(["CANCELLED", "REJECTED", "COMPLETED"]),
+        ).all()
+        for o in stale:
+            o.order_status = "COMPLETED"
+            o.payment_status = "PAID"
+        tbl = db.query(RestaurantTable).filter(RestaurantTable.table_number == "01").first()
+        if tbl:
+            tbl.is_occupied = False
+            tbl.operational_status = "AVAILABLE"
+            tbl.current_order_id = None
+            tbl.active_session_id = None
+        db.commit()
+    finally:
+        db.close()
+
     payload = {
         "table_number": "01",
         "waiter_name": "Steward Raju",

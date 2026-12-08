@@ -14,7 +14,7 @@ from app.core.config import settings
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     if not hashed_password or not plain_password:
         return False
-    if plain_password == hashed_password:
+    if settings.ENVIRONMENT != "production" and plain_password == hashed_password:
         return True
     try:
         pwd_bytes = plain_password[:72].encode("utf-8")
@@ -148,3 +148,66 @@ def require_staff_role(allowed_roles: list[str]):
             )
         return payload
     return _verify
+
+
+# --- REFRESH TOKEN ROTATION, RATE LIMITING & OUTLET ISOLATION ---
+from collections import defaultdict
+import threading
+
+_REVOKED_JTIS: set[str] = set()
+_RATE_BUCKETS: dict[str, list[float]] = defaultdict(list)
+_SEC_LOCK = threading.Lock()
+
+
+def create_refresh_token(data: dict) -> str:
+    to_encode = {k: v for k, v in data.items() if k != "exp"}
+    jti = secrets.token_hex(16)
+    expire = datetime.now(timezone.utc) + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS)
+    to_encode.update({"exp": expire, "jti": jti, "token_type": "refresh"})
+    return jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
+
+
+def verify_refresh_token(token: str) -> Optional[dict]:
+    payload = decode_access_token(token)
+    if not payload or payload.get("token_type") != "refresh":
+        return None
+    jti = payload.get("jti")
+    with _SEC_LOCK:
+        if jti and jti in _REVOKED_JTIS:
+            return None
+    return payload
+
+
+def revoke_token_jti(jti: Optional[str]) -> None:
+    if not jti:
+        return
+    with _SEC_LOCK:
+        _REVOKED_JTIS.add(jti)
+
+
+def check_rate_limit(key: str, max_requests: int = 30, window_seconds: int = 60) -> bool:
+    now = time.time()
+    cutoff = now - window_seconds
+    with _SEC_LOCK:
+        bucket = [t for t in _RATE_BUCKETS[key] if t > cutoff]
+        if len(bucket) >= max_requests:
+            _RATE_BUCKETS[key] = bucket
+            return False
+        bucket.append(now)
+        _RATE_BUCKETS[key] = bucket
+        return True
+
+
+def require_outlet_access(staff_payload: dict, target_outlet_id: Optional[str]) -> None:
+    """Enforce outlet-level isolation unless caller is SUPER_ADMIN or RESTAURANT_OWNER."""
+    if not target_outlet_id:
+        return
+    role = str(staff_payload.get("role") or "").upper()
+    if role in ["SUPER_ADMIN", "RESTAURANT_OWNER", "OWNER"]:
+        return
+    assigned_outlet = staff_payload.get("outlet_id")
+    if assigned_outlet and assigned_outlet != target_outlet_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Forbidden: Cross-outlet data access is not permitted."
+        )

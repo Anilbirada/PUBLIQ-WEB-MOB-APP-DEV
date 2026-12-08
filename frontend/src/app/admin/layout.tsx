@@ -8,7 +8,7 @@ import {
   Package, Beer, BookOpen, UtensilsCrossed, Users, Truck,
   Receipt, TrendingUp, Store, ChevronRight, LogOut, ArrowLeft,
   Bell, CheckCircle2, Film, Bot, Calendar, PartyPopper, Image as ImageIcon,
-  ShieldCheck, Star, Key, RefreshCw, Clock
+  ShieldCheck, Star, Key, RefreshCw, Clock, Layers
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { LiveClock } from "@/components/LiveClock";
@@ -139,6 +139,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         { name: "Suppliers & Purchases", href: "/admin/suppliers", icon: Truck, roles: ["SUPER_ADMIN", "STOREKEEPER"] },
         { name: "Operating Expenses", href: "/admin/expenses", icon: Receipt, roles: ["SUPER_ADMIN", "ACCOUNTANT"] },
         { name: "Financial & 5% GST Reports", href: "/admin/reports", icon: TrendingUp, roles: ["SUPER_ADMIN", "ACCOUNTANT"] },
+        { name: "PUBLIQ 3.0 ERP Hub", href: "/admin/enterprise", icon: Layers, badge: "3.0", badgeColor: "from-amber-500 to-yellow-600", roles: ["SUPER_ADMIN", "ACCOUNTANT", "CASHIER", "STOREKEEPER"] },
       ],
     },
   ];

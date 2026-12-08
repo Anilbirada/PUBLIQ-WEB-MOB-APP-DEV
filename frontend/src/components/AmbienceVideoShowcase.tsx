@@ -284,9 +284,9 @@ export function AmbienceVideoShowcase() {
         </button>
 
         {/* Preserved Luxury White Information Card */}
-        <div className="absolute bottom-5 left-4 right-4 sm:left-6 sm:right-6 z-30 p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 flex items-center justify-between gap-3 shadow-lg">
+        <div className="absolute bottom-5 left-4 right-4 sm:left-6 sm:right-6 z-30 p-4 sm:p-5 rounded-2xl bg-white border border-[#D4AF37]/40 flex items-center justify-between gap-3 shadow-xl">
           <div className="min-w-0">
-            <span className="text-[10px] font-cinzel uppercase tracking-widest text-blue-600 font-bold">
+            <span className="text-[10px] font-cinzel uppercase tracking-widest text-[#B8860B] font-bold">
               LIVE AMBIENCE
             </span>
             <h4 className="font-serif text-base sm:text-lg font-bold text-slate-900 truncate">
@@ -296,7 +296,7 @@ export function AmbienceVideoShowcase() {
           </div>
           <a
             href="/reservations"
-            className="shrink-0 px-4 sm:px-5 py-2.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-cinzel font-bold text-xs uppercase shadow-xs hover:from-blue-700 hover:to-indigo-700 transition-all"
+            className="shrink-0 px-4 sm:px-5 py-2.5 rounded-full bg-gradient-to-r from-[#0B0F19] to-[#1E293B] border border-[#D4AF37]/70 text-[#F7E29C] font-cinzel font-bold text-xs uppercase shadow-md hover:from-[#D4AF37] hover:to-[#B8860B] hover:text-[#0B0F19] transition-all"
           >
             BOOK TABLE
           </a>
@@ -313,7 +313,7 @@ export function AmbienceVideoShowcase() {
               onClick={() => goToVideo(idx)}
               aria-label={`Play ${vid.title}`}
               className={`h-2 rounded-full transition-all cursor-pointer ${
-                idx === activeIndex ? "w-7 bg-blue-600" : "w-2 bg-slate-300 hover:bg-slate-400"
+                idx === activeIndex ? "w-7 bg-[#D4AF37]" : "w-2 bg-slate-300 hover:bg-slate-400"
               }`}
             />
           ))}
@@ -329,8 +329,8 @@ export function AmbienceVideoShowcase() {
                 onClick={() => goToVideo(idx)}
                 className={`shrink-0 flex items-center gap-2 p-1.5 pr-3 rounded-xl border text-left transition cursor-pointer ${
                   active
-                    ? "bg-white border-blue-600 shadow-sm ring-1 ring-blue-600/20"
-                    : "bg-white/70 border-slate-200 hover:border-slate-300"
+                    ? "bg-[#0B0F19] text-white border-[#D4AF37] shadow-sm"
+                    : "bg-white/80 border-slate-200 hover:border-[#D4AF37]/50"
                 }`}
               >
                 <img
@@ -340,10 +340,10 @@ export function AmbienceVideoShowcase() {
                   className="w-12 h-9 rounded-lg object-cover bg-slate-200"
                 />
                 <div>
-                  <div className="text-[11px] font-bold text-slate-900 leading-tight max-w-[120px] truncate">
+                  <div className={`text-[11px] font-bold leading-tight max-w-[120px] truncate ${active ? "text-[#F7E29C]" : "text-slate-900"}`}>
                     {vid.title}
                   </div>
-                  <div className="text-[10px] text-slate-500">{vid.durationLabel}</div>
+                  <div className={`text-[10px] ${active ? "text-slate-300" : "text-slate-500"}`}>{vid.durationLabel}</div>
                 </div>
               </button>
             );

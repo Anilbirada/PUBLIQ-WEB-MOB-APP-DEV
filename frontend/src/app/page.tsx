@@ -292,9 +292,9 @@ export default function HomePage() {
       {/* ========================================================================= */}
       {/* SECTION 1: CINEMATIC FULL-SCREEN HERO (CRISP, SHARP, ZERO BLUR)           */}
       {/* ========================================================================= */}
-      <section className="relative w-full min-h-[640px] lg:min-h-[760px] flex items-center justify-center overflow-hidden bg-[#F8FAFC] py-16">
+      <section className="relative w-full min-h-[640px] lg:min-h-[780px] flex items-center justify-center overflow-hidden bg-[#090D16] py-16">
         {/* Crystal-clear ambient video background with sharp, vivid visibility - Zero blur */}
-        <div className="absolute inset-0 w-full h-full opacity-90 pointer-events-none">
+        <div className="absolute inset-0 w-full h-full pointer-events-none">
           <video
             ref={heroVideoRef}
             src="/videos/hero.mp4"
@@ -306,8 +306,8 @@ export default function HomePage() {
             className="w-full h-full object-cover transition-transform duration-1000 ease-out"
           />
         </div>
-        {/* Crisp subtle lighting gradient: allows the beautiful dining room, tables & decor to be 100% sharp and visible */}
-        <div className="absolute inset-0 bg-gradient-to-b from-white/40 via-transparent to-[#F8FAFC]/90 pointer-events-none" />
+        {/* Editorial Obsidian Midnight vignette (zero blur) for aggressive luxury contrast */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#090D16]/75 via-[#090D16]/40 to-[#090D16]/85 pointer-events-none" />
 
         {/* Hero Central Typography & Brand Showcase */}
         <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">
@@ -317,48 +317,48 @@ export default function HomePage() {
             <img 
               src="/logo.png?v=7" 
               alt="PUBLIQ Bar & Restaurant" 
-              className="h-28 sm:h-36 md:h-44 w-auto object-contain drop-shadow-[0_4px_20px_rgba(0,0,0,0.3)] hover:scale-105 transition-transform duration-300"
+              className="h-28 sm:h-36 md:h-44 w-auto object-contain drop-shadow-[0_6px_28px_rgba(212,175,55,0.45)] hover:scale-105 transition-transform duration-300"
             />
           </div>
 
-          {/* Luxury Crest Badge - Crisp Solid White, Zero Blur */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-blue-200 bg-white mb-6 shadow-md shadow-blue-500/10 animate-fadeIn">
-            <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-            <span className="font-cinzel text-[11px] font-bold tracking-[0.25em] bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-700 bg-clip-text text-transparent uppercase">
+          {/* Luxury Crest Badge - Obsidian & 24K Champagne Gold */}
+          <div className="inline-flex items-center gap-2 px-5 py-1.5 rounded-full border border-[#D4AF37]/70 bg-[#0B0F19]/90 mb-6 shadow-[0_6px_24px_rgba(212,175,55,0.25)] animate-fadeIn">
+            <Sparkles className="w-3.5 h-3.5 text-[#F5D061]" />
+            <span className="font-cinzel text-[11px] font-bold tracking-[0.25em] text-[#F7E29C] uppercase">
               FINE DINING RESTAURANT &amp; CRAFT BAR
             </span>
           </div>
 
-          {/* Headline - Ultra Crisp */}
-          <h1 className="font-serif text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-slate-950 leading-[1.1] mb-6 drop-shadow-sm">
+          {/* Headline - Ultra Crisp Ivory & Metallic 24K Gold */}
+          <h1 className="font-serif text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-[#FAF8F5] leading-[1.08] mb-6 drop-shadow-[0_4px_24px_rgba(0,0,0,0.8)]">
             Authentic Tandoor Grills <br />
-            <span className="bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-700 bg-clip-text text-transparent font-extrabold">&amp; Handcrafted Cocktails</span>
+            <span className="bg-gradient-to-r from-[#FFF3C4] via-[#E5B84B] to-[#C88A1E] bg-clip-text text-transparent font-extrabold drop-shadow-[0_2px_18px_rgba(212,175,55,0.35)]">&amp; Handcrafted Cocktails</span>
           </h1>
 
           {/* Subtitle - Sharp & High Contrast */}
-          <p className="max-w-2xl text-sm sm:text-base lg:text-lg text-slate-900 font-sans leading-relaxed mb-10 font-medium drop-shadow-xs">
+          <p className="max-w-2xl text-sm sm:text-base lg:text-lg text-[#F1EFEA] font-sans leading-relaxed mb-10 font-medium drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
             Welcome to PUBLIQ — where fresh charcoal tandoor kebabs, rich butter chicken, delicious biryanis, and handcrafted cocktails come together for an unforgettable dining experience.
           </p>
 
-          {/* Primary Call-to-Actions */}
-          <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 w-full sm:w-auto">
+          {/* Primary Call-to-Actions - Aggressive Gold & Obsidian Luxury */}
+          <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-5 w-full sm:w-auto">
             <a
               href="/menu"
-              className="w-full sm:w-auto px-8 py-4 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white font-cinzel font-bold text-xs tracking-[0.2em] uppercase shadow-lg shadow-blue-500/25 hover:shadow-blue-500/40 transition-all transform hover:-translate-y-0.5 text-center"
+              className="w-full sm:w-auto px-9 py-4 rounded-full bg-gradient-to-r from-[#E5B84B] via-[#F7E29C] to-[#C88A1E] text-[#0B0F19] font-cinzel font-extrabold text-xs tracking-[0.22em] uppercase shadow-[0_10px_30px_rgba(212,175,55,0.45)] hover:shadow-[0_14px_38px_rgba(212,175,55,0.65)] transition-all transform hover:-translate-y-0.5 text-center"
             >
               EXPLORE OUR MENU
             </a>
 
             <a
               href="/reservations"
-              className="w-full sm:w-auto px-8 py-4 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-white font-cinzel font-bold text-xs tracking-[0.2em] uppercase shadow-lg shadow-orange-500/25 hover:shadow-orange-500/40 transition-all transform hover:-translate-y-0.5 text-center"
+              className="w-full sm:w-auto px-9 py-4 rounded-full bg-[#0B0F19]/90 hover:bg-[#D4AF37] text-[#F7E29C] hover:text-[#0B0F19] border-2 border-[#D4AF37] font-cinzel font-bold text-xs tracking-[0.22em] uppercase shadow-[0_10px_28px_rgba(0,0,0,0.5)] transition-all transform hover:-translate-y-0.5 text-center"
             >
               BOOK A TABLE
             </a>
 
             <a
               href="/login"
-              className="w-full sm:w-auto px-8 py-4 rounded-full bg-white hover:bg-slate-50 text-slate-900 hover:text-blue-700 font-cinzel font-bold text-xs tracking-[0.2em] uppercase transition-all shadow-md text-center border-2 border-slate-300"
+              className="w-full sm:w-auto px-8 py-4 rounded-full bg-white/10 hover:bg-white text-white hover:text-[#0B0F19] font-cinzel font-bold text-xs tracking-[0.2em] uppercase transition-all shadow-md text-center border border-white/40"
             >
               STAFF PORTAL
             </a>
@@ -366,20 +366,20 @@ export default function HomePage() {
 
         </div>
 
-        {/* Hero Audio Toggle Button - Sharp Solid White, Zero Blur */}
+        {/* Hero Audio Toggle Button */}
         <button
           onClick={handleHeroAudioToggle}
-          className="absolute bottom-8 right-6 sm:right-10 z-20 p-3 rounded-full bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 hover:text-blue-600 transition-all shadow-md"
+          className="absolute bottom-8 right-6 sm:right-10 z-20 p-3 rounded-full bg-[#0B0F19]/85 hover:bg-[#D4AF37] border border-[#D4AF37]/60 text-[#F7E29C] hover:text-[#0B0F19] transition-all shadow-lg cursor-pointer"
           title={heroMuted ? "Unmute Ambient Video" : "Mute Video"}
           aria-label="Toggle Sound"
         >
-          {heroMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-amber-600" />}
+          {heroMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
         </button>
 
         {/* Scroll Indicator */}
-        <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 z-20 flex flex-col items-center gap-1.5 text-slate-600 text-[10px] font-cinzel tracking-widest uppercase font-bold">
+        <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 z-20 flex flex-col items-center gap-1.5 text-[#F7E29C]/90 text-[10px] font-cinzel tracking-widest uppercase font-bold">
           <span>SCROLL TO DISCOVER</span>
-          <ChevronDown className="w-4 h-4 text-blue-600 animate-bounce" />
+          <ChevronDown className="w-4 h-4 text-[#F5D061] animate-bounce" />
         </div>
       </section>
 

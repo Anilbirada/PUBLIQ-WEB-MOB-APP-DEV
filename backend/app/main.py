@@ -131,14 +131,14 @@ def on_startup():
     except Exception as e:
         startup_logger.warning(f"Dual business init note: {e}")
 
-    # 5. Master Menu Catalogue Import (293 items, 407 variants)
+    # 5. Official PDF Menu Bootstrap (Bar PDF published; legacy sample items deactivated)
     try:
-        from scripts.import_excel_menu import run_import as run_excel_import
+        from app.services.pdf_menu_extractor import bootstrap_official_pdf_menus
         from app.core.database import SessionLocal
         with SessionLocal() as s_db:
-            run_excel_import(s_db)
+            bootstrap_official_pdf_menus(s_db)
     except Exception as e:
-        startup_logger.warning(f"Catalogue import note: {e}")
+        startup_logger.warning(f"Official PDF menu bootstrap note: {e}")
 
 if __name__ == "__main__":
     import uvicorn

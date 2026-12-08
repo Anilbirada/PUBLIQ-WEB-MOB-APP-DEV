@@ -209,6 +209,7 @@ class MenuCategory(Base):
     display_order = Column(Integer, default=0)
     image_url = Column(String(500), nullable=True)
     is_alcohol = Column(Boolean, default=False)
+    menu_type = Column(String(20), default="FOOD")  # "FOOD" or "BAR"
     is_active = Column(Boolean, default=True)
     
     items = relationship("MenuItem", back_populates="category", cascade="all, delete-orphan")
@@ -224,6 +225,7 @@ class MenuItem(Base):
     base_price = Column(Float, nullable=False)  # In INR
     is_veg = Column(Boolean, default=False)
     is_alcohol = Column(Boolean, default=False)
+    menu_type = Column(String(20), default="FOOD")  # "FOOD" or "BAR"
     alcohol_abv = Column(Float, nullable=True)  # e.g., 42.8%
     serving_size = Column(String(50), nullable=True)  # "30ml", "60ml", "Pint 330ml"
     is_bestseller = Column(Boolean, default=False)
@@ -267,8 +269,44 @@ class ItemAllergen(Base):
     id = Column(String(36), primary_key=True, default=generate_uuid)
     item_id = Column(String(36), ForeignKey("menu_items.id"), nullable=False)
     allergen_name = Column(String(50), nullable=False)  # "Dairy", "Nuts", "Gluten", "Egg"
-    
+
     item = relationship("MenuItem", back_populates="allergens")
+
+class MenuPdfDocument(Base):
+    __tablename__ = "menu_pdf_documents"
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    menu_type = Column(String(20), nullable=False, index=True)  # "FOOD" or "BAR"
+    original_filename = Column(String(255), nullable=False)
+    stored_filename = Column(String(255), nullable=False)
+    file_path = Column(String(500), nullable=False)
+    file_size_bytes = Column(Integer, default=0)
+    page_count = Column(Integer, default=1)
+    is_active = Column(Boolean, default=False)
+    uploaded_by = Column(String(120), nullable=True)
+    uploaded_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    published_at = Column(DateTime, nullable=True)
+
+    draft_items = relationship("MenuPdfDraftItem", back_populates="document", cascade="all, delete-orphan")
+
+class MenuPdfDraftItem(Base):
+    __tablename__ = "menu_pdf_draft_items"
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    document_id = Column(String(36), ForeignKey("menu_pdf_documents.id"), nullable=False)
+    menu_type = Column(String(20), nullable=False, index=True)  # "FOOD" or "BAR"
+    category_name = Column(String(120), nullable=False)
+    item_name = Column(String(200), nullable=False)
+    size_qty = Column(String(80), nullable=True)
+    price = Column(Float, nullable=True)
+    is_veg = Column(Boolean, default=False)
+    needs_review = Column(Boolean, default=False)
+    review_reason = Column(String(255), nullable=True)
+    is_included = Column(Boolean, default=True)
+    page_number = Column(Integer, default=1)
+    raw_line = Column(Text, nullable=True)
+
+    document = relationship("MenuPdfDocument", back_populates="draft_items")
 
 # --- 3. CUSTOMER CRM DOMAIN ---
 class Customer(Base):

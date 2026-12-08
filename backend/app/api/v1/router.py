@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
 from app.api.v1.endpoints import (
-    restaurant, outlets, qr_sessions, menu, categories,
+    restaurant, outlets, qr_sessions, menu, menu_pdf, categories,
     products, cart, orders, order_tracking, payments,
     auth, customers, reservations, notifications, pos_integration,
     admin_pos, admin_operations, admin_inventory, admin_reports,
@@ -16,6 +16,7 @@ api_router = APIRouter()
 api_router.include_router(restaurant.router, prefix="/restaurant", tags=["Restaurant"])
 api_router.include_router(outlets.router, prefix="/outlets", tags=["Outlets"])
 api_router.include_router(qr_sessions.router, prefix="/qr-sessions", tags=["QR Sessions"])
+api_router.include_router(menu_pdf.router, prefix="/menu/pdf", tags=["Menu PDF Manager"])
 api_router.include_router(menu.router, prefix="/menu", tags=["Digital Menu"])
 api_router.include_router(categories.router, prefix="/categories", tags=["Categories"])
 api_router.include_router(products.router, prefix="/products", tags=["Products"])

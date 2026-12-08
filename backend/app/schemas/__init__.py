@@ -123,6 +123,7 @@ class MenuItemSchema(BaseModel):
     base_price: float
     is_veg: bool = True
     is_alcohol: bool = False
+    menu_type: Optional[str] = "FOOD"
     alcohol_abv: Optional[float] = None
     serving_size: Optional[str] = None
     is_bestseller: bool = False
@@ -146,6 +147,7 @@ class MenuCategorySchema(BaseModel):
     display_order: int
     image_url: Optional[str]
     is_alcohol: bool
+    menu_type: Optional[str] = "FOOD"
     is_active: bool
     items: List[MenuItemSchema] = []
 

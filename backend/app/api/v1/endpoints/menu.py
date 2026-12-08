@@ -17,9 +17,12 @@ def get_full_menu(
     search: Optional[str] = None,
     available_only: Optional[bool] = None,
     include_unavailable: bool = False,
+    menu_type: Optional[str] = None,
     db: Session = Depends(get_db)
 ):
     cat_query = db.query(MenuCategory).filter(MenuCategory.is_active == True)
+    if menu_type:
+        cat_query = cat_query.filter(MenuCategory.menu_type == menu_type.upper())
     if not include_alcohol:
         cat_query = cat_query.filter(MenuCategory.is_alcohol == False)
         
@@ -63,6 +66,7 @@ def get_full_menu(
                 "display_order": cat.display_order,
                 "image_url": cat.image_url,
                 "is_alcohol": cat.is_alcohol,
+                "menu_type": getattr(cat, "menu_type", "BAR" if cat.is_alcohol else "FOOD"),
                 "is_active": cat.is_active,
                 "items": filtered_items
             }

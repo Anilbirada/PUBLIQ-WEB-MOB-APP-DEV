@@ -93,8 +93,26 @@ def run_db_migrations():
                 except Exception as ex:
                     logger.warning(f"Note on restaurant_tables.operational_status: {ex}")
 
-            if dialect != "sqlite":
-                conn.commit()
+            # 4. MenuCategory & MenuItem menu_type migration
+            for tbl_name in ("menu_categories", "menu_items"):
+                existing_cols = set()
+                if dialect == "sqlite":
+                    res = conn.execute(text(f"PRAGMA table_info({tbl_name})"))
+                    for row in res.fetchall():
+                        existing_cols.add(row[1])
+                else:
+                    res = conn.execute(text(f"SELECT column_name FROM information_schema.columns WHERE table_name='{tbl_name}'"))
+                    for row in res.fetchall():
+                        existing_cols.add(row[0])
+                if "menu_type" not in existing_cols:
+                    logger.info(f"Adding column 'menu_type' to '{tbl_name}'")
+                    try:
+                        conn.execute(text(f"ALTER TABLE {tbl_name} ADD COLUMN menu_type VARCHAR(20) DEFAULT 'FOOD'"))
+                        conn.execute(text(f"UPDATE {tbl_name} SET menu_type = 'BAR' WHERE is_alcohol = 1 OR is_alcohol = TRUE"))
+                    except Exception as ex:
+                        logger.warning(f"Note on {tbl_name}.menu_type: {ex}")
+
+            conn.commit()
             logger.info("Database schema migration verification completed successfully.")
     except Exception as e:
         logger.warning(f"Database migration note: {e}")

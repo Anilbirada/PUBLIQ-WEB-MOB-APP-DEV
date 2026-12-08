@@ -39,10 +39,15 @@ def test_bar_pdf_published_and_food_pdf_separated():
         assert bar_file_res.headers["content-type"] == "application/pdf"
         assert bar_file_res.content[:4] == b"%PDF"
 
-        # Food PDF must NEVER return the Bar PDF
-        if data["food"] is None:
-            food_file_res = client.get("/api/v1/menu/pdf/file/FOOD")
-            assert food_file_res.status_code == 404
+        # Food PDF must stream its own distinct 4-page PDF (never the Bar PDF)
+        assert data["food"] is not None
+        assert data["food"]["page_count"] == 4
+        assert data["food"]["active_items_count"] == 211
+        food_file_res = client.get("/api/v1/menu/pdf/file/FOOD")
+        assert food_file_res.status_code == 200
+        assert food_file_res.headers["content-type"] == "application/pdf"
+        assert food_file_res.content[:4] == b"%PDF"
+        assert food_file_res.content != bar_file_res.content
 
 
 def test_menu_endpoint_has_exact_bar_pdf_prices_and_no_images():
@@ -50,11 +55,11 @@ def test_menu_endpoint_has_exact_bar_pdf_prices_and_no_images():
         res = client.get("/api/v1/menu")
         assert res.status_code == 200
         categories = res.json()
-        assert len(categories) == 10
+        assert len(categories) == 30  # 20 FOOD + 10 BAR
 
         items_by_name = {}
         for cat in categories:
-            assert cat["menu_type"] == "BAR"
+            assert cat["menu_type"] in ("FOOD", "BAR")
             assert cat["image_url"] is None
             for item in cat["items"]:
                 assert item["image_url"] is None
@@ -71,6 +76,16 @@ def test_menu_endpoint_has_exact_bar_pdf_prices_and_no_images():
         jag_prices = {v["name"]: round(jag["base_price"] + v["price_delta"], 2) for v in jag["variants"]}
         assert jag_prices["50 ml BTL"] == 455.0
         assert jag_prices["750 ml BTL"] == 4810.0
+
+        assert "CHICKEN BUTTER MASALA" in items_by_name
+        assert items_by_name["CHICKEN BUTTER MASALA"]["base_price"] == 300.0
+        assert "PANEER BUTTER MASALA" in items_by_name
+        assert items_by_name["PANEER BUTTER MASALA"]["base_price"] == 220.0
+        assert "TANDOORI CHICKEN" in items_by_name
+        tc = items_by_name["TANDOORI CHICKEN"]
+        tc_prices = {v["name"]: round(tc["base_price"] + v["price_delta"], 2) for v in tc["variants"]}
+        assert tc_prices["Half"] == 280.0
+        assert tc_prices["Full"] == 550.0
 
         # Old dummy food items must not be active
         assert "Hyderabadi Dum Biryani" not in items_by_name

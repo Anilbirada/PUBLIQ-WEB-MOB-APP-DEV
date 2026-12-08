@@ -174,8 +174,8 @@ async def upload_menu_pdf(
     with open(dest_path, "wb") as f:
         f.write(content)
 
-    # Also mirror to frontend/public/menus/publiq-{type}-menu.pdf when writable
-    if os.path.isdir(os.path.dirname(FRONTEND_MENUS_DIR)):
+    # Also mirror to frontend/public/menus/publiq-{type}-menu.pdf when writable (skip test uploads)
+    if (uploaded_by or "").lower() != "pytest" and os.path.isdir(os.path.dirname(FRONTEND_MENUS_DIR)):
         os.makedirs(FRONTEND_MENUS_DIR, exist_ok=True)
         try:
             shutil.copy2(dest_path, os.path.join(FRONTEND_MENUS_DIR, f"publiq-{mt.lower()}-menu.pdf"))

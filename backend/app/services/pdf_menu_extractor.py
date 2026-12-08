@@ -84,10 +84,192 @@ def _is_category_header(line: str, next_line: Optional[str], next_next_line: Opt
     return False
 
 
+DUAL_PRICE_PATTERN = re.compile(r"^(\d+(?:\.\d{1,2})?)\s*/\s*(\d+(?:\.\d{1,2})?)$")
+
+FOOD_BOILERPLATE_PREFIXES = (
+    "BAR & FAMILY RESTAURANT",
+    "NOTE :",
+    "NOTE:",
+    "PLEASE INFORM",
+    "!!!",
+    "OUTSIDE",
+    "FOOD AND LIQUEURS",
+    "ARE NOT ALLOWED",
+    "~|",
+    "WELCOME",
+    "VISIT AGAIN",
+    "¨Á",
+    "ZSÀ",
+    "¥À",
+)
+
+
+def _infer_is_veg(category_name: str, item_name: str) -> bool:
+    cat_u = category_name.upper()
+    item_u = item_name.upper()
+    non_veg_words = ("CHICKEN", "CKN", "MUTTON", "EGG", "FISH", "PRAWNS", "MEAT", "KALMI", "TANDOORI", "BANGDA", "ANJAL", "POMFRET", "BOTI", "LEG SOUP", "MURGH")
+    if any(w in item_u for w in non_veg_words):
+        return False
+    if any(k in cat_u for k in ("VEG MAIN", "VEG STARTER", "ORIENTAL VEG", "ASSORTED BREADS", "DESSERT", "BEVERAGES", "MOCKTAIL", "SOUP")):
+        return True
+    if "LITE BITES" in cat_u:
+        return "EGG" not in item_u
+    if "PANEER" in item_u or "MUSHROOM" in item_u or "NEER DOSA" in item_u or "VEG" in item_u or "RICE" in item_u or "CHAPATI" in item_u or "RAGI BALL" in item_u:
+        return True
+    return False
+
+
+def _extract_two_column_food_page(page, page_num: int) -> Optional[List[Dict]]:
+    """
+    Extracts items from a two-column menu PDF page by pairing item names and prices
+    on the same horizontal baseline (y coordinate) within each column.
+    Returns None if the page does not match a two-column PRICE layout.
+    """
+    mid_x = page.rect.width * 0.5
+    blocks = page.get_text("dict").get("blocks", [])
+    raw_lines = []
+    for b in blocks:
+        for ln in b.get("lines", []):
+            txt = " ".join("".join(sp.get("text", "") for sp in ln.get("spans", [])).split()).strip()
+            if not txt:
+                continue
+            x0, y0, x1, _ = ln["bbox"]
+            raw_lines.append((y0, x0, x1, txt))
+
+    price_headers = [ln for ln in raw_lines if ln[3].upper() == "PRICE"]
+    has_left_price = any(ln[1] < mid_x for ln in price_headers)
+    has_right_price = any(ln[1] >= mid_x for ln in price_headers)
+    if not (has_left_price and has_right_price):
+        return None
+
+    extracted: List[Dict] = []
+    seen_keys = set()
+
+    for col_idx in (0, 1):
+        col_lines = [
+            ln for ln in raw_lines
+            if (ln[1] < mid_x if col_idx == 0 else ln[1] >= mid_x)
+        ]
+        # Filter boilerplate
+        filtered = []
+        for y0, x0, x1, txt in col_lines:
+            up = txt.upper()
+            if any(up.startswith(pref) or txt.startswith(pref) for pref in FOOD_BOILERPLATE_PREFIXES):
+                continue
+            filtered.append((y0, x0, x1, txt))
+
+        # Separate into rows by y0 proximity (~4.5pt)
+        filtered.sort(key=lambda t: (t[0], t[1]))
+        rows: List[List[Tuple[float, float, float, str]]] = []
+        for item in filtered:
+            if rows and abs(item[0] - rows[-1][0][0]) <= 4.5:
+                rows[-1].append(item)
+            else:
+                rows.append([item])
+
+        current_category = "Food Menu"
+        for row in rows:
+            row.sort(key=lambda t: t[1])
+            texts = [r[3] for r in row]
+            if len(texts) >= 2 and texts[-1].upper() == "PRICE":
+                cat_title = " ".join(texts[:-1]).strip()
+                if cat_title:
+                    current_category = _format_category_title(cat_title)
+                continue
+
+            if len(texts) == 1:
+                only = texts[0]
+                up = only.upper()
+                if up == "PRICE":
+                    continue
+                # Standalone category header if all-caps and not a dish/price
+                if (
+                    up == only
+                    and not PRICE_PATTERN.match(only)
+                    and not DUAL_PRICE_PATTERN.match(only)
+                    and up != "APS"
+                    and len(only) <= 36
+                    and any(k in up for k in ("SOUP", "BITES", "STARTER", "BREAD", "MAIN COURSE", "CUISINE", "NATI", "MOCKTAIL", "COCKTAIL", "ICED TEA", "SHOOTER", "DESSERT", "BEVERAGE"))
+                ):
+                    current_category = _format_category_title(only)
+                continue
+
+            # Row has name + price (or dual price / APS)
+            price_tok = texts[-1].strip()
+            name_tok = " ".join(texts[:-1]).strip()
+            if not name_tok or name_tok.upper() == "PRICE":
+                continue
+
+            dual_m = DUAL_PRICE_PATTERN.match(price_tok)
+            single_m = PRICE_PATTERN.match(price_tok)
+
+            if dual_m:
+                p1, p2 = float(dual_m.group(1)), float(dual_m.group(2))
+                if "SOUP" in current_category.upper():
+                    labels = [("Veg", p1, True), ("Non-Veg / Chicken", p2, False)]
+                else:
+                    is_v = _infer_is_veg(current_category, name_tok)
+                    labels = [("Half", p1, is_v), ("Full", p2, is_v)]
+                for lbl, pval, is_v in labels:
+                    key = (current_category, name_tok, lbl)
+                    if key in seen_keys:
+                        continue
+                    seen_keys.add(key)
+                    extracted.append({
+                        "category_name": current_category,
+                        "item_name": name_tok,
+                        "size_qty": lbl,
+                        "price": pval,
+                        "is_veg": is_v,
+                        "needs_review": False,
+                        "review_reason": None,
+                        "is_included": True,
+                        "page_number": page_num,
+                        "raw_line": f"{name_tok} | {price_tok} ({lbl})",
+                    })
+            elif single_m:
+                pval = float(single_m.group(1))
+                key = (current_category, name_tok, None)
+                if key in seen_keys:
+                    continue
+                seen_keys.add(key)
+                extracted.append({
+                    "category_name": current_category,
+                    "item_name": name_tok,
+                    "size_qty": None,
+                    "price": pval,
+                    "is_veg": _infer_is_veg(current_category, name_tok),
+                    "needs_review": False,
+                    "review_reason": None,
+                    "is_included": True,
+                    "page_number": page_num,
+                    "raw_line": f"{name_tok} | {price_tok}",
+                })
+            elif price_tok.upper() == "APS":
+                key = (current_category, name_tok, "APS")
+                if key in seen_keys:
+                    continue
+                seen_keys.add(key)
+                extracted.append({
+                    "category_name": current_category,
+                    "item_name": name_tok,
+                    "size_qty": "APS (Seasonal)",
+                    "price": None,
+                    "is_veg": False,
+                    "needs_review": True,
+                    "review_reason": "Printed as APS (As Per Size / Market Price) in PDF. Set price to include.",
+                    "is_included": False,
+                    "page_number": page_num,
+                    "raw_line": f"{name_tok} | APS",
+                })
+
+    return extracted
+
+
 def extract_menu_items_from_pdf(pdf_path: str, menu_type: str) -> Tuple[int, List[Dict]]:
     """
     Extracts structured menu items from a Food or Bar PDF using PyMuPDF.
-    Supports both 3-line tabular PDFs (Item Name / QTY / Amount) and inline price menus.
+    Supports two-column Food PDFs, 3-line tabular Bar PDFs, and inline price menus.
     Flags ambiguous or unreadable lines with needs_review=True.
     """
     if not os.path.exists(pdf_path):
@@ -101,6 +283,11 @@ def extract_menu_items_from_pdf(pdf_path: str, menu_type: str) -> Tuple[int, Lis
 
     for page_idx in range(page_count):
         page_num = page_idx + 1
+        two_col_items = _extract_two_column_food_page(doc[page_idx], page_num)
+        if two_col_items is not None:
+            extracted.extend(two_col_items)
+            continue
+
         raw_text = doc[page_idx].get_text("text") or ""
         lines = [" ".join(ln.split()) for ln in raw_text.splitlines()]
         lines = [ln for ln in lines if ln]
@@ -435,7 +622,41 @@ def bootstrap_official_pdf_menus(db: Session) -> None:
         .filter(MenuPdfDocument.menu_type == "FOOD", MenuPdfDocument.is_active == True)
         .first()
     )
-    if not active_food:
+    food_pdf_path = os.path.join(base_dir, "uploads", "menus", "publiq-food-menu.pdf")
+    if not active_food and os.path.exists(food_pdf_path):
+        page_count, extracted_items = extract_menu_items_from_pdf(food_pdf_path, "FOOD")
+        doc = MenuPdfDocument(
+            menu_type="FOOD",
+            original_filename="PUBLIQ_Menu 2.pdf",
+            stored_filename="publiq-food-menu.pdf",
+            file_path=food_pdf_path,
+            file_size_bytes=os.path.getsize(food_pdf_path),
+            page_count=page_count,
+            is_active=False,
+            uploaded_by="System Bootstrap",
+        )
+        db.add(doc)
+        db.flush()
+        for item in extracted_items:
+            db.add(
+                MenuPdfDraftItem(
+                    document_id=doc.id,
+                    menu_type="FOOD",
+                    category_name=item["category_name"],
+                    item_name=item["item_name"],
+                    size_qty=item.get("size_qty"),
+                    price=item.get("price"),
+                    is_veg=bool(item.get("is_veg", False)),
+                    needs_review=bool(item.get("needs_review", False)),
+                    review_reason=item.get("review_reason"),
+                    is_included=bool(item.get("is_included", True)),
+                    page_number=item.get("page_number", 1),
+                    raw_line=item.get("raw_line"),
+                )
+            )
+        db.flush()
+        publish_pdf_drafts_to_menu(db, doc.id)
+    elif not active_food:
         deactivate_menu_type_items(db, "FOOD")
         db.commit()
 

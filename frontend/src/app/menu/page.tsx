@@ -14,6 +14,7 @@ import { ProductDetailModal } from "../../components/ProductDetailModal";
 import { FALLBACK_MENU_CATEGORIES } from "../../lib/fallbackMenu";
 import { getMenuItemImage } from "../../lib/menuImages";
 import { cacheMenuCatalog, getCachedMenuCatalog } from "../../lib/offline/db";
+import { CinematicVideoBackground } from "../../components/CinematicVideoBackground";
 
 // Helper function for deterministic, authentic menu ratings per item (PUB-BUG-005)
 const getItemRating = (item: any): string => {
@@ -314,10 +315,25 @@ export default function MenuPage() {
       )}
 
       {/* ========================================================================= */}
-      {/* 2. KFC & ZOMATO-INSPIRED HERO HEADER (VIBRANT GRADIENT ON WHITE)          */}
+      {/* 2. CINEMATIC CULINARY / BAR VIDEO HERO HEADER                             */}
       {/* ========================================================================= */}
-      <div className="bg-gradient-to-b from-slate-50 via-white to-white border-b border-slate-200/80 pt-8 pb-10 sm:pt-12 sm:pb-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="relative border-b border-slate-200/80 pt-8 pb-10 sm:pt-12 sm:pb-14 overflow-hidden bg-[#090D16]">
+        <CinematicVideoBackground
+          slides={
+            activeMenuTab === "DRINKS"
+              ? [
+                  { id: "menu-bar-1", label: "Signature Cocktails", videoUrl: "/videos/cocktails.mp4", posterUrl: "/images/publiq/drinks/publiq-gold-elixir.webp" },
+                  { id: "menu-bar-2", label: "Spirits Cellar", videoUrl: "/videos/bar.mp4", posterUrl: "/videos/bar.mp4.thumb.jpg" },
+                ]
+              : [
+                  { id: "menu-food-1", label: "Tandoor & Culinary", videoUrl: "/videos/food.mp4", posterUrl: "/images/publiq/food/tandoori-mixed-grill.webp" },
+                  { id: "menu-food-2", label: "Fine Dining", videoUrl: "/videos/ambience.mp4", posterUrl: "/videos/ambience.mp4.thumb.jpg" },
+                ]
+          }
+          intervalMs={10000}
+          overlayClassName="bg-gradient-to-b from-white/90 via-white/80 to-white/95"
+        />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           
           <div className="flex flex-col md:flex-row items-center justify-between gap-8">
             

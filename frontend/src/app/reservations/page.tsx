@@ -6,6 +6,7 @@ import {
   CheckCircle2, AlertCircle, Phone, ArrowRight, ShieldCheck, Heart
 } from "lucide-react";
 import { api } from "../../lib/api";
+import { CinematicVideoBackground } from "../../components/CinematicVideoBackground";
 
 export default function ReservationsPage() {
   const [outlets, setOutlets] = useState<any[]>([]);
@@ -102,7 +103,23 @@ export default function ReservationsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-800 py-16 sm:py-20 selection:bg-blue-600/20 selection:text-blue-900">
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-800 pb-16 selection:bg-blue-600/20 selection:text-blue-900">
+      <div className="relative py-12 mb-10 border-b border-slate-200 bg-[#090D16] overflow-hidden">
+        <CinematicVideoBackground
+          slides={[
+            { id: "res-ambience", label: "Evening Ambience", videoUrl: "/videos/ambience.mp4", mobileVideoUrl: "/videos/evenings-publiq-1.mp4", posterUrl: "/videos/ambience.mp4.thumb.jpg" },
+          ]}
+          overlayClassName="bg-gradient-to-b from-[#090D16]/75 via-[#090D16]/55 to-[#090D16]/85"
+        />
+        <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 text-center text-white">
+          <span className="text-[11px] font-cinzel font-bold uppercase tracking-[0.25em] text-[#F7E29C]">
+            VIP TABLE RESERVATIONS
+          </span>
+          <h1 className="font-serif text-3xl sm:text-4xl font-bold mt-1 text-[#FAF8F5]">
+            Reserve Your Evening at PUBLIQ
+          </h1>
+        </div>
+      </div>
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
         {confirmation ? (
           /* Confirmation Success Card */

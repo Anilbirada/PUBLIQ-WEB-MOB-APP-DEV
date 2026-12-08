@@ -12,6 +12,48 @@ import { ProductDetailModal } from "../components/ProductDetailModal";
 import { useTableSession } from "../context/TableSessionContext";
 import { useCart } from "../context/CartContext";
 import { AmbienceVideoShowcase } from "../components/AmbienceVideoShowcase";
+import { CinematicVideoBackground, BackgroundVideoSlide } from "../components/CinematicVideoBackground";
+
+const HERO_ROTATION_SLIDES: BackgroundVideoSlide[] = [
+  {
+    id: "hero-ambience",
+    label: "Luxury Restaurant Ambience",
+    videoUrl: "/videos/hero.mp4",
+    mobileVideoUrl: "/videos/evenings-publiq-1.mp4",
+    posterUrl: "/images/publiq/interior/publiq-interior-hero.webp",
+  },
+  {
+    id: "hero-dining",
+    label: "Fine Dining Experience",
+    videoUrl: "/videos/ambience.mp4",
+    mobileVideoUrl: "/videos/evenings-publiq-1.mp4",
+    posterUrl: "/videos/ambience.mp4.thumb.jpg",
+  },
+  {
+    id: "hero-tandoor",
+    label: "Tandoor & Grilling Experience",
+    videoUrl: "/videos/food.mp4",
+    posterUrl: "/images/publiq/food/tandoori-mixed-grill.webp",
+  },
+  {
+    id: "hero-cocktails",
+    label: "Premium Bar Experience",
+    videoUrl: "/videos/cocktails.mp4",
+    posterUrl: "/images/publiq/drinks/publiq-gold-elixir.webp",
+  },
+  {
+    id: "hero-bar",
+    label: "Spirits Cellar & Mixology",
+    videoUrl: "/videos/bar.mp4",
+    posterUrl: "/videos/bar.mp4.thumb.jpg",
+  },
+  {
+    id: "hero-party",
+    label: "Party & Lounge Experience",
+    videoUrl: "/videos/party.mp4?v=3",
+    posterUrl: "/videos/party.mp4.thumb.jpg",
+  },
+];
 
 interface ExperienceVideo {
   id: string;
@@ -290,24 +332,28 @@ export default function HomePage() {
     <div className="bg-[#F8FAFC] text-slate-800 min-h-screen selection:bg-blue-600/20 selection:text-blue-900">
 
       {/* ========================================================================= */}
-      {/* SECTION 1: CINEMATIC FULL-SCREEN HERO (CRISP, SHARP, ZERO BLUR)           */}
+      {/* SECTION 1: CINEMATIC FULL-SCREEN HERO (MULTI-VIDEO A/B CROSSFADE)         */}
       {/* ========================================================================= */}
       <section className="relative w-full min-h-[640px] lg:min-h-[780px] flex items-center justify-center overflow-hidden bg-[#090D16] py-16">
-        {/* Crystal-clear ambient video background with sharp, vivid visibility - Zero blur */}
-        <div className="absolute inset-0 w-full h-full pointer-events-none">
-          <video
-            ref={heroVideoRef}
-            src="/videos/hero.mp4"
-            poster="/images/publiq/interior/publiq-interior-hero.webp"
-            autoPlay
-            loop
-            muted={heroMuted}
-            playsInline
-            className="w-full h-full object-cover transition-transform duration-1000 ease-out"
-          />
-        </div>
-        {/* Editorial Obsidian Midnight vignette (zero blur) for aggressive luxury contrast */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#090D16]/75 via-[#090D16]/40 to-[#090D16]/85 pointer-events-none" />
+        <CinematicVideoBackground
+          slides={
+            videos.length > 0
+              ? [
+                  HERO_ROTATION_SLIDES[0],
+                  ...videos.map((v, i) => ({
+                    id: v.id || `cms-${i}`,
+                    label: v.title,
+                    videoUrl: v.video_url,
+                    mobileVideoUrl: i === 0 ? "/videos/evenings-publiq-1.mp4" : undefined,
+                    posterUrl: v.poster_url || "/images/publiq/interior/publiq-interior-hero.webp",
+                  })),
+                ]
+              : HERO_ROTATION_SLIDES
+          }
+          intervalMs={10000}
+          muted={heroMuted}
+          overlayClassName="bg-gradient-to-b from-[#090D16]/75 via-[#090D16]/40 to-[#090D16]/85"
+        />
 
         {/* Hero Central Typography & Brand Showcase */}
         <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">

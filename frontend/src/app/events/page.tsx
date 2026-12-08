@@ -7,6 +7,7 @@ import {
   Music, Briefcase, Wine, GlassWater, ArrowRight, X, Send
 } from "lucide-react";
 import { API_BASE } from "@/lib/api";
+import { CinematicVideoBackground } from "../../components/CinematicVideoBackground";
 
 interface EventPackage {
   id: string;
@@ -125,8 +126,16 @@ export default function PartyAndEventsPage() {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-slate-800 pb-24 selection:bg-blue-600/20 selection:text-blue-900">
-      {/* Top Hero Banner */}
-      <div className="relative py-20 sm:py-24 border-b border-slate-200 bg-gradient-to-b from-blue-50 via-indigo-50/30 to-white overflow-hidden">
+      {/* Top Hero Banner with Party & Lounge Video Background */}
+      <div className="relative py-20 sm:py-24 border-b border-slate-200 bg-[#090D16] overflow-hidden">
+        <CinematicVideoBackground
+          slides={[
+            { id: "events-party", label: "Party & Lounge Experience", videoUrl: "/videos/party.mp4?v=3", posterUrl: "/videos/party.mp4.thumb.jpg" },
+            { id: "events-ambience", label: "Luxury Dining Hall", videoUrl: "/videos/ambience.mp4", posterUrl: "/videos/ambience.mp4.thumb.jpg" },
+          ]}
+          intervalMs={10000}
+          overlayClassName="bg-gradient-to-b from-white/85 via-white/75 to-white/95"
+        />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6 relative z-10">
           <div className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white border border-slate-200 text-blue-600 text-xs font-bold uppercase tracking-[0.25em] shadow-xs">
             <PartyPopper className="w-3.5 h-3.5 text-amber-500" />

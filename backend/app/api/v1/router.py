@@ -7,7 +7,7 @@ from app.api.v1.endpoints import (
     admin_pos, admin_operations, admin_inventory, admin_reports,
     experience, waiter, admin_owners, reviews, admin_staff_management,
     admin_bi, enterprise_pos_kds, enterprise_inventory_erp,
-    enterprise_crm_integrations, enterprise_erp_intelligence
+    enterprise_crm_integrations, enterprise_erp_intelligence, saas_platform
 )
 
 api_router = APIRouter()
@@ -51,3 +51,4 @@ api_router.include_router(enterprise_pos_kds.router, prefix="/enterprise", tags=
 api_router.include_router(enterprise_inventory_erp.router, prefix="/enterprise", tags=["PUBLIQ 3.0 Bar, Inventory, Recipes & Procurement"])
 api_router.include_router(enterprise_crm_integrations.router, prefix="/enterprise", tags=["PUBLIQ 3.0 CRM, Loyalty, Aggregators, WhatsApp & Tally"])
 api_router.include_router(enterprise_erp_intelligence.router, prefix="/enterprise", tags=["PUBLIQ 3.0 Staff, 84 Reports, Multi-Outlet & AI BI"])
+api_router.include_router(saas_platform.router, prefix="/saas", tags=["PUBLIQ Commercial SaaS Onboarding & Platform Admin"])

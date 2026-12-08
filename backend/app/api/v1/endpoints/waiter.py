@@ -239,11 +239,55 @@ def get_waiter_tables(outlet_id: Optional[str] = None, waiter_id: Optional[str] 
     if outlet_id:
         q = q.filter(RestaurantTable.outlet_id == outlet_id)
     tables = q.order_by(RestaurantTable.table_number.asc()).all()
-    
+
+    # Batch-load all active/non-completed orders and their items (eliminates N+1 queries)
+    oq = db.query(Order).filter(Order.order_status.notin_(["CANCELLED", "REJECTED", "COMPLETED"]))
+    if outlet_id:
+        oq = oq.filter(Order.outlet_id == outlet_id)
+    all_active_orders = oq.order_by(Order.created_at.asc()).all()
+    all_active_ids = [o.id for o in all_active_orders]
+    items_by_order: Dict[str, List[OrderItem]] = {}
+    if all_active_ids:
+        for it in db.query(OrderItem).filter(
+            OrderItem.order_id.in_(all_active_ids),
+            OrderItem.item_status != "REJECTED",
+        ).all():
+            items_by_order.setdefault(it.order_id, []).append(it)
+
+    orders_by_session: Dict[str, List[Order]] = {}
+    orders_by_table: Dict[str, List[Order]] = {}
+    for o in all_active_orders:
+        if o.dining_session_id:
+            orders_by_session.setdefault(o.dining_session_id, []).append(o)
+        if o.table_number:
+            orders_by_table.setdefault(o.table_number, []).append(o)
+
     results = []
     for t in tables:
-        # Check all active dining-session orders for this table
-        session_orders = _get_table_session_orders(db, t.table_number, t, unpaid_only=False)
+        cands = _table_number_candidates(t.table_number)
+        if t.active_session_id:
+            seen_ids = set()
+            session_orders = []
+            for o in orders_by_session.get(t.active_session_id, []):
+                if o.id not in seen_ids:
+                    seen_ids.add(o.id)
+                    session_orders.append(o)
+            for cand in cands:
+                for o in orders_by_table.get(cand, []):
+                    o_pay = o.payment_status.value if hasattr(o.payment_status, "value") else str(o.payment_status)
+                    if o_pay != "PAID" and o.id not in seen_ids:
+                        seen_ids.add(o.id)
+                        session_orders.append(o)
+        else:
+            seen_ids = set()
+            session_orders = []
+            for cand in cands:
+                for o in orders_by_table.get(cand, []):
+                    o_pay = o.payment_status.value if hasattr(o.payment_status, "value") else str(o.payment_status)
+                    if o_pay != "PAID" and o.id not in seen_ids:
+                        seen_ids.add(o.id)
+                        session_orders.append(o)
+
         unpaid_orders = [
             o for o in session_orders
             if (o.payment_status.value if hasattr(o.payment_status, "value") else str(o.payment_status)) != "PAID"
@@ -260,15 +304,6 @@ def get_waiter_tables(outlet_id: Optional[str] = None, waiter_id: Optional[str] 
         orders_brief = []
 
         if session_orders:
-            order_ids = [o.id for o in session_orders]
-            all_items = db.query(OrderItem).filter(
-                OrderItem.order_id.in_(order_ids),
-                OrderItem.item_status != "REJECTED"
-            ).all()
-            items_by_order: Dict[str, List[OrderItem]] = {}
-            for it in all_items:
-                items_by_order.setdefault(it.order_id, []).append(it)
-
             for o in session_orders:
                 o_items = items_by_order.get(o.id, [])
                 cname = (o.customer_name or "Table Guest").strip()
@@ -1656,7 +1691,7 @@ def generate_department_invoice(payload: Dict[str, Any] = Body(...), db: Session
     grand_total = round(taxable_value + cgst + sgst, 2)
     
     prefix = "PUB-FOOD" if dept == "FOOD" else "PUB-BEV"
-    inv_number = f"{prefix}-{datetime.now().strftime('%Y%m')}-{str(uuid.uuid4())[:5].upper()}"
+    inv_number = f"{prefix}-{datetime.now().strftime('%Y%m')}-{str(uuid.uuid4())[:8].upper()}"
     
     items_json = [
         {

@@ -506,3 +506,60 @@ def logout_revoke_token(payload: Dict[str, Any] = Body(default={})):
         if decoded:
             revoke_token_jti(decoded.get("jti"))
     return {"status": "success", "message": "Session logged out."}
+
+
+_RESET_CODES: Dict[str, Dict[str, Any]] = {}
+
+
+@router.post("/password-reset/request")
+def request_password_reset(payload: Dict[str, Any] = Body(...), db: Session = Depends(get_db)):
+    """Generate a time-limited password reset code for a customer or staff account."""
+    from app.core.config import settings
+    from app.core.security import check_rate_limit
+    identifier = str(payload.get("identifier") or payload.get("email") or payload.get("phone") or "").strip()
+    if not identifier:
+        raise HTTPException(status_code=400, detail="Email or phone identifier is required.")
+    if not check_rate_limit(f"pwreset:{identifier}", max_requests=5, window_seconds=60):
+        raise HTTPException(status_code=429, detail="Too many password reset requests. Try again later.")
+
+    from datetime import timedelta
+    code = str(secrets.randbelow(900000) + 100000)
+    _RESET_CODES[identifier.lower()] = {
+        "code": code,
+        "expires_at": datetime.now(timezone.utc) + timedelta(minutes=15),
+    }
+    resp = {"status": "success", "message": "If an account exists, a reset code has been issued."}
+    if settings.ENVIRONMENT != "production":
+        resp["reset_code_debug"] = code
+    return resp
+
+
+@router.post("/password-reset/confirm")
+def confirm_password_reset(payload: Dict[str, Any] = Body(...), db: Session = Depends(get_db)):
+    """Verify reset code and update password with bcrypt hash."""
+    identifier = str(payload.get("identifier") or "").strip().lower()
+    code = str(payload.get("code") or "").strip()
+    new_password = str(payload.get("new_password") or "").strip()
+    if not identifier or not code or len(new_password) < 6:
+        raise HTTPException(status_code=400, detail="Valid identifier, reset code, and new_password (min 6 chars) required.")
+
+    entry = _RESET_CODES.get(identifier)
+    if not entry or entry["expires_at"] < datetime.now(timezone.utc) or entry["code"] != code:
+        raise HTTPException(status_code=400, detail="Invalid or expired password reset code.")
+
+    updated = False
+    cust = db.query(Customer).filter((Customer.email == identifier) | (Customer.phone == identifier)).first()
+    if cust:
+        cust.password_hash = get_password_hash(new_password)
+        updated = True
+    emp = db.query(Employee).filter((Employee.email == identifier) | (Employee.phone == identifier)).first()
+    if emp:
+        emp.hashed_password = get_password_hash(new_password)
+        updated = True
+
+    if not updated:
+        raise HTTPException(status_code=404, detail="Account not found for identifier.")
+
+    _RESET_CODES.pop(identifier, None)
+    db.commit()
+    return {"status": "success", "message": "Password has been reset successfully."}

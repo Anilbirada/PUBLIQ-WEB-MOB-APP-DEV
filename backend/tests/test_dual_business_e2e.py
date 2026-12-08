@@ -90,15 +90,15 @@ def setup_db():
         )
         db.add(drink_item)
         
-    # Clean stale test orders on T-11..T-14 (and 11..14) so each run starts isolated
+    # Clean stale test orders on T-11..T-16 (and 11..16) so each run starts isolated
     stale = db.query(Order).filter(
-        Order.table_number.in_(["T-11", "11", "T-12", "12", "T-13", "13", "T-14", "14"]),
+        Order.table_number.in_(["T-11", "11", "T-12", "12", "T-13", "13", "T-14", "14", "T-15", "15", "T-16", "16"]),
         Order.order_status.notin_(["CANCELLED", "REJECTED", "COMPLETED"]),
     ).all()
     for o in stale:
         o.order_status = "COMPLETED"
         o.payment_status = "PAID"
-    for tbl in db.query(RestaurantTable).filter(RestaurantTable.table_number.in_(["T-11", "11", "T-12", "12", "T-13", "13", "T-14", "14"])).all():
+    for tbl in db.query(RestaurantTable).filter(RestaurantTable.table_number.in_(["T-11", "11", "T-12", "12", "T-13", "13", "T-14", "14", "T-15", "15", "T-16", "16"])).all():
         tbl.is_occupied = False
         tbl.operational_status = "AVAILABLE"
         tbl.current_order_id = None

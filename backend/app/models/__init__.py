@@ -958,6 +958,9 @@ from app.models.enterprise_v3 import (  # noqa: E402,F401
     StaffLeaveRequest,
     StaffShiftAssignment,
     InterOutletTransfer,
+    TenantSettings,
+    SubscriptionRecord,
+    SupportAccessAudit,
 )
 
 

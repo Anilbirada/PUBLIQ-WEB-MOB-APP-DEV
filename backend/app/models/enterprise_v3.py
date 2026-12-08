@@ -439,3 +439,52 @@ class InterOutletTransfer(Base):
     status = Column(String(20), default="COMPLETED")
     notes = Column(Text, nullable=True)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+
+# ---------------------------------------------------------------------------
+# MODULE 16: MULTI-TENANT COMMERCIAL SAAS & PLATFORM ADMIN
+# ---------------------------------------------------------------------------
+
+class TenantSettings(Base):
+    __tablename__ = "tenant_settings"
+
+    id = Column(String(36), primary_key=True, default=gen_uuid)
+    restaurant_id = Column(String(36), ForeignKey("restaurants.id", ondelete="CASCADE"), unique=True, nullable=False, index=True)
+    restaurant_name = Column(String(150), nullable=False)
+    owner_name = Column(String(120), nullable=False)
+    logo_url = Column(String(500), nullable=True)
+    address = Column(Text, nullable=True)
+    upi_id = Column(String(120), nullable=True)
+    gstin = Column(String(30), nullable=True)
+    cgst_rate = Column(Float, default=2.5)
+    sgst_rate = Column(Float, default=2.5)
+    service_charge_rate = Column(Float, default=0.0)
+    currency = Column(String(10), default="INR")
+    timezone_name = Column(String(60), default="Asia/Kolkata")
+    invoice_prefix = Column(String(20), default="INV")
+    invoice_footer = Column(String(255), default="Thank you for dining with us!")
+    is_active = Column(Boolean, default=True)
+    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+
+class SubscriptionRecord(Base):
+    __tablename__ = "subscription_records"
+
+    id = Column(String(36), primary_key=True, default=gen_uuid)
+    restaurant_id = Column(String(36), ForeignKey("restaurants.id", ondelete="CASCADE"), unique=True, nullable=False, index=True)
+    plan_name = Column(String(40), default="PRO_HOSPITALITY")  # STARTER, PRO_HOSPITALITY, ENTERPRISE
+    status = Column(String(20), default="ACTIVE", index=True)  # TRIAL, ACTIVE, SUSPENDED
+    max_outlets = Column(Integer, default=3)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+
+class SupportAccessAudit(Base):
+    __tablename__ = "support_access_audits"
+
+    id = Column(String(36), primary_key=True, default=gen_uuid)
+    platform_admin_id = Column(String(60), nullable=False)
+    platform_admin_name = Column(String(120), nullable=False)
+    target_restaurant_id = Column(String(36), ForeignKey("restaurants.id", ondelete="CASCADE"), nullable=False, index=True)
+    reason = Column(Text, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))

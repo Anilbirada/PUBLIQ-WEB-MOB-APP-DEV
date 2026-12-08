@@ -109,7 +109,7 @@ def export_payroll_attendance(
         shifts = db.query(StaffShiftAssignment).filter(StaffShiftAssignment.employee_id == emp.id).all()
         rows.append({
             "employee_id": emp.id,
-            "full_name": emp.full_name,
+            "full_name": emp.name,
             "role": emp.role,
             "days_present": len(att),
             "overtime_hours": round(sum(float(s.overtime_hours or 0.0) for s in shifts), 2),
@@ -307,7 +307,7 @@ def run_enterprise_report(
         summary = {"total_customers": len(rows)}
     else:
         emps = db.query(Employee).all()
-        rows = [{"name": e.full_name, "role": e.role, "is_active": e.is_active} for e in emps]
+        rows = [{"name": e.name, "role": e.role, "is_active": e.is_active} for e in emps]
         summary = {"total_employees": len(rows)}
 
     if search:

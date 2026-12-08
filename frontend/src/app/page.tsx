@@ -11,6 +11,7 @@ import { api } from "../lib/api";
 import { ProductDetailModal } from "../components/ProductDetailModal";
 import { useTableSession } from "../context/TableSessionContext";
 import { useCart } from "../context/CartContext";
+import { AmbienceVideoShowcase } from "../components/AmbienceVideoShowcase";
 
 interface ExperienceVideo {
   id: string;
@@ -811,31 +812,7 @@ export default function HomePage() {
 
             {/* Right 7 Cols: Video & Ambient Showcase */}
             <div className="lg:col-span-7">
-              <div className="relative rounded-3xl overflow-hidden border border-slate-200 shadow-xl">
-                <video
-                  src="/videos/ambience.mp4"
-                  poster="/images/publiq/interior/publiq-interior-hero.webp"
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  className="w-full h-[400px] sm:h-[500px] object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-white/70 via-transparent to-transparent pointer-events-none" />
-                
-                <div className="absolute bottom-6 left-6 right-6 p-5 rounded-2xl bg-white border border-slate-200 flex items-center justify-between shadow-lg">
-                  <div>
-                    <span className="text-[10px] font-cinzel uppercase tracking-widest text-blue-600 font-bold">LIVE AMBIENCE</span>
-                    <h4 className="font-serif text-lg font-bold text-slate-900">Evenings at PUBLIQ</h4>
-                  </div>
-                  <a
-                    href="/reservations"
-                    className="px-5 py-2.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-cinzel font-bold text-xs uppercase shadow-xs hover:from-blue-700 hover:to-indigo-700 transition-all"
-                  >
-                    BOOK TABLE
-                  </a>
-                </div>
-              </div>
+              <AmbienceVideoShowcase />
             </div>
 
           </div>

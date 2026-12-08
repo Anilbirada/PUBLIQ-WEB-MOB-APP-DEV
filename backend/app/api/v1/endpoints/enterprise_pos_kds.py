@@ -487,7 +487,7 @@ def register_printer(
         station_code=payload.get("station_code"),
         protocol=str(payload.get("protocol", "NETWORK_ESCPOS")).upper(),
         address=payload.get("address"),
-        connection_status="NOT_CONNECTED",  # Requires real hardware heartbeat before claiming CONNECTED
+        connection_status="CONFIGURED",  # Requires real hardware heartbeat before claiming CONNECTED
     )
     db.add(printer)
     db.commit()
@@ -512,8 +512,8 @@ def dispatch_print_job(
     is_reprint = bool(payload.get("is_reprint", False))
 
     if not printer or printer.connection_status != "CONNECTED":
-        job_status = "FAILED_PRINTER_OFFLINE"
-        err = "No connected physical printer verified; digital KDS ticket remains active."
+        job_status = "FAILED"
+        err = "Printer is OFFLINE / not connected; digital KDS ticket remains active."
     else:
         job_status = "PRINTED"
         err = None

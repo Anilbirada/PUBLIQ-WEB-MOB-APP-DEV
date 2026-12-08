@@ -137,13 +137,15 @@ def onboard_new_restaurant(payload: Dict[str, Any] = Body(...), db: Session = De
     )
     db.add(sub)
 
+    import secrets as _sec
+    assigned_pin = str(payload.get("pin_code") or (_sec.randbelow(9000) + 1000))[:4]
     owner_emp = Employee(
         outlet_id=outlet.id,
         name=owner_name,
         email=owner_email,
         phone=owner_phone,
         role="RESTAURANT_OWNER",
-        pin_code=str(payload.get("pin_code", "9999"))[:4],
+        pin_code=assigned_pin,
         hashed_password=get_password_hash(password),
         is_active=True,
     )

@@ -465,14 +465,41 @@ def send_whatsapp_message(
         db.commit()
         raise HTTPException(status_code=403, detail="Promotional message blocked: customer has not opted in.")
 
-    has_live_creds = bool(os.getenv("WHATSAPP_ACCESS_TOKEN"))
+    token = os.getenv("WHATSAPP_ACCESS_TOKEN", "").strip()
+    phone_number_id = os.getenv("WHATSAPP_PHONE_NUMBER_ID", "").strip()
+    if token and phone_number_id:
+        import urllib.request
+        import urllib.error
+        api_url = f"https://graph.facebook.com/v19.0/{phone_number_id}/messages"
+        req_body = json.dumps({
+            "messaging_product": "whatsapp",
+            "to": phone.replace("+", "").replace(" ", ""),
+            "type": "text",
+            "text": {"body": body},
+        }).encode("utf-8")
+        req = urllib.request.Request(
+            api_url,
+            data=req_body,
+            headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                status_str = "SENT" if 200 <= resp.status < 300 else "FAILED"
+        except Exception:
+            status_str = "FAILED"
+        provider_mode = "LIVE"
+    else:
+        provider_mode = "SANDBOX"
+        status_str = "QUEUED_SANDBOX"
+
     log = WhatsAppMessageLog(
         phone=phone,
         template_name=tpl_name,
         category=category,
         rendered_body=body,
-        provider_mode="LIVE" if has_live_creds else "SANDBOX",
-        status="SENT" if has_live_creds else "QUEUED_SANDBOX",
+        provider_mode=provider_mode,
+        status=status_str,
     )
     db.add(log)
     db.commit()

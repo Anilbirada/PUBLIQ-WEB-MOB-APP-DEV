@@ -118,21 +118,21 @@ def test_v3_03_kds_stations_and_honest_printer_adapter():
         "name": "Tandoor Thermal 80mm", "role": "KITCHEN", "protocol": "NETWORK_ESCPOS", "address": "192.168.1.50:9100"
     })
     assert pr.status_code == 200
-    assert pr.json()["connection_status"] == "NOT_CONNECTED"
+    assert pr.json()["connection_status"] == "CONFIGURED"
 
     j_key = f"KOT-{uuid.uuid4().hex[:6]}"
     job = client.post("/api/v1/enterprise/kds/print-jobs", headers=chef, json={
         "printer_id": pr.json()["id"], "idempotency_key": j_key, "is_reprint": True
     })
     assert job.status_code == 200
-    assert job.json()["status"] == "FAILED_PRINTER_OFFLINE"
+    assert job.json()["status"] == "FAILED"
     # Duplicate print prevented
     dup = client.post("/api/v1/enterprise/kds/print-jobs", headers=chef, json={"idempotency_key": j_key})
     assert dup.json()["status"] == "duplicate_print_prevented"
 
 
 def test_v3_04_bar_peg_auto_open_and_inventory_recipe_deduction():
-    mgr = _headers("MANAGER", "Vikram GM")
+    mgr = _headers("MANAGER", "Vikram GM", outlet_id="default-outlet")
     db = SessionLocal()
     try:
         liq = LiquorItem(

@@ -235,15 +235,15 @@ def run_enterprise_report(
     staff: dict = Depends(require_staff_role(MANAGER_ROLES)),
     db: Session = Depends(get_db),
 ):
-    require_outlet_access(staff, outlet_id)
+    effective_outlet = require_outlet_access(staff, outlet_id)
     code = report_code.strip().upper()
     meta = next((r for r in REPORT_CATALOG if r["code"] == code), None)
     if not meta:
         raise HTTPException(status_code=404, detail=f"Unknown report code '{code}'.")
 
-    oq = db.query(Order).filter(Order.order_status != "CANCELLED")
-    if outlet_id:
-        oq = oq.filter(Order.outlet_id == outlet_id)
+    oq = db.query(Order).filter(Order.order_status.notin_(["CANCELLED", "REJECTED"]))
+    if effective_outlet:
+        oq = oq.filter(Order.outlet_id == effective_outlet)
     if start_date:
         sd = datetime.fromisoformat(start_date[:10]).replace(tzinfo=timezone.utc)
         oq = oq.filter(Order.created_at >= sd)
@@ -252,18 +252,26 @@ def run_enterprise_report(
         oq = oq.filter(Order.created_at <= ed)
 
     orders = oq.all()
+    paid_orders = [o for o in orders if (o.payment_status.value if hasattr(o.payment_status, "value") else str(o.payment_status)) == "PAID"]
     rows: List[Dict[str, Any]] = []
     summary: Dict[str, Any] = {}
 
     if code.startswith("SALES_") or code.startswith("FIN_") or code.startswith("GST_"):
-        gross = round(sum(float(o.subtotal or 0.0) for o in orders), 2)
-        cgst = round(sum(float(o.cgst or 0.0) for o in orders), 2)
-        sgst = round(sum(float(o.sgst or 0.0) for o in orders), 2)
-        discounts = round(sum(float(o.discount_amount or 0.0) for o in orders), 2)
-        net = round(sum(float(o.final_amount or 0.0) for o in orders), 2)
-        expenses = round(sum(float(e.amount or 0.0) for e in db.query(Expense).all()), 2)
+        gross = round(sum(float(o.subtotal or 0.0) for o in paid_orders), 2)
+        cgst = round(sum(float(o.cgst or 0.0) for o in paid_orders), 2)
+        sgst = round(sum(float(o.sgst or 0.0) for o in paid_orders), 2)
+        discounts = round(sum(float(o.discount_amount or 0.0) for o in paid_orders), 2)
+        net = round(sum(float(o.final_amount or 0.0) for o in paid_orders), 2)
+        unpaid_pending = round(sum(float(o.final_amount or 0.0) for o in orders if o not in paid_orders), 2)
+
+        exp_q = db.query(Expense)
+        if effective_outlet:
+            exp_q = exp_q.filter(Expense.outlet_id == effective_outlet)
+        expenses = round(sum(float(e.amount or 0.0) for e in exp_q.all()), 2)
         summary = {
-            "orders_count": len(orders),
+            "orders_count": len(paid_orders),
+            "unpaid_orders_count": len(orders) - len(paid_orders),
+            "unpaid_pending_amount": unpaid_pending,
             "gross_revenue": gross,
             "discounts": discounts,
             "cgst": cgst,
@@ -273,22 +281,34 @@ def run_enterprise_report(
             "expenses": expenses,
             "gross_profit": round(net - expenses, 2),
         }
-        rows = [
-            {
-                "order_number": o.order_number,
-                "table_number": o.table_number or o.dining_channel,
-                "customer_name": o.customer_name or "Guest",
-                "subtotal": o.subtotal or 0.0,
-                "cgst": o.cgst or 0.0,
-                "sgst": o.sgst or 0.0,
-                "final_amount": o.final_amount or 0.0,
-                "payment_status": str(o.payment_status),
-                "created_at": o.created_at.isoformat() if o.created_at else "",
-            }
-            for o in orders
-        ]
+        if code == "SALES_ITEM_WISE" and paid_orders:
+            paid_ids = [o.id for o in paid_orders]
+            item_agg: Dict[str, Dict[str, Any]] = {}
+            for it in db.query(OrderItem).filter(OrderItem.order_id.in_(paid_ids), OrderItem.item_status != "REJECTED").all():
+                rec = item_agg.setdefault(it.item_name, {"item_name": it.item_name, "quantity": 0, "revenue": 0.0})
+                rec["quantity"] += int(it.quantity or 1)
+                rec["revenue"] = round(rec["revenue"] + float(it.total_price or 0.0), 2)
+            rows = sorted(item_agg.values(), key=lambda x: -x["revenue"])
+        else:
+            rows = [
+                {
+                    "order_number": o.order_number,
+                    "table_number": o.table_number or o.dining_channel,
+                    "customer_name": o.customer_name or "Guest",
+                    "subtotal": o.subtotal or 0.0,
+                    "cgst": o.cgst or 0.0,
+                    "sgst": o.sgst or 0.0,
+                    "final_amount": o.final_amount or 0.0,
+                    "payment_status": o.payment_status.value if hasattr(o.payment_status, "value") else str(o.payment_status),
+                    "created_at": o.created_at.isoformat() if o.created_at else "",
+                }
+                for o in paid_orders
+            ]
     elif code.startswith("INV_"):
-        mats = db.query(RawMaterial).all()
+        mq = db.query(RawMaterial)
+        if effective_outlet:
+            mq = mq.filter(RawMaterial.outlet_id == effective_outlet)
+        mats = mq.all()
         rows = [
             {
                 "name": m.name,
@@ -306,7 +326,10 @@ def run_enterprise_report(
         rows = [{"name": c.full_name, "phone": c.phone, "loyalty_points": c.loyalty_points} for c in custs]
         summary = {"total_customers": len(rows)}
     else:
-        emps = db.query(Employee).all()
+        eq = db.query(Employee)
+        if effective_outlet:
+            eq = eq.filter(Employee.outlet_id == effective_outlet)
+        emps = eq.all()
         rows = [{"name": e.name, "role": e.role, "is_active": e.is_active} for e in emps]
         summary = {"total_employees": len(rows)}
 

@@ -198,16 +198,30 @@ def check_rate_limit(key: str, max_requests: int = 30, window_seconds: int = 60)
         return True
 
 
-def require_outlet_access(staff_payload: dict, target_outlet_id: Optional[str]) -> None:
-    """Enforce outlet-level isolation unless caller is SUPER_ADMIN or RESTAURANT_OWNER."""
-    if not target_outlet_id:
-        return
+def require_outlet_access(staff_payload: dict, target_outlet_id: Optional[str]) -> Optional[str]:
+    """
+    Enforce strict outlet-level and tenant-level isolation.
+    - Non-owner staff MUST have an outlet_id claim and cannot access other outlets.
+    - Missing outlet_id on a restricted role rejects any targeted outlet access (403).
+    - Returns the effective scoped outlet_id for queries.
+    """
     role = str(staff_payload.get("role") or "").upper()
-    if role in ["SUPER_ADMIN", "RESTAURANT_OWNER", "OWNER"]:
-        return
     assigned_outlet = staff_payload.get("outlet_id")
-    if assigned_outlet and assigned_outlet != target_outlet_id:
+
+    if role in ["SUPER_ADMIN", "RESTAURANT_OWNER", "OWNER"]:
+        return target_outlet_id or assigned_outlet
+
+    if not assigned_outlet:
+        if target_outlet_id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Forbidden: Staff token is missing assigned outlet context."
+            )
+        return None
+
+    if target_outlet_id and assigned_outlet != target_outlet_id:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Forbidden: Cross-outlet data access is not permitted."
         )
+    return assigned_outlet

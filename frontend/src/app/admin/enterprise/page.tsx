@@ -39,6 +39,13 @@ export default function PubliqEnterpriseHubPage() {
   // Multi-Outlet
   const [outletSummary, setOutletSummary] = useState<any>(null);
 
+  // Interactive POS Coupons & Held Bills + Tally Action
+  const [coupons, setCoupons] = useState<any[]>([]);
+  const [heldBills, setHeldBills] = useState<any[]>([]);
+  const [newCouponCode, setNewCouponCode] = useState("");
+  const [newCouponPct, setNewCouponPct] = useState("10");
+  const [actionMsg, setActionMsg] = useState("");
+
   useEffect(() => {
     try {
       const t = localStorage.getItem("publiq_auth_token") || "";
@@ -66,6 +73,14 @@ export default function PubliqEnterpriseHubPage() {
       fetch(`${API_BASE}/enterprise/kds/printers`, { headers: authHeaders() })
         .then((r) => (r.ok ? r.json() : []))
         .then((d) => Array.isArray(d) && setPrinters(d))
+        .catch(() => {});
+      fetch(`${API_BASE}/enterprise/pos/coupons`, { headers: authHeaders() })
+        .then((r) => (r.ok ? r.json() : []))
+        .then((d) => Array.isArray(d) && setCoupons(d))
+        .catch(() => {});
+      fetch(`${API_BASE}/enterprise/pos/bills/held`, { headers: authHeaders() })
+        .then((r) => (r.ok ? r.json() : []))
+        .then((d) => Array.isArray(d) && setHeldBills(d))
         .catch(() => {});
     } else if (activeTab === "bar_inv") {
       fetch(`${API_BASE}/enterprise/bar/analytics`, { headers: authHeaders() })
@@ -280,6 +295,48 @@ export default function PubliqEnterpriseHubPage() {
                 <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">SLA {s.sla_minutes}m</span>
               </div>
             ))}
+          </div>
+          <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-3">
+            <h3 className="font-bold text-base text-slate-900">POS Coupons ({coupons.length}) &amp; Held Bills ({heldBills.length})</h3>
+            {actionMsg && <p className="text-xs text-emerald-700 font-semibold">{actionMsg}</p>}
+            <div className="flex gap-2">
+              <input value={newCouponCode} onChange={(e) => setNewCouponCode(e.target.value)} placeholder="Coupon Code" className="px-3 py-1.5 rounded-lg border border-slate-300 text-xs flex-1" />
+              <input value={newCouponPct} onChange={(e) => setNewCouponPct(e.target.value)} type="number" placeholder="%" className="px-3 py-1.5 rounded-lg border border-slate-300 text-xs w-20" />
+              <button
+                onClick={async () => {
+                  const res = await fetch(`${API_BASE}/enterprise/pos/coupons`, {
+                    method: "POST",
+                    headers: authHeaders(),
+                    body: JSON.stringify({ code: newCouponCode, discount_type: "PERCENT", discount_value: Number(newCouponPct || 10) }),
+                  });
+                  if (res.ok) {
+                    const c = await res.json();
+                    setCoupons((prev) => [c, ...prev]);
+                    setNewCouponCode("");
+                    setActionMsg(`Coupon ${c.code} created.`);
+                  }
+                }}
+                className="px-3 py-1.5 rounded-lg bg-slate-900 text-amber-300 text-xs font-bold cursor-pointer"
+              >
+                Create
+              </button>
+            </div>
+            <div className="space-y-1.5 max-h-40 overflow-y-auto">
+              {heldBills.map((hb) => (
+                <div key={hb.id} className="flex justify-between items-center p-2 rounded-lg bg-slate-50 border border-slate-100 text-xs">
+                  <span>Table {hb.table_number || "POS"} · ₹{hb.subtotal}</span>
+                  <button
+                    onClick={async () => {
+                      const r = await fetch(`${API_BASE}/enterprise/pos/bills/${hb.id}/resume`, { method: "POST", headers: authHeaders() });
+                      if (r.ok) setHeldBills((prev) => prev.filter((x) => x.id !== hb.id));
+                    }}
+                    className="px-2 py-1 rounded bg-emerald-600 text-white text-[10px] font-bold cursor-pointer"
+                  >
+                    Resume
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
           <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-3">
             <h3 className="font-bold text-base text-slate-900">Physical Thermal / Network Printers ({printers.length})</h3>

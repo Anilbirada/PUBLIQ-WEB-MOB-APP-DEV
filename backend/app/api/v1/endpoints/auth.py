@@ -202,25 +202,22 @@ def universal_login(payload: Dict[str, Any] = Body(...), db: Session = Depends(g
         (Employee.employee_code.ilike(identifier))
     ).first()
 
-    # If identifier is 'admin' or 'superadmin', resolve GM / Admin account
-    if not emp and identifier.lower() in ["admin", "superadmin", "super_admin"]:
-        emp = q_emp.filter(Employee.role.in_(["GENERAL_MANAGER", "SUPER_ADMIN", "ADMIN"])).first()
-    # If identifier is 'waiter', resolve Waiter account
-    if not emp and identifier.lower() in ["waiter", "steward"]:
-        emp = q_emp.filter(Employee.role == "WAITER").first()
-    # If identifier is 'anil' or 'bar'
-    if not emp and identifier.lower() in ["anil", "bar", "bar_admin"]:
-        emp = q_emp.filter((Employee.email == "anil@publiq.in") | (Employee.phone == "8431712924")).first()
-    # If identifier is 'ramesh' or 'food'
-    if not emp and identifier.lower() in ["ramesh", "food", "food_admin"]:
-        emp = q_emp.filter((Employee.email == "ramesh@publiq.in") | (Employee.phone == "7760590000")).first()
-    # If identifier is 'guest' or 'customer'
-    if not emp and identifier.lower() in ["guest", "guest@publiq.in", "customer", "diner"]:
-        if password_or_pin in ["guest", "0000", "publiq123", "1234"]:
-            matched_role_key = "CUSTOMER"
-    # If identifier is PIN directly
-    if not emp and len(identifier) == 4 and identifier.isdigit():
-        emp = q_emp.filter(Employee.pin_code == identifier).first()
+    from app.core.config import settings
+    if settings.ENVIRONMENT != "production":
+        # Development-only role/alias shortcuts (strictly disabled in production)
+        if not emp and identifier.lower() in ["admin", "superadmin", "super_admin"]:
+            emp = q_emp.filter(Employee.role.in_(["GENERAL_MANAGER", "SUPER_ADMIN", "ADMIN"])).first()
+        if not emp and identifier.lower() in ["waiter", "steward"]:
+            emp = q_emp.filter(Employee.role == "WAITER").first()
+        if not emp and identifier.lower() in ["anil", "bar", "bar_admin"]:
+            emp = q_emp.filter((Employee.email == "anil@publiq.in") | (Employee.phone == "8431712924")).first()
+        if not emp and identifier.lower() in ["ramesh", "food", "food_admin"]:
+            emp = q_emp.filter((Employee.email == "ramesh@publiq.in") | (Employee.phone == "7760590000")).first()
+        if not emp and identifier.lower() in ["guest", "guest@publiq.in", "customer", "diner"]:
+            if password_or_pin in ["guest", "0000", "publiq123", "1234"]:
+                matched_role_key = "CUSTOMER"
+        if not emp and len(identifier) == 4 and identifier.isdigit():
+            emp = q_emp.filter(Employee.pin_code == identifier).first()
 
     if emp:
         if not emp.is_active:
@@ -278,8 +275,9 @@ def universal_login(payload: Dict[str, Any] = Body(...), db: Session = Depends(g
         if cust:
             matched_role_key = "CUSTOMER"
 
-    # Automatic role detection from default roles or entered credentials if not found in DB
-    if not matched_role_key:
+    # Automatic role detection from default roles ONLY in non-production environments
+    from app.core.config import settings
+    if not matched_role_key and settings.ENVIRONMENT != "production":
         # If target_role provided, check it first, otherwise test across all configured enterprise roles
         roles_to_check = [target_role] if target_role and target_role in ROLE_DEFINITIONS else list(ROLE_DEFINITIONS.keys())
         for r_cand in roles_to_check:
@@ -332,12 +330,23 @@ def universal_login(payload: Dict[str, Any] = Body(...), db: Session = Depends(g
         if custom_role and custom_role.permissions:
             permissions = custom_role.permissions
 
-    token = create_access_token({
+    outlet_id = authenticated_emp.outlet_id if authenticated_emp else None
+    restaurant_id = None
+    if outlet_id:
+        from app.models import Outlet
+        emp_outlet = db.query(Outlet).filter(Outlet.id == outlet_id).first()
+        if emp_outlet:
+            restaurant_id = emp_outlet.restaurant_id
+
+    claims = {
         "sub": authenticated_emp.id if authenticated_emp else f"user-{matched_role_key.lower()}",
         "role": matched_role_key,
         "department": authenticated_emp.department if authenticated_emp else r_info["department"],
-        "name": authenticated_emp.name if authenticated_emp else r_info["default_name"]
-    })
+        "name": authenticated_emp.name if authenticated_emp else r_info["default_name"],
+        "outlet_id": outlet_id,
+        "restaurant_id": restaurant_id,
+    }
+    token = create_access_token(claims)
 
     return {
         "success": True,

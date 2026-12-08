@@ -46,25 +46,23 @@ def waiter_login(payload: Dict[str, Any] = Body(...), db: Session = Depends(get_
         
     employee = None
 
-    # 1. Lookup by PIN
+    # 1. Lookup by PIN or identifier (never re-activate deactivated employees)
     if pin_code:
         employee = db.query(Employee).filter(Employee.pin_code == pin_code).first()
-        if employee and not employee.is_active:
-            employee.is_active = True
-            db.commit()
-            db.refresh(employee)
     elif identifier:
         employee = db.query(Employee).filter(
             (Employee.email == identifier) | (Employee.phone == identifier)
         ).first()
-        if employee and not employee.is_active:
-            employee.is_active = True
-            db.commit()
-            db.refresh(employee)
 
-    # 2. Resilient Auto-Provisioning for Service Stewards
-    # Ensures no staff member or demo user is ever locked out with "Invalid credentials"
-    if not employee and pin_code:
+    if employee and not employee.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Employee account is deactivated. Please contact your manager."
+        )
+
+    # 2. Development-only auto-provisioning for standard steward PINs (disabled in production)
+    from app.core.config import settings
+    if not employee and pin_code and settings.ENVIRONMENT != "production":
         # Retrieve or create default outlet
         outlet = get_or_create_primary_outlet(db)
         outlet_id = outlet.id

@@ -948,37 +948,37 @@ export default function WaiterMobileApp() {
   // If Not Authenticated -> Show Steward PIN Login Screen
   if (!token) {
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
-        <div className="w-full max-w-sm bg-[#0F172A] border border-slate-700/80 rounded-3xl p-6 shadow-2xl flex flex-col items-center">
-          {/* Official PUBLIQ Luxury Crest Logo */}
+      <div className="min-h-screen bg-white flex items-center justify-center p-4">
+        <div className="w-full max-w-sm bg-white border border-slate-200 rounded-3xl p-6 shadow-xl flex flex-col items-center">
+          {/* Official PUBLIQ Logo */}
           <div className="flex items-center justify-center mb-4">
             <img 
               src="/logo.png?v=7" 
               alt="PUBLIQ" 
-              className="h-16 sm:h-20 w-auto object-contain drop-shadow-md" 
+              className="h-16 sm:h-20 w-auto object-contain" 
             />
           </div>
 
-          <span className="text-[10px] font-bold tracking-[0.3em] text-[#D4AF37] uppercase">PUBLIQ HARAGADDE</span>
-          <h1 className="text-xl font-bold tracking-[0.2em] text-white uppercase mt-0.5">PUBLIQ STEWARD</h1>
-          <p className="text-[11px] text-slate-400 tracking-wider uppercase mt-1 mb-5 font-semibold">Service Steward Mobile App</p>
+          <span className="text-[11px] font-bold tracking-[0.25em] text-blue-600 uppercase">PUBLIQ HARAGADDE</span>
+          <h1 className="text-xl font-extrabold tracking-wider text-slate-900 uppercase mt-0.5">PUBLIQ STEWARD</h1>
+          <p className="text-xs text-slate-500 tracking-wider uppercase mt-1 mb-5 font-semibold">Service Steward Mobile App</p>
 
-          <p className="text-xs text-slate-300 font-medium mb-3">Enter 4-Digit Employee PIN</p>
+          <p className="text-sm text-slate-700 font-semibold mb-3">Enter 4-Digit Employee PIN</p>
 
           {/* PIN Dots */}
           <div className="flex gap-4 mb-6">
             {[0, 1, 2, 3].map(i => (
               <div 
                 key={i} 
-                className={`w-4 h-4 rounded-full border-2 border-[#D4AF37] transition-all duration-200 ${
-                  pin.length > i ? "bg-[#D4AF37] scale-110 shadow-[0_0_10px_rgba(212,175,55,0.6)]" : "bg-transparent"
+                className={`w-4 h-4 rounded-full border-2 border-blue-600 transition-all duration-200 ${
+                  pin.length > i ? "bg-gradient-to-r from-blue-600 to-purple-600 scale-110 shadow-sm" : "bg-transparent"
                 }`}
               />
             ))}
           </div>
 
           {authError && (
-            <p className="text-xs text-rose-400 font-bold mb-4 bg-rose-950/40 border border-rose-800 px-3 py-1.5 rounded-lg text-center">
+            <p className="text-xs text-rose-700 font-bold mb-4 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-lg text-center">
               {authError}
             </p>
           )}
@@ -990,7 +990,7 @@ export default function WaiterMobileApp() {
                 key={k}
                 onClick={() => handleNumpad(k)}
                 disabled={isLoggingIn}
-                className="h-14 rounded-2xl bg-slate-800/90 hover:bg-[#1E2B45] active:scale-95 text-xl font-black text-amber-400 border border-slate-700 transition-all flex items-center justify-center shadow-md cursor-pointer"
+                className="h-14 rounded-2xl bg-slate-50 hover:bg-blue-50 active:scale-95 text-xl font-black text-slate-900 border border-slate-200 hover:border-blue-300 transition-all flex items-center justify-center shadow-xs cursor-pointer"
               >
                 {k}
               </button>
@@ -1002,16 +1002,16 @@ export default function WaiterMobileApp() {
             target="_blank"
             rel="noopener noreferrer"
             download="publiq-w.apk"
-            className="w-full py-2.5 rounded-xl bg-emerald-950/50 hover:bg-emerald-900/60 border border-emerald-500/50 text-[11px] font-bold text-emerald-300 tracking-wider transition-all flex items-center justify-center gap-2 mb-2"
+            className="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 text-xs font-bold text-white tracking-wider transition-all flex items-center justify-center gap-2 mb-2 shadow-sm"
           >
-            <Download className="w-4 h-4 text-emerald-400" />
+            <Download className="w-4 h-4 text-white" />
             Download PUBLIQ W v2.0.3 APK (83.3 MB)
           </a>
 
           <a
             href="/publiq-w.apk"
             download="publiq-w.apk"
-            className="w-full py-2 rounded-xl bg-slate-900/60 hover:bg-slate-800 border border-slate-200 text-[10px] font-semibold text-slate-300 tracking-wider transition-all flex items-center justify-center gap-1.5"
+            className="w-full py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-[11px] font-semibold text-slate-600 tracking-wider transition-all flex items-center justify-center gap-1.5"
           >
             Direct Mirror Download (Server Direct)
           </a>

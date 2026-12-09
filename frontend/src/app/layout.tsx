@@ -9,7 +9,7 @@ import { PwaRegistrar } from "../components/PwaRegistrar";
 import { NetworkStatusBanner } from "../components/NetworkStatusBanner";
 
 export const viewport: Viewport = {
-  themeColor: "#0B111E",
+  themeColor: "#FFFFFF",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -37,7 +37,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="scroll-smooth">
-      <body className="min-h-screen flex flex-col bg-[#F8FAFC] text-slate-800 font-sans antialiased selection:bg-blue-600/20 selection:text-blue-900">
+      <body className="min-h-screen flex flex-col bg-white text-slate-800 font-sans antialiased selection:bg-blue-600/15 selection:text-blue-900">
         <PwaRegistrar />
         <TableSessionProvider>
           <CartProvider>

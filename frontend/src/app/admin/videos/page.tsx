@@ -114,7 +114,7 @@ export default function AdminVideosPage() {
         <div>
           <div className="flex items-center gap-2">
             <Film className="w-5 h-5 text-[#38BDF8]" />
-            <h1 className="font-serif text-2xl font-bold text-white">Cinematic Video Experiences</h1>
+            <h1 className="font-serif text-2xl font-bold text-slate-900">Cinematic Video Experiences</h1>
           </div>
           <p className="text-xs text-slate-300 mt-1">
             Dynamically manage and reorder the cinematic experience videos displayed in &quot;The PUBLIQ Experience&quot; on the homepage.
@@ -149,7 +149,7 @@ export default function AdminVideosPage() {
       {/* Videos Table */}
       <div className="bg-[#0B1528]/80 rounded-3xl border border-[#38BDF8]/25 overflow-hidden shadow-xl">
         <div className="p-5 border-b border-[#38BDF8]/20 flex items-center justify-between">
-          <h3 className="font-serif text-base font-bold text-white">Homepage Experience Video Registry</h3>
+          <h3 className="font-serif text-base font-bold text-slate-900">Homepage Experience Video Registry</h3>
           <span className="text-xs text-[#38BDF8] font-bold">{videos.length} Registered Videos</span>
         </div>
 
@@ -170,11 +170,11 @@ export default function AdminVideosPage() {
                     <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#0F223D] text-[#38BDF8] border border-[#38BDF8]/30">
                       {vid.category}
                     </span>
-                    <span className="text-[11px] font-bold text-[#D4AF37] uppercase tracking-wider">
+                    <span className="text-[11px] font-bold text-blue-600 uppercase tracking-wider">
                       Order #{vid.display_order}
                     </span>
                   </div>
-                  <h4 className="font-serif text-base font-bold text-white mt-1">{vid.title}</h4>
+                  <h4 className="font-serif text-base font-bold text-slate-900 mt-1">{vid.title}</h4>
                   <p className="text-xs text-slate-300 line-clamp-1 mt-0.5">{vid.tagline} • {vid.description}</p>
                 </div>
               </div>
@@ -211,7 +211,7 @@ export default function AdminVideosPage() {
         <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4 backdrop-blur-md">
           <div className="bg-[#0B1528] border border-[#38BDF8]/40 rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-2xl relative text-white">
             <div className="flex items-center justify-between border-b border-[#38BDF8]/20 pb-3">
-              <h3 className="font-serif text-xl font-bold text-white">
+              <h3 className="font-serif text-xl font-bold text-slate-900">
                 {selectedVideo ? "Edit Experience Video" : "Add Experience Video"}
               </h3>
               <button onClick={() => setIsEditing(false)} className="text-slate-400 hover:text-white">

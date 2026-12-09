@@ -225,7 +225,7 @@ export default function MenuManagementPage() {
               <UtensilsCrossed className="w-4 h-4 text-[#38BDF8]" /> Centralized Menu & Stock Availability
             </span>
           </div>
-          <h1 className="font-serif text-3xl font-bold text-white mt-1">
+          <h1 className="font-serif text-3xl font-bold text-slate-900 mt-1">
             Central Menu & Availability Control
           </h1>
           <p className="text-xs text-slate-300 mt-0.5">
@@ -256,7 +256,7 @@ export default function MenuManagementPage() {
         <div className="bg-[#0B1528]/80 border border-[#38BDF8]/20 rounded-2xl p-5 shadow-xl space-y-1">
           <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Menu Items</p>
           <div className="flex items-baseline justify-between">
-            <span className="font-serif text-3xl font-bold text-white">{menuItems.length}</span>
+            <span className="font-serif text-3xl font-bold text-slate-900">{menuItems.length}</span>
             <span className="text-xs font-semibold text-[#38BDF8] bg-[#070E1A] px-2 py-0.5 rounded-md border border-[#38BDF8]/30">Active Catalog</span>
           </div>
         </div>
@@ -264,7 +264,7 @@ export default function MenuManagementPage() {
         <div className="bg-[#0B1528]/80 border border-[#38BDF8]/20 rounded-2xl p-5 shadow-xl space-y-1">
           <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Kitchen Dishes</p>
           <div className="flex items-baseline justify-between">
-            <span className="font-serif text-3xl font-bold text-white">{totalFood}</span>
+            <span className="font-serif text-3xl font-bold text-slate-900">{totalFood}</span>
             <span className="text-xs font-semibold text-[#38BDF8] bg-[#070E1A] px-2 py-0.5 rounded-md border border-[#38BDF8]/30">KOT Routed</span>
           </div>
         </div>
@@ -272,8 +272,8 @@ export default function MenuManagementPage() {
         <div className="bg-[#0B1528]/80 border border-[#38BDF8]/20 rounded-2xl p-5 shadow-xl space-y-1">
           <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Bar Offerings</p>
           <div className="flex items-baseline justify-between">
-            <span className="font-serif text-3xl font-bold text-white">{totalBev}</span>
-            <span className="text-xs font-semibold text-[#D4AF37] bg-[#070E1A] px-2 py-0.5 rounded-md border border-[#D4AF37]/30">Bar Dispense</span>
+            <span className="font-serif text-3xl font-bold text-slate-900">{totalBev}</span>
+            <span className="text-xs font-semibold text-blue-600 bg-[#070E1A] px-2 py-0.5 rounded-md border border-slate-200">Bar Dispense</span>
           </div>
         </div>
 
@@ -359,7 +359,7 @@ export default function MenuManagementPage() {
               {filtered.map(item => (
                 <tr key={item.id} className="hover:bg-[#0E1D35]/60 transition-colors">
                   <td className="py-4 px-5 max-w-xs">
-                    <div className="font-serif font-bold text-white text-sm">{item.name}</div>
+                    <div className="font-serif font-bold text-slate-900 text-sm">{item.name}</div>
                     <div className="text-[11px] text-slate-400 line-clamp-1 mt-0.5">{item.description}</div>
                   </td>
                   <td className="py-4 px-4">
@@ -392,7 +392,7 @@ export default function MenuManagementPage() {
                       <Clock className="w-3.5 h-3.5 text-[#38BDF8]" /> {item.prep_time_minutes}m
                     </span>
                   </td>
-                  <td className="py-4 px-4 text-right font-serif font-bold text-white text-base">
+                  <td className="py-4 px-4 text-right font-serif font-bold text-slate-900 text-base">
                     ₹{item.price.toFixed(2)}
                   </td>
                   <td className="py-4 px-4 text-center">

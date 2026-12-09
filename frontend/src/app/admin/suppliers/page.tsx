@@ -154,10 +154,10 @@ export default function SupplierManagementPage() {
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-[#38BDF8] animate-pulse"></span>
             <span className="text-xs uppercase tracking-widest text-[#38BDF8] font-bold flex items-center gap-1.5">
-              <Truck className="w-4 h-4 text-[#D4AF37]" /> Supply Chain & Procurement Network
+              <Truck className="w-4 h-4 text-blue-600" /> Supply Chain & Procurement Network
             </span>
           </div>
-          <h1 className="font-serif text-3xl font-bold text-white mt-1">
+          <h1 className="font-serif text-3xl font-bold text-slate-900 mt-1">
             Vendor Partnerships & Procurement
           </h1>
           <p className="text-xs text-slate-400 mt-0.5">
@@ -214,7 +214,7 @@ export default function SupplierManagementPage() {
               <div key={sup.id} className="bg-[#0B1528]/80 border border-[#38BDF8]/25 hover:border-[#38BDF8]/60 rounded-3xl p-6 space-y-4 transition-all shadow-xl hover:shadow-2xl">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h3 className="font-serif font-bold text-white text-base">{sup.name}</h3>
+                    <h3 className="font-serif font-bold text-slate-900 text-base">{sup.name}</h3>
                     <span className="inline-block px-2.5 py-0.5 rounded-md bg-[#070E1A] border border-[#38BDF8]/20 text-[#38BDF8] text-[11px] mt-1 font-bold">
                       {sup.category}
                     </span>
@@ -227,19 +227,19 @@ export default function SupplierManagementPage() {
                 <div className="space-y-2 text-xs text-slate-400 pt-3 border-t border-[#38BDF8]/20">
                   <p className="flex items-center justify-between">
                     <span className="text-slate-400">Representative:</span>
-                    <span className="text-white font-semibold">{sup.contact_person}</span>
+                    <span className="text-slate-900 font-semibold">{sup.contact_person}</span>
                   </p>
                   <p className="flex items-center justify-between">
                     <span className="flex items-center gap-1.5 text-slate-400">
                       <Phone className="w-3.5 h-3.5 text-[#38BDF8]" /> Phone:
                     </span>
-                    <span className="text-white font-medium">{sup.phone}</span>
+                    <span className="text-slate-900 font-medium">{sup.phone}</span>
                   </p>
                   <p className="flex items-center justify-between">
                     <span className="flex items-center gap-1.5 text-slate-400">
-                      <Mail className="w-3.5 h-3.5 text-[#D4AF37]" /> Email:
+                      <Mail className="w-3.5 h-3.5 text-blue-600" /> Email:
                     </span>
-                    <span className="text-white font-medium truncate max-w-[180px]">{sup.email}</span>
+                    <span className="text-slate-900 font-medium truncate max-w-[180px]">{sup.email}</span>
                   </p>
                   <p className="flex items-center justify-between">
                     <span className="text-slate-400">GSTIN:</span>
@@ -271,7 +271,7 @@ export default function SupplierManagementPage() {
                     <td className="py-4 px-5 font-mono font-bold text-[#38BDF8]">
                       {po.po_number}
                     </td>
-                    <td className="py-4 px-4 font-serif font-bold text-white text-sm">
+                    <td className="py-4 px-4 font-serif font-bold text-slate-900 text-sm">
                       {po.supplier_name}
                     </td>
                     <td className="py-4 px-4 text-center text-slate-400 font-medium">
@@ -280,7 +280,7 @@ export default function SupplierManagementPage() {
                     <td className="py-4 px-4 text-center text-slate-400 font-medium">
                       {po.expected_delivery}
                     </td>
-                    <td className="py-4 px-4 text-right font-serif font-bold text-[#D4AF37] text-base">
+                    <td className="py-4 px-4 text-right font-serif font-bold text-blue-600 text-base">
                       ₹{po.total_amount.toLocaleString("en-IN")}
                     </td>
                     <td className="py-4 px-5 text-center">

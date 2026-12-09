@@ -8,16 +8,22 @@ import {
   Package, Beer, BookOpen, UtensilsCrossed, Users, Truck,
   Receipt, TrendingUp, Store, ChevronRight, LogOut, ArrowLeft,
   Bell, CheckCircle2, Film, Bot, Calendar, PartyPopper, Image as ImageIcon,
-  ShieldCheck, Star, Key, RefreshCw, Clock, Layers
+  ShieldCheck, Star, Key, RefreshCw, Clock, Layers, Menu, X
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { LiveClock } from "@/components/LiveClock";
+import { PubliqLogo } from "@/components/PubliqLogo";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAuth();
   const [mounted, setMounted] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     setMounted(true);
@@ -235,24 +241,32 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const profile = getProfileMeta();
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-800 flex font-sans selection:bg-blue-600 selection:text-white">
-      {/* 1. PREMIUM WHITE ENTERPRISE SIDEBAR */}
-      <aside className="w-72 bg-white border-r border-slate-200/80 flex flex-col flex-shrink-0 z-30 shadow-sm">
+    <div className="min-h-screen bg-white text-slate-800 flex font-sans selection:bg-blue-600 selection:text-white">
+      {/* Mobile Sidebar Backdrop */}
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-slate-900/30 backdrop-blur-xs lg:hidden"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+
+      {/* 1. PURE WHITE RESPONSIVE ENTERPRISE SIDEBAR */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-72 bg-white border-r border-slate-200/90 flex flex-col flex-shrink-0 shadow-lg lg:shadow-sm transition-transform duration-200 lg:static lg:translate-x-0 ${
+          mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
         {/* Brand Header */}
         <div className="p-5 border-b border-slate-100 flex items-center justify-between bg-white">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200/80 p-1 flex items-center justify-center shadow-xs overflow-hidden">
-              <img src="/logo-badge.png?v=7" alt="PUBLIQ Emblem" className="w-full h-full object-contain" />
-            </div>
-            <div>
-              <h1 className="font-serif text-base font-bold tracking-tight text-slate-900">
-                PUBLIQ
-              </h1>
-              <p className="text-[10px] uppercase tracking-widest text-blue-600 font-bold">
-                Enterprise Hospitality
-              </p>
-            </div>
-          </div>
+          <PubliqLogo variant="emblem" size="md" href="/admin" subtitle="Enterprise Portal" />
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(false)}
+            className="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100"
+            aria-label="Close Sidebar"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
 
         {/* Current Active Role Badge & Outlet Info */}
@@ -365,16 +379,24 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </aside>
 
       {/* 2. MAIN CONTENT AREA */}
-      <div className="flex-1 flex flex-col overflow-y-auto">
-        {/* Top Operational Header (Pure White & Light Blue) */}
-        <header className="h-16 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-8 flex items-center justify-between sticky top-0 z-20 shadow-xs">
-          <div className="flex items-center gap-3">
-            <span className="text-xs uppercase font-extrabold tracking-wider text-blue-700 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse" />
+      <div className="flex-1 flex flex-col min-w-0 overflow-y-auto bg-white">
+        {/* Top Operational Header (Pure White with Colourful Gradient Accent) */}
+        <header className="h-16 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-20 shadow-xs">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              className="lg:hidden p-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700"
+              aria-label="Open Navigation"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <span className="text-xs uppercase font-extrabold tracking-wider bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent flex items-center gap-2 truncate">
+              <span className="w-2 h-2 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 animate-pulse shrink-0" />
               PUBLIQ ENTERPRISE PLATFORM
             </span>
-            <span className="text-slate-300">|</span>
-            <span className="text-xs text-slate-500 font-medium hidden sm:inline">
+            <span className="text-slate-300 hidden md:inline">|</span>
+            <span className="text-xs text-slate-500 font-medium hidden md:inline">
               5% GST Non-ITC Composition Mode (SAC 996331)
             </span>
           </div>
@@ -400,8 +422,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </header>
 
         {/* Page Content Canvas */}
-        <main className="p-8 flex-1 bg-[#F8FAFC]">
-          {children}
+        <main className="p-4 sm:p-6 lg:p-8 flex-1 bg-white">
+          <div className="max-w-[1680px] mx-auto w-full">{children}</div>
         </main>
       </div>
     </div>

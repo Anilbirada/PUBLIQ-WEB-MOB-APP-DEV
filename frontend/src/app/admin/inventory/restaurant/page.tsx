@@ -212,10 +212,10 @@ export default function RestaurantRawMaterialsPage() {
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-[#38BDF8] animate-pulse"></span>
             <span className="text-xs uppercase tracking-widest text-[#38BDF8] font-bold flex items-center gap-1.5">
-              <Package className="w-4 h-4 text-[#D4AF37]" /> Kitchen Pantry & Dry Store
+              <Package className="w-4 h-4 text-blue-600" /> Kitchen Pantry & Dry Store
             </span>
           </div>
-          <h1 className="font-serif text-3xl font-bold text-white mt-1">
+          <h1 className="font-serif text-3xl font-bold text-slate-900 mt-1">
             Kitchen Raw Materials & Dry Store
           </h1>
           <p className="text-xs text-slate-400 mt-0.5">
@@ -256,7 +256,7 @@ export default function RestaurantRawMaterialsPage() {
         <div className="bg-[#0B1528]/80 border border-[#38BDF8]/25 rounded-2xl p-5 shadow-xl space-y-1">
           <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Active Raw Materials</p>
           <div className="flex items-baseline justify-between">
-            <span className="font-serif text-3xl font-bold text-white">{materials.length}</span>
+            <span className="font-serif text-3xl font-bold text-slate-900">{materials.length}</span>
             <span className="text-xs font-semibold text-[#38BDF8] bg-[#070E1A] px-2 py-0.5 rounded-md border border-[#38BDF8]/30">Catalog SKUs</span>
           </div>
         </div>
@@ -264,7 +264,7 @@ export default function RestaurantRawMaterialsPage() {
         <div className="bg-[#0B1528]/80 border border-[#38BDF8]/25 rounded-2xl p-5 shadow-xl space-y-1">
           <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Inventory Value</p>
           <div className="flex items-baseline justify-between">
-            <span className="font-serif text-3xl font-bold text-[#D4AF37]">₹{totalValue.toLocaleString("en-IN")}</span>
+            <span className="font-serif text-3xl font-bold text-blue-600">₹{totalValue.toLocaleString("en-IN")}</span>
             <span className="text-xs font-semibold text-emerald-300 bg-emerald-950/60 px-2 py-0.5 rounded-md border border-emerald-400/30">Cost Value</span>
           </div>
         </div>
@@ -284,7 +284,7 @@ export default function RestaurantRawMaterialsPage() {
         <div className="bg-[#0B1528]/80 border border-[#38BDF8]/25 rounded-2xl p-5 shadow-xl space-y-1">
           <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Storage Category Count</p>
           <div className="flex items-baseline justify-between">
-            <span className="font-serif text-3xl font-bold text-white">{categories.length - 1}</span>
+            <span className="font-serif text-3xl font-bold text-slate-900">{categories.length - 1}</span>
             <span className="text-xs font-semibold text-sky-300 bg-sky-950/60 px-2 py-0.5 rounded-md border border-sky-400/30">Cold + Dry</span>
           </div>
         </div>
@@ -341,7 +341,7 @@ export default function RestaurantRawMaterialsPage() {
             <tbody className="divide-y divide-[#38BDF8]/15">
               {filteredMaterials.map(mat => (
                 <tr key={mat.id} className="hover:bg-[#0F223D]/50 transition-colors">
-                  <td className="py-4 px-5 font-serif font-bold text-white text-sm">
+                  <td className="py-4 px-5 font-serif font-bold text-slate-900 text-sm">
                     {mat.name}
                   </td>
                   <td className="py-4 px-4 font-mono text-[11px] text-slate-400">
@@ -353,7 +353,7 @@ export default function RestaurantRawMaterialsPage() {
                     </span>
                   </td>
                   <td className="py-4 px-4 text-center">
-                    <span className="font-serif font-bold text-white text-base">
+                    <span className="font-serif font-bold text-slate-900 text-base">
                       {mat.current_stock}
                     </span>
                     <span className="text-[11px] text-slate-400 ml-1">{mat.unit}</span>
@@ -361,10 +361,10 @@ export default function RestaurantRawMaterialsPage() {
                   <td className="py-4 px-4 text-center text-slate-400 font-medium">
                     {mat.min_reorder_level} {mat.unit}
                   </td>
-                  <td className="py-4 px-4 text-right font-medium text-white">
+                  <td className="py-4 px-4 text-right font-medium text-slate-900">
                     ₹{mat.cost_per_unit} / {mat.unit}
                   </td>
-                  <td className="py-4 px-4 text-right font-serif font-bold text-[#D4AF37] text-base">
+                  <td className="py-4 px-4 text-right font-serif font-bold text-blue-600 text-base">
                     ₹{mat.total_inventory_value.toLocaleString("en-IN")}
                   </td>
                   <td className="py-4 px-4 text-center">
@@ -400,7 +400,7 @@ export default function RestaurantRawMaterialsPage() {
             <div className="flex items-center justify-between border-b border-[#38BDF8]/20 pb-4">
               <div>
                 <span className="text-[10px] uppercase tracking-widest text-[#38BDF8] font-bold">Kitchen Log</span>
-                <h3 className="font-serif text-2xl font-bold text-white">Record Material Movement</h3>
+                <h3 className="font-serif text-2xl font-bold text-slate-900">Record Material Movement</h3>
                 <p className="text-xs text-slate-400 mt-0.5">{selectedMat.name} ({selectedMat.current_stock} {selectedMat.unit} in stock)</p>
               </div>
               <button 

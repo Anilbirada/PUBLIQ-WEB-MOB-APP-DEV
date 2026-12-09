@@ -58,20 +58,20 @@ export const Navbar: React.FC = () => {
 
   return (
     <>
-      {/* Real-Time Live Restaurant Clock & Operations Bar */}
-      <div className="bg-slate-900 text-slate-300 py-1.5 px-3 sm:px-4 border-b border-slate-800 text-[11px] font-medium block">
+      {/* Real-Time Live Restaurant Clock & Operations Bar (Vibrant Blue-Purple Gradient) */}
+      <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white py-1.5 px-3 sm:px-4 text-[11px] font-medium block">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-1.5 sm:gap-3">
           <div className="flex items-center gap-2 sm:gap-3">
-            <span className="flex items-center gap-1.5 text-emerald-400 font-bold text-[10px] sm:text-xs">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="flex items-center gap-1.5 text-emerald-200 font-bold text-[10px] sm:text-xs">
+              <span className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse" />
               LIVE RESTAURANT SERVICE • Dine-In &amp; Resto-Bar
             </span>
-            <span className="text-slate-600 hidden md:inline">|</span>
-            <span className="text-slate-400 hidden md:inline text-[10px]">Haragadde, Anekal Main Road, Bengaluru</span>
+            <span className="text-white/40 hidden md:inline">|</span>
+            <span className="text-blue-100 hidden md:inline text-[10px]">Haragadde, Anekal Main Road, Bengaluru</span>
           </div>
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <span className="text-[9px] sm:text-[10px] uppercase font-bold text-slate-400">Live Clock:</span>
-            <LiveClock variant="digital" showSeconds={true} showDate={true} className="py-0.5 px-2 sm:px-2.5 bg-slate-800/90 border-slate-700 text-[10px] sm:text-xs" />
+            <span className="text-[9px] sm:text-[10px] uppercase font-bold text-blue-100">Live Clock:</span>
+            <LiveClock variant="digital" showSeconds={true} showDate={true} className="py-0.5 px-2 sm:px-2.5 bg-white/15 border-white/25 text-white text-[10px] sm:text-xs rounded-lg" />
           </div>
         </div>
       </div>
@@ -134,7 +134,7 @@ export const Navbar: React.FC = () => {
 
               <a
                 href="/reservations"
-                className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold text-xs tracking-wider uppercase hover:shadow-md transition-all shadow-xs"
+                className="hidden sm:inline-flex px-4 py-2 sm:py-2.5 rounded-xl bg-gradient-to-r from-orange-500 via-rose-500 to-pink-500 text-white font-bold text-xs tracking-wider uppercase hover:shadow-md transition-all shadow-xs"
               >
                 RESERVE TABLE
               </a>
@@ -142,7 +142,7 @@ export const Navbar: React.FC = () => {
               {/* Portal & Role Login Button */}
               <a
                 href="/login"
-                className="inline-flex items-center gap-1.5 px-3 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white font-bold text-xs tracking-wider uppercase hover:shadow-md transition-all shadow-xs"
+                className="inline-flex items-center gap-1.5 px-2.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white font-bold text-xs tracking-wider uppercase hover:shadow-md transition-all shadow-xs"
                 title="Employee & Role Login"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />

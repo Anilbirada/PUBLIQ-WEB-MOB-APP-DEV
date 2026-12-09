@@ -222,24 +222,24 @@ export default function AdminPdfMenuImportPage() {
   const modalDoc = pdfModalType === "FOOD" ? activePdfs.food : pdfModalType === "BAR" ? activePdfs.bar : null;
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-slate-100">
+    <div className="space-y-8 max-w-7xl mx-auto px-2 sm:px-4 lg:px-6 py-4 text-slate-900">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#D4AF37]/25">
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-200">
         <div className="flex items-center gap-4">
           <Link
             href="/admin/menu"
-            className="p-2.5 rounded-full bg-[#0A111F] hover:bg-[#0F1626] border border-[#D4AF37]/30 text-[#D4AF37]"
+            className="p-2.5 rounded-full bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 shadow-xs"
           >
             <ArrowLeft className="w-5 h-5" />
           </Link>
           <div>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#0F223D] text-[#38BDF8] text-[10px] font-bold uppercase tracking-wider border border-[#38BDF8]/30">
+            <span className="px-3 py-1 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 text-white text-[10px] font-bold uppercase tracking-wider shadow-xs">
               Official PDF Menu Manager
             </span>
-            <h1 className="font-serif text-2xl sm:text-3xl font-bold text-white mt-1">
+            <h1 className="publiq-page-title mt-2">
               Food &amp; Bar Menu PDF Upload &amp; Publish
             </h1>
-            <p className="text-xs text-slate-300 mt-1">
+            <p className="text-sm text-slate-600 mt-1">
               Upload official Food or Bar PDFs, verify extracted items &amp; exact prices, and publish to the live text-only customer menu without deleting historical orders.
             </p>
           </div>
@@ -247,15 +247,15 @@ export default function AdminPdfMenuImportPage() {
       </div>
 
       {statusMsg && (
-        <div className="p-4 rounded-2xl bg-emerald-950/70 border border-emerald-500/50 text-emerald-200 flex items-center gap-3 text-xs font-medium">
-          <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center gap-3 text-sm font-medium">
+          <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
           <span>{statusMsg}</span>
         </div>
       )}
 
       {errorMsg && (
-        <div className="p-4 rounded-2xl bg-rose-950/70 border border-rose-500/50 text-rose-200 flex items-center gap-3 text-xs font-medium">
-          <AlertTriangle className="w-5 h-5 text-rose-400 shrink-0" />
+        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 flex items-center gap-3 text-sm font-medium">
+          <AlertTriangle className="w-5 h-5 text-rose-600 shrink-0" />
           <span>{errorMsg}</span>
         </div>
       )}
@@ -268,22 +268,26 @@ export default function AdminPdfMenuImportPage() {
           return (
             <div
               key={mt}
-              className={`rounded-2xl p-6 border transition-all ${
+              className={`rounded-2xl p-6 border bg-white transition-all shadow-sm ${
                 isSelected
-                  ? "bg-[#0F172A] border-[#D4AF37] shadow-[0_0_25px_rgba(212,175,55,0.15)]"
-                  : "bg-[#0A111F] border-slate-800"
+                  ? "border-blue-500 ring-2 ring-blue-500/15"
+                  : "border-slate-200"
               }`}
             >
               <div className="flex items-start justify-between gap-4 mb-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#D4AF37]/15 border border-[#D4AF37]/40 flex items-center justify-center text-[#D4AF37]">
+                  <div className={`w-11 h-11 rounded-xl flex items-center justify-center text-white shadow-sm ${
+                    mt === "FOOD"
+                      ? "bg-gradient-to-br from-orange-500 to-pink-500"
+                      : "bg-gradient-to-br from-blue-600 to-purple-600"
+                  }`}>
                     {mt === "FOOD" ? <Utensils className="w-5 h-5" /> : <Wine className="w-5 h-5" />}
                   </div>
                   <div>
-                    <h2 className="font-serif text-lg font-bold text-white">
+                    <h2 className="publiq-card-title">
                       {mt === "FOOD" ? "Food Menu PDF" : "Bar Menu PDF"}
                     </h2>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs text-slate-500">
                       {info
                         ? `${info.original_filename} • ${info.page_count} pages • ${info.active_items_count} active items`
                         : "No PDF uploaded yet"}
@@ -291,10 +295,10 @@ export default function AdminPdfMenuImportPage() {
                   </div>
                 </div>
                 <span
-                  className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase ${
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-bold uppercase ${
                     info?.is_active
-                      ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
-                      : "bg-amber-500/20 text-amber-300 border border-amber-500/40"
+                      ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                      : "bg-amber-50 text-amber-700 border border-amber-200"
                   }`}
                 >
                   {info?.is_active ? "Published" : "Pending Upload"}
@@ -302,7 +306,7 @@ export default function AdminPdfMenuImportPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5">
-                <label className="px-4 py-2.5 rounded-xl bg-[#D4AF37] hover:bg-[#e5c14d] text-slate-950 text-xs font-extrabold cursor-pointer flex items-center gap-2">
+                <label className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:opacity-95 text-white text-xs font-bold cursor-pointer flex items-center gap-2 shadow-sm">
                   <Upload className="w-4 h-4" />
                   <span>{isUploading === mt ? "Extracting..." : `Upload ${mt === "FOOD" ? "Food" : "Bar"} PDF`}</span>
                   <input
@@ -318,9 +322,9 @@ export default function AdminPdfMenuImportPage() {
                   <button
                     type="button"
                     onClick={() => setPdfModalType(mt)}
-                    className="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white flex items-center gap-1.5"
+                    className="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-xs font-bold text-slate-800 flex items-center gap-1.5"
                   >
-                    <Eye className="w-3.5 h-3.5 text-[#D4AF37]" />
+                    <Eye className="w-3.5 h-3.5 text-blue-600" />
                     <span>Preview PDF</span>
                   </button>
                 )}
@@ -328,10 +332,10 @@ export default function AdminPdfMenuImportPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedType(mt)}
-                  className={`px-3.5 py-2.5 rounded-xl text-xs font-semibold border ${
+                  className={`px-3.5 py-2.5 rounded-xl text-xs font-bold border ${
                     isSelected
-                      ? "bg-slate-800 border-[#D4AF37]/60 text-[#D4AF37]"
-                      : "bg-transparent border-slate-700 text-slate-300 hover:bg-slate-800"
+                      ? "bg-blue-50 border-blue-300 text-blue-700"
+                      : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
                   }`}
                 >
                   Review Drafts
@@ -343,13 +347,13 @@ export default function AdminPdfMenuImportPage() {
       </div>
 
       {/* Draft Review & Publish Section */}
-      <div className="bg-[#0A111F] border border-slate-800 rounded-2xl p-6 space-y-5">
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="font-serif text-xl font-bold text-white">
+            <h2 className="publiq-section-title">
               Review Extracted {selectedType === "FOOD" ? "Food" : "Bar"} Items ({drafts.length})
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500">
               {draftDoc
                 ? `Latest upload: ${draftDoc.original_filename} • ${includedCount} included • ${reviewCount} flagged for review`
                 : `Upload a ${selectedType.toLowerCase()} menu PDF above to extract items.`}
@@ -362,10 +366,10 @@ export default function AdminPdfMenuImportPage() {
                 key={fm}
                 type="button"
                 onClick={() => setFilterMode(fm)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold border ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold border ${
                   filterMode === fm
-                    ? "bg-[#D4AF37] text-slate-950 border-[#D4AF37]"
-                    : "bg-slate-900 text-slate-300 border-slate-700"
+                    ? "bg-gradient-to-r from-blue-600 to-purple-600 text-white border-transparent"
+                    : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
                 }`}
               >
                 {fm === "ALL"
@@ -380,7 +384,7 @@ export default function AdminPdfMenuImportPage() {
               type="button"
               onClick={handlePublish}
               disabled={isPublishing || includedCount === 0}
-              className="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-700 text-slate-950 disabled:text-slate-400 text-xs font-extrabold flex items-center gap-2"
+              className="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 disabled:from-slate-200 disabled:to-slate-200 text-white disabled:text-slate-500 text-xs font-extrabold flex items-center gap-2 shadow-sm"
             >
               {isPublishing ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
               <span>Publish {selectedType === "FOOD" ? "Food" : "Bar"} Menu</span>
@@ -390,13 +394,13 @@ export default function AdminPdfMenuImportPage() {
 
         {/* Add Manual Draft Item */}
         {draftDoc && (
-          <form onSubmit={handleAddManualItem} className="grid grid-cols-1 sm:grid-cols-5 gap-2.5 bg-slate-900/70 p-3 rounded-xl border border-slate-800">
+          <form onSubmit={handleAddManualItem} className="grid grid-cols-1 sm:grid-cols-5 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
             <input
               type="text"
               placeholder="Category (e.g. Beer)"
               value={newCategory}
               onChange={(e) => setNewCategory(e.target.value)}
-              className="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"
+              className="px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900"
               required
             />
             <input
@@ -404,7 +408,7 @@ export default function AdminPdfMenuImportPage() {
               placeholder="Item Name"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
-              className="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white sm:col-span-2"
+              className="px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 sm:col-span-2"
               required
             />
             <input
@@ -412,7 +416,7 @@ export default function AdminPdfMenuImportPage() {
               placeholder="Size/Qty (e.g. 650 ml BTL)"
               value={newSize}
               onChange={(e) => setNewSize(e.target.value)}
-              className="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"
+              className="px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900"
             />
             <div className="flex gap-2">
               <input
@@ -421,12 +425,12 @@ export default function AdminPdfMenuImportPage() {
                 placeholder="₹ Price"
                 value={newPrice}
                 onChange={(e) => setNewPrice(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white"
+                className="w-full px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-900"
                 required
               />
               <button
                 type="submit"
-                className="px-3 py-2 rounded-lg bg-[#D4AF37] text-slate-950 text-xs font-bold flex items-center gap-1 shrink-0"
+                className="px-3 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-purple-600 text-white text-xs font-bold flex items-center gap-1 shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Add</span>
@@ -436,9 +440,9 @@ export default function AdminPdfMenuImportPage() {
         )}
 
         {/* Drafts Table */}
-        <div className="overflow-x-auto max-h-[520px] border border-slate-800 rounded-xl">
+        <div className="overflow-x-auto max-h-[520px] border border-slate-200 rounded-xl">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-900 text-slate-300 sticky top-0 z-10">
+            <thead className="bg-slate-50 text-slate-700 sticky top-0 z-10 border-b border-slate-200">
               <tr>
                 <th className="p-3">Include</th>
                 <th className="p-3">Category</th>
@@ -449,9 +453,9 @@ export default function AdminPdfMenuImportPage() {
                 <th className="p-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/80">
+            <tbody className="divide-y divide-slate-100">
               {filteredDrafts.map((d) => (
-                <tr key={d.id} className={d.needs_review ? "bg-amber-950/25" : "hover:bg-slate-900/40"}>
+                <tr key={d.id} className={d.needs_review ? "bg-amber-50/70" : "hover:bg-slate-50"}>
                   <td className="p-3">
                     <input
                       type="checkbox"
@@ -467,7 +471,7 @@ export default function AdminPdfMenuImportPage() {
                         e.target.value !== d.category_name &&
                         handleUpdateDraft(d.id, { category_name: e.target.value })
                       }
-                      className="bg-transparent border-b border-transparent focus:border-[#D4AF37] outline-none w-28 text-slate-200"
+                      className="bg-transparent border-b border-transparent focus:border-blue-600 outline-none w-28 text-slate-700"
                     />
                   </td>
                   <td className="p-3">
@@ -478,7 +482,7 @@ export default function AdminPdfMenuImportPage() {
                         e.target.value !== d.item_name &&
                         handleUpdateDraft(d.id, { item_name: e.target.value, needs_review: false })
                       }
-                      className="bg-transparent border-b border-transparent focus:border-[#D4AF37] outline-none w-full min-w-[200px] font-medium text-white"
+                      className="bg-transparent border-b border-transparent focus:border-blue-600 outline-none w-full min-w-[200px] font-semibold text-slate-900"
                     />
                   </td>
                   <td className="p-3">
@@ -489,7 +493,7 @@ export default function AdminPdfMenuImportPage() {
                         e.target.value !== (d.size_qty || "") &&
                         handleUpdateDraft(d.id, { size_qty: e.target.value })
                       }
-                      className="bg-transparent border-b border-transparent focus:border-[#D4AF37] outline-none w-28 text-slate-300"
+                      className="bg-transparent border-b border-transparent focus:border-blue-600 outline-none w-28 text-slate-600"
                     />
                   </td>
                   <td className="p-3">
@@ -503,16 +507,16 @@ export default function AdminPdfMenuImportPage() {
                           handleUpdateDraft(d.id, { price: val, needs_review: false });
                         }
                       }}
-                      className="bg-slate-900 border border-slate-700 rounded px-2 py-1 w-20 text-amber-300 font-bold"
+                      className="bg-white border border-slate-300 rounded px-2 py-1 w-20 text-blue-700 font-bold"
                     />
                   </td>
                   <td className="p-3">
                     {d.needs_review ? (
-                      <span className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">
+                      <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">
                         Needs Review
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">
+                      <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">
                         Verified
                       </span>
                     )}
@@ -521,7 +525,7 @@ export default function AdminPdfMenuImportPage() {
                     <button
                       type="button"
                       onClick={() => handleDeleteDraft(d.id)}
-                      className="p-1.5 rounded hover:bg-rose-900/60 text-rose-400"
+                      className="p-1.5 rounded hover:bg-rose-50 text-rose-600"
                       title="Delete draft item"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -531,7 +535,7 @@ export default function AdminPdfMenuImportPage() {
               ))}
               {filteredDrafts.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="p-8 text-center text-slate-400">
+                  <td colSpan={7} className="p-8 text-center text-slate-500">
                     No draft items to display for {selectedType}.
                   </td>
                 </tr>

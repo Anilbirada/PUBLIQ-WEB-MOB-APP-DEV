@@ -98,50 +98,41 @@ export default function ProductDetailPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#070B12] text-slate-100 py-10 sm:py-14 selection:bg-[#D4AF37] selection:text-[#070B12]">
+    <div className="min-h-screen bg-white text-slate-900 py-10 sm:py-14">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <button
           onClick={() => router.back()}
-          className="inline-flex items-center gap-2 text-xs font-bold text-[#D4AF37] hover:text-[#E5C378] mb-6 transition-colors"
+          className="inline-flex items-center gap-2 text-sm font-bold text-blue-600 hover:text-purple-600 mb-6 transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Menu</span>
         </button>
 
-        <div className="bg-[#0A111F] rounded-3xl overflow-hidden border border-[#D4AF37]/30 shadow-2xl">
-          {/* Large Hero Image */}
-          <div className="relative h-72 sm:h-96 w-full bg-[#070B12]">
-            <img
-              src={product.image_url || "/images/publiq/food_signature.webp"}
-              alt={product.name}
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0A111F] via-[#0A111F]/30 to-transparent" />
-            <div className="absolute bottom-4 left-6 right-6 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                {product.is_veg ? (
-                  <span className="bg-emerald-950/80 text-emerald-400 border border-emerald-500/50 text-xs font-bold px-3 py-1 rounded backdrop-blur-sm">
-                    PURE VEG
-                  </span>
-                ) : (
-                  <span className="bg-rose-950/80 text-rose-400 border border-rose-500/50 text-xs font-bold px-3 py-1 rounded backdrop-blur-sm">
-                    NON-VEG
-                  </span>
-                )}
-                {product.is_signature && (
-                  <span className="bg-gradient-to-r from-[#D4AF37] to-[#B38728] text-[#070B12] text-xs font-bold px-3 py-1 rounded flex items-center gap-1 shadow">
-                    <Flame className="w-3.5 h-3.5" />
-                    SIGNATURE
-                  </span>
-                )}
-              </div>
-              {product.preparation_time_minutes > 0 && (
-                <span className="flex items-center gap-1 text-xs text-slate-300 bg-black/60 px-3 py-1 rounded backdrop-blur-sm border border-[#D4AF37]/20">
-                  <Clock className="w-3.5 h-3.5 text-[#D4AF37]" />
-                  ~{product.preparation_time_minutes} mins
+        <div className="bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-lg p-6 sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+            <div className="flex items-center gap-2">
+              {product.is_veg ? (
+                <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-3 py-1 rounded-full">
+                  PURE VEG
+                </span>
+              ) : (
+                <span className="bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold px-3 py-1 rounded-full">
+                  NON-VEG
+                </span>
+              )}
+              {product.is_signature && (
+                <span className="bg-gradient-to-r from-orange-500 to-pink-500 text-white text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1 shadow-xs">
+                  <Flame className="w-3.5 h-3.5" />
+                  SIGNATURE
                 </span>
               )}
             </div>
+            {product.preparation_time_minutes > 0 && (
+              <span className="flex items-center gap-1 text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1 rounded-full">
+                <Clock className="w-3.5 h-3.5 text-blue-600" />
+                ~{product.preparation_time_minutes} mins
+              </span>
+            )}
           </div>
 
           <div className="p-6 sm:p-8 space-y-6">

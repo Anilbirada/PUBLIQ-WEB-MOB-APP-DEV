@@ -255,10 +255,10 @@ export default function LiquorInventoryPage() {
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-[#38BDF8] animate-pulse"></span>
             <span className="text-xs uppercase tracking-widest text-[#38BDF8] font-bold flex items-center gap-1.5">
-              <Wine className="w-4 h-4 text-[#D4AF37]" /> Cellar Vault & Excise Peg Tracking
+              <Wine className="w-4 h-4 text-blue-600" /> Cellar Vault & Excise Peg Tracking
             </span>
           </div>
-          <h1 className="font-serif text-3xl font-bold text-white mt-1">
+          <h1 className="font-serif text-3xl font-bold text-slate-900 mt-1">
             Liquor & Bar Inventory Control
           </h1>
           <p className="text-xs text-slate-400 mt-0.5">
@@ -299,7 +299,7 @@ export default function LiquorInventoryPage() {
         <div className="bg-[#0B1528]/80 border border-[#38BDF8]/25 rounded-2xl p-5 shadow-xl space-y-1">
           <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Sealed Bottles</p>
           <div className="flex items-baseline justify-between">
-            <span className="font-serif text-3xl font-bold text-white">{totalSealed}</span>
+            <span className="font-serif text-3xl font-bold text-slate-900">{totalSealed}</span>
             <span className="text-xs font-semibold text-[#38BDF8] bg-[#070E1A] px-2 py-0.5 rounded-md border border-[#38BDF8]/30">Full Stock</span>
           </div>
         </div>
@@ -307,7 +307,7 @@ export default function LiquorInventoryPage() {
         <div className="bg-[#0B1528]/80 border border-[#38BDF8]/25 rounded-2xl p-5 shadow-xl space-y-1">
           <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Available 30ml Servings</p>
           <div className="flex items-baseline justify-between">
-            <span className="font-serif text-3xl font-bold text-white">{totalPegs.toLocaleString()}</span>
+            <span className="font-serif text-3xl font-bold text-slate-900">{totalPegs.toLocaleString()}</span>
             <span className="text-xs font-semibold text-sky-300 bg-sky-950/60 px-2 py-0.5 rounded-md border border-sky-400/30">Pegs Ready</span>
           </div>
         </div>
@@ -315,7 +315,7 @@ export default function LiquorInventoryPage() {
         <div className="bg-[#0B1528]/80 border border-[#38BDF8]/25 rounded-2xl p-5 shadow-xl space-y-1">
           <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Excise Asset Valuation</p>
           <div className="flex items-baseline justify-between">
-            <span className="font-serif text-3xl font-bold text-[#D4AF37]">₹{totalAssetValue.toLocaleString("en-IN")}</span>
+            <span className="font-serif text-3xl font-bold text-blue-600">₹{totalAssetValue.toLocaleString("en-IN")}</span>
             <span className="text-xs font-semibold text-emerald-300 bg-emerald-950/60 px-2 py-0.5 rounded-md border border-emerald-400/30">Cost Value</span>
           </div>
         </div>
@@ -387,7 +387,7 @@ export default function LiquorInventoryPage() {
                 return (
                   <tr key={item.id} className="hover:bg-[#0F223D]/50 transition-colors">
                     <td className="py-4 px-5">
-                      <div className="font-serif font-bold text-white text-sm">{item.brand_name}</div>
+                      <div className="font-serif font-bold text-slate-900 text-sm">{item.brand_name}</div>
                       <div className="text-[11px] text-slate-400 flex items-center gap-1.5 mt-0.5">
                         <span className="inline-block w-2 h-2 rounded-full bg-[#38BDF8]"></span>
                         <span className="font-semibold text-[#38BDF8]">{item.category}</span>
@@ -396,7 +396,7 @@ export default function LiquorInventoryPage() {
                     <td className="py-4 px-4 text-slate-400 font-mono font-medium text-[11px]">
                       {item.excise_code}
                     </td>
-                    <td className="py-4 px-4 text-center font-semibold text-white">
+                    <td className="py-4 px-4 text-center font-semibold text-slate-900">
                       {item.bottle_volume_ml} ml
                     </td>
                     <td className="py-4 px-4 text-center">
@@ -409,7 +409,7 @@ export default function LiquorInventoryPage() {
                       </span>
                     </td>
                     <td className="py-4 px-4 text-center min-w-[140px]">
-                      <div className="font-serif font-bold text-white">{item.open_bottle_remaining_ml} ml</div>
+                      <div className="font-serif font-bold text-slate-900">{item.open_bottle_remaining_ml} ml</div>
                       <div className="w-full bg-[#070E1A] h-2 rounded-full mt-1.5 overflow-hidden border border-[#38BDF8]/20">
                         <div 
                           className={`h-full rounded-full ${openPercent > 30 ? "bg-[#38BDF8]" : "bg-rose-500"}`}
@@ -417,11 +417,11 @@ export default function LiquorInventoryPage() {
                         ></div>
                       </div>
                     </td>
-                    <td className="py-4 px-4 text-center font-serif font-bold text-[#D4AF37] text-base">
+                    <td className="py-4 px-4 text-center font-serif font-bold text-blue-600 text-base">
                       {item.pegs_available_30ml}
                     </td>
                     <td className="py-4 px-4 text-right">
-                      <div className="font-serif font-bold text-white">₹{item.selling_price_30ml} / ₹{item.selling_price_60ml}</div>
+                      <div className="font-serif font-bold text-slate-900">₹{item.selling_price_30ml} / ₹{item.selling_price_60ml}</div>
                       <div className="text-[11px] text-slate-400">Cost: ₹{item.cost_per_bottle}</div>
                     </td>
                     <td className="py-4 px-4 text-center">
@@ -468,7 +468,7 @@ export default function LiquorInventoryPage() {
             <div className="flex items-center justify-between border-b border-[#38BDF8]/20 pb-4">
               <div>
                 <span className="text-[10px] uppercase tracking-widest text-[#38BDF8] font-bold">Bar Log</span>
-                <h3 className="font-serif text-2xl font-bold text-white">Record Liquor Adjustment</h3>
+                <h3 className="font-serif text-2xl font-bold text-slate-900">Record Liquor Adjustment</h3>
                 <p className="text-xs text-slate-400 mt-0.5">{selectedItem.brand_name}</p>
               </div>
               <button 

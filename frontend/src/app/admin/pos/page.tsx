@@ -223,7 +223,7 @@ export default function PosPage() {
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#38BDF8] block">
                 LIVE FLOOR SELECTOR
               </span>
-              <h2 className="text-base font-serif font-bold text-white flex items-center gap-2">
+              <h2 className="text-base font-serif font-bold text-slate-900 flex items-center gap-2">
                 Restaurant & Bar Dining Tables
               </h2>
             </div>
@@ -256,11 +256,11 @@ export default function PosPage() {
                       ? "border-[#38BDF8] bg-[#0F223D] ring-2 ring-[#38BDF8]/40 shadow-lg text-white"
                       : isOccupied
                       ? "border-amber-500/50 bg-[#1A1408]/90 hover:bg-[#251A08] text-white shadow-xs"
-                      : "border-[#38BDF8]/20 bg-[#070E1A] hover:bg-[#0D1F38] hover:border-[#38BDF8]/40 text-slate-200"
+                      : "border-[#38BDF8]/20 bg-[#070E1A] hover:bg-[#0D1F38] hover:border-[#38BDF8]/40 text-slate-800"
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1">
-                    <span className="font-serif font-bold text-xs text-white">T-{t.table_number}</span>
+                    <span className="font-serif font-bold text-xs text-slate-900">T-{t.table_number}</span>
                     <span
                       className={`w-2 h-2 rounded-full ${
                         isOccupied ? "bg-amber-400 animate-pulse" : "bg-emerald-400"
@@ -288,7 +288,7 @@ export default function PosPage() {
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#38BDF8] block">
                 SPEED ORDERING
               </span>
-              <h3 className="text-sm font-serif font-bold text-white">
+              <h3 className="text-sm font-serif font-bold text-slate-900">
                 Quick Menu Addition (Staff POS)
               </h3>
             </div>
@@ -309,11 +309,11 @@ export default function PosPage() {
                   <span className={`text-[8px] px-1.5 py-0.5 rounded font-bold uppercase ${dish.is_alcohol ? "bg-purple-950/80 text-purple-300 border border-purple-500/40" : "bg-emerald-950/80 text-emerald-300 border border-emerald-500/40"}`}>
                     {dish.is_alcohol ? "BAR" : "FOOD"}
                   </span>
-                  <p className="text-xs font-semibold text-white mt-1 line-clamp-1">{dish.name}</p>
+                  <p className="text-xs font-semibold text-slate-900 mt-1 line-clamp-1">{dish.name}</p>
                 </div>
                 <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-[#38BDF8]/15">
                   <span className="text-xs font-bold text-[#38BDF8]">₹{dish.price}</span>
-                  <span className="text-[10px] text-[#D4AF37] font-bold">+ ADD</span>
+                  <span className="text-[10px] text-blue-600 font-bold">+ ADD</span>
                 </div>
               </button>
             ))}
@@ -330,7 +330,7 @@ export default function PosPage() {
               <span className="text-[10px] uppercase font-bold text-[#38BDF8] tracking-wider block">
                 CURRENT TABLE BILL
               </span>
-              <h2 className="font-serif text-xl font-bold text-white">
+              <h2 className="font-serif text-xl font-bold text-slate-900">
                 {selectedTable ? `Table ${selectedTable.table_number}` : "Select Table"}
                 <span className="text-xs font-normal text-slate-400 ml-2">
                   ({selectedTable?.dining_area || "Main"})
@@ -350,8 +350,8 @@ export default function PosPage() {
 
           {currentOrder && (
             <div className="text-xs text-slate-300 flex items-center justify-between pt-1">
-              <span>Guest: <strong className="text-white">{currentOrder.customer_name}</strong></span>
-              <span>Phone: <strong className="text-white">{currentOrder.customer_phone || "In-Restaurant"}</strong></span>
+              <span>Guest: <strong className="text-slate-900">{currentOrder.customer_name}</strong></span>
+              <span>Phone: <strong className="text-slate-900">{currentOrder.customer_phone || "In-Restaurant"}</strong></span>
             </div>
           )}
         </div>
@@ -365,7 +365,7 @@ export default function PosPage() {
                 className="p-3 bg-[#070E1A] rounded-2xl border border-[#38BDF8]/20 flex items-center justify-between text-xs"
               >
                 <div>
-                  <p className="font-semibold text-white">{it.quantity}x {it.item_name}</p>
+                  <p className="font-semibold text-slate-900">{it.quantity}x {it.item_name}</p>
                   {it.variant_name && (
                     <span className="text-[10px] text-[#38BDF8] font-medium">{it.variant_name}</span>
                   )}
@@ -376,7 +376,7 @@ export default function PosPage() {
           ) : (
             <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-400">
               <ShoppingCart className="w-10 h-10 mb-2 opacity-30 text-[#38BDF8]" />
-              <p className="text-xs font-semibold text-white">Table is currently empty</p>
+              <p className="text-xs font-semibold text-slate-900">Table is currently empty</p>
               <p className="text-[10px] text-slate-400">Select an occupied table or append items from the menu</p>
             </div>
           )}
@@ -389,7 +389,7 @@ export default function PosPage() {
             <div className="space-y-1.5 text-xs bg-[#070E1A] p-3.5 rounded-2xl border border-[#38BDF8]/20">
               <div className="flex justify-between text-slate-300">
                 <span>Items Subtotal:</span>
-                <span className="text-white font-semibold">₹{subtotal.toFixed(2)}</span>
+                <span className="text-slate-900 font-semibold">₹{subtotal.toFixed(2)}</span>
               </div>
 
               {/* Discount Selector */}
@@ -398,24 +398,24 @@ export default function PosPage() {
                   VIP / Member Discount:
                   <button
                     onClick={() => setDiscountAmount(discountAmount === 0 ? subtotal * 0.1 : 0)}
-                    className="text-[10px] text-[#D4AF37] font-bold underline ml-1"
+                    className="text-[10px] text-blue-600 font-bold underline ml-1"
                   >
                     {discountAmount > 0 ? "Remove" : "Apply 10%"}
                   </button>
                 </span>
-                <span className="text-[#D4AF37] font-semibold">-₹{discountAmount.toFixed(2)}</span>
+                <span className="text-blue-600 font-semibold">-₹{discountAmount.toFixed(2)}</span>
               </div>
 
               <div className="flex justify-between text-slate-300">
                 <span>CGST (2.5%):</span>
-                <span className="text-white">₹{cgst.toFixed(2)}</span>
+                <span className="text-slate-900">₹{cgst.toFixed(2)}</span>
               </div>
               <div className="flex justify-between text-slate-300">
                 <span>SGST (2.5%):</span>
-                <span className="text-white">₹{sgst.toFixed(2)}</span>
+                <span className="text-slate-900">₹{sgst.toFixed(2)}</span>
               </div>
 
-              <div className="flex justify-between text-sm font-bold text-white pt-2 border-t border-[#38BDF8]/20">
+              <div className="flex justify-between text-sm font-bold text-slate-900 pt-2 border-t border-[#38BDF8]/20">
                 <span>Total Payable:</span>
                 <span className="text-[#38BDF8] font-serif text-lg">₹{grandTotal.toFixed(2)}</span>
               </div>
@@ -487,7 +487,7 @@ export default function PosPage() {
                 <div className="w-12 h-12 rounded-2xl bg-[#070E1A] border border-[#38BDF8]/40 text-[#38BDF8] flex items-center justify-center mx-auto mb-2 shadow-lg">
                   <Receipt className="w-6 h-6" />
                 </div>
-                <h3 className="font-serif text-lg font-bold text-white">TAX INVOICE GENERATED</h3>
+                <h3 className="font-serif text-lg font-bold text-slate-900">TAX INVOICE GENERATED</h3>
                 <p className="text-[10px] text-[#38BDF8] uppercase font-bold tracking-wider">
                   PUBLIQ HOSPITALITY PVT LTD
                 </p>
@@ -497,7 +497,7 @@ export default function PosPage() {
               <div className="p-4 bg-[#070E1A] rounded-2xl border border-[#38BDF8]/20 space-y-2 text-xs">
                 <div className="flex justify-between">
                   <span className="text-slate-400">Invoice Number:</span>
-                  <span className="font-bold text-white">{lastBill.bill_number}</span>
+                  <span className="font-bold text-slate-900">{lastBill.bill_number}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-400">Bill Date & Time:</span>
@@ -510,17 +510,17 @@ export default function PosPage() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-400">Table:</span>
-                  <span className="font-bold text-white">Table {lastBill.table_number}</span>
+                  <span className="font-bold text-slate-900">Table {lastBill.table_number}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-400">CGST (2.5%):</span>
-                  <span className="text-white">₹{lastBill.cgst}</span>
+                  <span className="text-slate-900">₹{lastBill.cgst}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-400">SGST (2.5%):</span>
-                  <span className="text-white">₹{lastBill.sgst}</span>
+                  <span className="text-slate-900">₹{lastBill.sgst}</span>
                 </div>
-                <div className="flex justify-between font-bold text-white border-t border-[#38BDF8]/20 pt-2">
+                <div className="flex justify-between font-bold text-slate-900 border-t border-[#38BDF8]/20 pt-2">
                   <span>Settled Amount:</span>
                   <span className="text-[#38BDF8] text-sm">₹{lastBill.final_amount}</span>
                 </div>

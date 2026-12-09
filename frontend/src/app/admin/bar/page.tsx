@@ -164,21 +164,21 @@ export default function BarOrderPage() {
           <div className="flex items-center gap-2 mb-1">
             <span className="w-2.5 h-2.5 rounded-full bg-cyan-500 animate-pulse"></span>
             <span className="text-xs uppercase tracking-wider text-cyan-700 font-bold flex items-center gap-1.5">
-              <Wine className="w-4 h-4 text-cyan-600" /> Resto-Bar Dispense & Mixology Station
+              <Wine className="w-4 h-4 text-cyan-600" /> Bar Orders
             </span>
           </div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Active Drink Orders & Peg Dispenser
+          <h1 className="publiq-page-title">
+            Drink Orders &amp; Bar Counter
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1 font-medium">
-            Automated ML-deduction, bottle peg ledger tracking, and cocktail prep queue.
+            See incoming drink orders, start preparing cocktails or pours, and mark orders ready to serve.
           </p>
         </div>
 
         <div className="flex items-center gap-3 shrink-0">
-          <div className="hidden sm:flex flex-col items-center justify-center px-4 py-2 rounded-xl bg-slate-900 border border-slate-800 shadow-xs">
-            <span className="text-[9px] uppercase font-bold tracking-widest text-slate-400 mb-0.5">Bar Real-Time Clock</span>
-            <LiveClock variant="digital" className="bg-transparent border-0 p-0 shadow-none text-cyan-300" showSeconds={true} showDate={true} />
+          <div className="hidden sm:flex flex-col items-center justify-center px-4 py-2 rounded-xl bg-slate-50 border border-slate-200 shadow-xs">
+            <span className="text-[9px] uppercase font-bold tracking-widest text-slate-500 mb-0.5">Bar Clock</span>
+            <LiveClock variant="digital" className="bg-transparent border-0 p-0 shadow-none text-blue-700" showSeconds={true} showDate={true} />
           </div>
           <span className="px-4 py-2 bg-cyan-50 text-xs font-bold text-cyan-700 rounded-xl border border-cyan-200 flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-500"></span>

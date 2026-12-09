@@ -8,11 +8,90 @@ import {
   Package, Beer, BookOpen, UtensilsCrossed, Users, Truck,
   Receipt, TrendingUp, Store, ChevronRight, LogOut, ArrowLeft,
   Bell, CheckCircle2, Film, Bot, Calendar, PartyPopper, Image as ImageIcon,
-  ShieldCheck, Star, Key, RefreshCw, Clock, Layers, Menu, X
+  ShieldCheck, Star, Key, RefreshCw, Clock, Layers, Menu, X, HelpCircle
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { LiveClock } from "@/components/LiveClock";
 import { PubliqLogo } from "@/components/PubliqLogo";
+import HelpCenterModal from "@/components/HelpCenterModal";
+
+const PAGE_GUIDES: Record<string, { title: string; summary: string; nextStep: string }> = {
+  "/admin": {
+    title: "Dashboard",
+    summary: "See today's sales, active orders, available tables, and quick shortcuts.",
+    nextStep: "Check pending orders or follow the Restaurant Setup steps below.",
+  },
+  "/admin/orders": {
+    title: "Orders",
+    summary: "Track every customer order from New Order to Kitchen/Bar and Served.",
+    nextStep: "Review new orders or jump to Billing when a table is ready to pay.",
+  },
+  "/admin/pos": {
+    title: "Billing & POS",
+    summary: "Select a table, review ordered items, collect payment, and print the receipt.",
+    nextStep: "Tap an occupied table on the left to review its bill or add items.",
+  },
+  "/admin/kot": {
+    title: "Kitchen",
+    summary: "View food orders sent to the kitchen and update preparation status.",
+    nextStep: "Tap Start Preparing when cooking begins, then tap Mark Ready when done.",
+  },
+  "/admin/bar": {
+    title: "Bar",
+    summary: "View drink orders sent to the bar and mark them ready to serve.",
+    nextStep: "Tap Start Preparing or Mark Ready on active drink tickets.",
+  },
+  "/admin/tables": {
+    title: "Tables",
+    summary: "Select a table to view its status (Green = Available, Orange = Occupied) or create an order.",
+    nextStep: "Click any table to inspect it or manage seating.",
+  },
+  "/admin/qr": {
+    title: "Table QR Codes",
+    summary: "Download and print QR codes so guests can scan and order from their table.",
+    nextStep: "Print a table QR code and place it on the matching dining table.",
+  },
+  "/admin/menu": {
+    title: "Food & Bar Menu",
+    summary: "Manage food items, drinks, prices, and stock availability.",
+    nextStep: "Click Upload Menu PDF to import or update your official Food or Bar menu.",
+  },
+  "/admin/menu/import": {
+    title: "Menu PDF Manager",
+    summary: "Upload your official Food Menu PDF or Bar Menu PDF, verify prices, and publish.",
+    nextStep: "Upload a PDF, review any flagged items, and click Publish Menu.",
+  },
+  "/admin/employees": {
+    title: "Employees",
+    summary: "Create employee accounts and assign their responsibilities (Waiter, Cashier, Chef, Bar).",
+    nextStep: "Click Add Employee to register a new staff member.",
+  },
+  "/admin/invoices": {
+    title: "Payment History & Bills",
+    summary: "View completed payments, GST bills, and reprint customer receipts.",
+    nextStep: "Search by invoice or table number to view or print a receipt.",
+  },
+  "/admin/reports": {
+    title: "Sales Reports",
+    summary: "View daily, weekly, and monthly sales totals and 5% GST summaries.",
+    nextStep: "Select a date range or export a report.",
+  },
+  "/admin/inventory/liquor": {
+    title: "Bar Stock",
+    summary: "Track bottle and peg stock levels for all bar drinks.",
+    nextStep: "Update stock quantities when new bottles arrive.",
+  },
+  "/admin/inventory/restaurant": {
+    title: "Kitchen Stock",
+    summary: "Track kitchen ingredients and raw materials.",
+    nextStep: "Check low-stock items and record new purchases.",
+  },
+  "/admin/enterprise": {
+    title: "Restaurant Setup & Tools",
+    summary: "Configure restaurant details, GST settings, printers, and advanced tools.",
+    nextStep: "Review your restaurant settings or use the quick links.",
+  },
+};
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -20,6 +99,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const { user, logout } = useAuth();
   const [mounted, setMounted] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -102,50 +182,51 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   const allSections = [
     {
-      title: "OPERATIONS",
+      title: "DAILY OPERATIONS",
       items: [
-        { name: "Executive Dashboard", href: "/admin", icon: LayoutDashboard, roles: ["SUPER_ADMIN"] },
-        { name: "Live Order Workflow", href: "/admin/orders", icon: Clock, badge: "REALTIME", badgeColor: "from-blue-600 to-indigo-600", roles: ["SUPER_ADMIN", "FOOD_ADMIN", "BAR_ADMIN", "CASHIER"] },
-        { name: "Waiter Floor Terminal", href: "/waiter", icon: UtensilsCrossed, badge: "FLOOR", badgeColor: "from-emerald-500 to-teal-600", roles: ["SUPER_ADMIN", "WAITER"] },
-        { name: "Restaurant & Bar POS", href: "/admin/pos", icon: ShoppingCart, roles: ["SUPER_ADMIN", "CASHIER"] },
-        { name: "Kitchen Display (KDS)", href: "/admin/kot", icon: Flame, badge: "LIVE", badgeColor: "from-amber-500 to-orange-500", roles: ["SUPER_ADMIN", "FOOD_ADMIN", "EXECUTIVE_CHEF"] },
-        { name: "Bar Dispense Station", href: "/admin/bar", icon: Wine, badgeColor: "from-cyan-500 to-blue-600", roles: ["SUPER_ADMIN", "BAR_ADMIN"] },
-        { name: "Table Floor Plan", href: "/admin/tables", icon: Grid3X3, roles: ["SUPER_ADMIN", "CASHIER"] },
-        { name: "Table QR Manager", href: "/admin/qr", icon: QrCode, roles: ["SUPER_ADMIN"] },
+        { name: "Dashboard", href: "/admin", icon: LayoutDashboard, roles: ["SUPER_ADMIN"] },
+        { name: "Orders", href: "/admin/orders", icon: Clock, badge: "LIVE", badgeColor: "from-blue-600 to-indigo-600", roles: ["SUPER_ADMIN", "FOOD_ADMIN", "BAR_ADMIN", "CASHIER"] },
+        { name: "Waiter App", href: "/waiter", icon: UtensilsCrossed, badge: "FLOOR", badgeColor: "from-emerald-500 to-teal-600", roles: ["SUPER_ADMIN", "WAITER"] },
+        { name: "Billing & POS", href: "/admin/pos", icon: ShoppingCart, roles: ["SUPER_ADMIN", "CASHIER"] },
+        { name: "Kitchen", href: "/admin/kot", icon: Flame, badge: "LIVE", badgeColor: "from-amber-500 to-orange-500", roles: ["SUPER_ADMIN", "FOOD_ADMIN", "EXECUTIVE_CHEF"] },
+        { name: "Bar", href: "/admin/bar", icon: Wine, badgeColor: "from-cyan-500 to-blue-600", roles: ["SUPER_ADMIN", "BAR_ADMIN"] },
+        { name: "Tables", href: "/admin/tables", icon: Grid3X3, roles: ["SUPER_ADMIN", "CASHIER"] },
+        { name: "Table QR Codes", href: "/admin/qr", icon: QrCode, roles: ["SUPER_ADMIN"] },
       ],
     },
     {
-      title: "HOSPITALITY, MEDIA & CMS",
+      title: "MENUS & WEBSITE",
       items: [
-        { name: "Website CMS & Media", href: "/admin/cms", icon: ImageIcon, badge: "NEW", badgeColor: "from-blue-600 to-indigo-600", roles: ["SUPER_ADMIN"] },
-        { name: "Cinematic Videos", href: "/admin/videos", icon: Film, badge: "6 HD", badgeColor: "from-purple-600 to-pink-500", roles: ["SUPER_ADMIN"] },
-        { name: "AI Content & Sommelier", href: "/admin/ai-promos", icon: Bot, badge: "AI", badgeColor: "from-emerald-500 to-teal-600", roles: ["SUPER_ADMIN"] },
-        { name: "Party & Event Enquiries", href: "/admin/events", icon: PartyPopper, roles: ["SUPER_ADMIN"] },
-        { name: "Guest Reservations", href: "/admin/reservations", icon: Calendar, roles: ["SUPER_ADMIN"] },
-        { name: "Centralized Menu", href: "/admin/menu", icon: UtensilsCrossed, roles: ["SUPER_ADMIN", "BAR_ADMIN", "FOOD_ADMIN", "EXECUTIVE_CHEF"] },
+        { name: "Food & Bar Menu", href: "/admin/menu", icon: UtensilsCrossed, roles: ["SUPER_ADMIN", "BAR_ADMIN", "FOOD_ADMIN", "EXECUTIVE_CHEF"] },
+        { name: "Upload Menu PDF", href: "/admin/menu/import", icon: BookOpen, badge: "PDF", badgeColor: "from-purple-600 to-pink-500", roles: ["SUPER_ADMIN", "BAR_ADMIN", "FOOD_ADMIN"] },
+        { name: "Table Bookings", href: "/admin/reservations", icon: Calendar, roles: ["SUPER_ADMIN"] },
+        { name: "Party & Events", href: "/admin/events", icon: PartyPopper, roles: ["SUPER_ADMIN"] },
+        { name: "Website & Logo", href: "/admin/cms", icon: ImageIcon, roles: ["SUPER_ADMIN"] },
+        { name: "Videos", href: "/admin/videos", icon: Film, roles: ["SUPER_ADMIN"] },
+        { name: "Promotions & AI", href: "/admin/ai-promos", icon: Bot, roles: ["SUPER_ADMIN"] },
       ],
     },
     {
-      title: "INVENTORY & PRECISION BAR",
+      title: "STOCK MANAGEMENT",
       items: [
-        { name: "Liquor Cellar & mL Pour", href: "/admin/inventory/liquor", icon: Beer, roles: ["SUPER_ADMIN", "BAR_ADMIN", "STOREKEEPER"] },
-        { name: "Kitchen Raw Materials", href: "/admin/inventory/restaurant", icon: Package, roles: ["SUPER_ADMIN", "FOOD_ADMIN", "STOREKEEPER", "EXECUTIVE_CHEF"] },
-        { name: "Recipe Costing & Margins", href: "/admin/recipes", icon: BookOpen, roles: ["SUPER_ADMIN", "FOOD_ADMIN", "EXECUTIVE_CHEF"] },
+        { name: "Bar Stock", href: "/admin/inventory/liquor", icon: Beer, roles: ["SUPER_ADMIN", "BAR_ADMIN", "STOREKEEPER"] },
+        { name: "Kitchen Stock", href: "/admin/inventory/restaurant", icon: Package, roles: ["SUPER_ADMIN", "FOOD_ADMIN", "STOREKEEPER", "EXECUTIVE_CHEF"] },
+        { name: "Recipes & Costs", href: "/admin/recipes", icon: BookOpen, roles: ["SUPER_ADMIN", "FOOD_ADMIN", "EXECUTIVE_CHEF"] },
+        { name: "Suppliers", href: "/admin/suppliers", icon: Truck, roles: ["SUPER_ADMIN", "STOREKEEPER"] },
       ],
     },
     {
-      title: "MANAGEMENT & GOVERNANCE",
+      title: "STAFF, BILLS & REPORTS",
       items: [
-        { name: "Dual Business Owners", href: "/admin/owners", icon: ShieldCheck, badge: "DUAL", badgeColor: "from-blue-600 to-indigo-600", roles: ["SUPER_ADMIN"] },
-        { name: "Bar Admin (Anil)", href: "/admin/owner/beverage", icon: Wine, badge: "BAR", badgeColor: "from-cyan-500 to-blue-600", roles: ["SUPER_ADMIN", "BAR_ADMIN"] },
-        { name: "Food Admin (Ramesh)", href: "/admin/owner/food", icon: UtensilsCrossed, badge: "FOOD", badgeColor: "from-amber-500 to-orange-500", roles: ["SUPER_ADMIN", "FOOD_ADMIN", "EXECUTIVE_CHEF"] },
-        { name: "Staff & Attendance", href: "/admin/employees", icon: Users, roles: ["SUPER_ADMIN"] },
-        { name: "Billing & Invoices", href: "/admin/invoices", icon: Receipt, badge: "GST", badgeColor: "from-emerald-500 to-teal-600", roles: ["SUPER_ADMIN", "CASHIER", "ACCOUNTANT"] },
-        { name: "Customer Reviews", href: "/admin/reviews", icon: Star, badge: "5★", badgeColor: "from-amber-500 to-orange-500", roles: ["SUPER_ADMIN", "BAR_ADMIN", "FOOD_ADMIN"] },
-        { name: "Suppliers & Purchases", href: "/admin/suppliers", icon: Truck, roles: ["SUPER_ADMIN", "STOREKEEPER"] },
-        { name: "Operating Expenses", href: "/admin/expenses", icon: Receipt, roles: ["SUPER_ADMIN", "ACCOUNTANT"] },
-        { name: "Financial & 5% GST Reports", href: "/admin/reports", icon: TrendingUp, roles: ["SUPER_ADMIN", "ACCOUNTANT"] },
-        { name: "PUBLIQ 3.0 ERP Hub", href: "/admin/enterprise", icon: Layers, badge: "3.0", badgeColor: "from-amber-500 to-yellow-600", roles: ["SUPER_ADMIN", "ACCOUNTANT", "CASHIER", "STOREKEEPER"] },
+        { name: "Employees", href: "/admin/employees", icon: Users, roles: ["SUPER_ADMIN"] },
+        { name: "Payment History", href: "/admin/invoices", icon: Receipt, badge: "BILLS", badgeColor: "from-emerald-500 to-teal-600", roles: ["SUPER_ADMIN", "CASHIER", "ACCOUNTANT"] },
+        { name: "Sales Reports", href: "/admin/reports", icon: TrendingUp, roles: ["SUPER_ADMIN", "ACCOUNTANT"] },
+        { name: "Expenses", href: "/admin/expenses", icon: Receipt, roles: ["SUPER_ADMIN", "ACCOUNTANT"] },
+        { name: "Customer Reviews", href: "/admin/reviews", icon: Star, roles: ["SUPER_ADMIN", "BAR_ADMIN", "FOOD_ADMIN"] },
+        { name: "Bar Manager", href: "/admin/owner/beverage", icon: Wine, roles: ["SUPER_ADMIN", "BAR_ADMIN"] },
+        { name: "Food Manager", href: "/admin/owner/food", icon: UtensilsCrossed, roles: ["SUPER_ADMIN", "FOOD_ADMIN", "EXECUTIVE_CHEF"] },
+        { name: "Owners", href: "/admin/owners", icon: ShieldCheck, roles: ["SUPER_ADMIN"] },
+        { name: "Restaurant Setup", href: "/admin/enterprise", icon: Layers, roles: ["SUPER_ADMIN", "ACCOUNTANT", "CASHIER", "STOREKEEPER"] },
       ],
     },
   ];
@@ -406,8 +487,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <LiveClock variant="header" />
           </div>
 
-          <div className="flex items-center gap-4">
-            <div className="text-right">
+          <div className="flex items-center gap-2.5 sm:gap-4">
+            <button
+              type="button"
+              onClick={() => setHelpOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-bold transition-colors"
+            >
+              <HelpCircle className="w-4 h-4" />
+              <span>Help</span>
+            </button>
+            <div className="text-right hidden sm:block">
               <p className="text-xs font-bold text-slate-900">{profile.name}</p>
               <p className="text-[10px] text-blue-600 font-semibold">{profile.roleTitle}</p>
             </div>
@@ -423,9 +512,34 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
         {/* Page Content Canvas */}
         <main className="p-4 sm:p-6 lg:p-8 flex-1 bg-white">
-          <div className="max-w-[1680px] mx-auto w-full">{children}</div>
+          <div className="max-w-[1680px] mx-auto w-full space-y-5">
+            {PAGE_GUIDES[pathname || ""] && (
+              <div className="rounded-2xl border border-slate-200 bg-gradient-to-r from-slate-50 via-white to-blue-50/50 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+                  <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 text-white text-[11px] font-bold">
+                    {PAGE_GUIDES[pathname || ""].title}
+                  </span>
+                  <span className="font-semibold text-slate-800">
+                    {PAGE_GUIDES[pathname || ""].summary}
+                  </span>
+                  <span className="text-slate-500 hidden md:inline">
+                    • Next: {PAGE_GUIDES[pathname || ""].nextStep}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setHelpOpen(true)}
+                  className="text-xs font-bold text-blue-600 hover:underline shrink-0"
+                >
+                  How does this work?
+                </button>
+              </div>
+            )}
+            {children}
+          </div>
         </main>
       </div>
+      <HelpCenterModal isOpen={helpOpen} onClose={() => setHelpOpen(false)} />
     </div>
   );
 }

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { API_BASE } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
+import FirstTimeSetupChecklist from "@/components/FirstTimeSetupChecklist";
 import {
   TrendingUp, ShoppingBag, Box, Users, ShoppingCart, Calendar,
   Download, Plus, ChevronDown, Sparkles, Lightbulb, UtensilsCrossed,
@@ -351,6 +352,35 @@ export default function AdminDashboardPage() {
         </div>
       )}
 
+      {/* First-Time Guided Setup Checklist */}
+      <FirstTimeSetupChecklist />
+
+      {/* Quick 1-Click Plain-English Shortcuts */}
+      <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        {[
+          { label: "Tables", sub: "Floor & Seating", href: "/admin/tables", grad: "from-emerald-500 to-teal-600" },
+          { label: "Orders", sub: "Live Orders", href: "/admin/orders", grad: "from-blue-600 to-indigo-600" },
+          { label: "Kitchen", sub: "Food Prep", href: "/admin/kot", grad: "from-orange-500 to-pink-500" },
+          { label: "Bar", sub: "Drink Orders", href: "/admin/bar", grad: "from-cyan-500 to-blue-600" },
+          { label: "Billing & POS", sub: "Collect Payment", href: "/admin/pos", grad: "from-purple-600 to-pink-500" },
+          { label: "Employees", sub: "Staff Accounts", href: "/admin/employees", grad: "from-indigo-600 to-purple-600" },
+        ].map((q) => (
+          <Link
+            key={q.href}
+            href={q.href}
+            className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-blue-300 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between gap-2"
+          >
+            <span className={`inline-block self-start px-2.5 py-0.5 rounded-full bg-gradient-to-r ${q.grad} text-white text-[10px] font-bold uppercase`}>
+              Open
+            </span>
+            <div>
+              <div className="text-sm font-extrabold text-slate-900">{q.label}</div>
+              <div className="text-xs text-slate-500">{q.sub}</div>
+            </div>
+          </Link>
+        ))}
+      </section>
+
       {/* ========================================================
           1. TOP GREETING & ACTION CONTROLS HEADER
       ======================================================== */}
@@ -361,7 +391,7 @@ export default function AdminDashboardPage() {
             <span className="inline-block animate-wiggle">👋</span>
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5 font-medium">
-            Here's what's happening with your food &amp; bar business today across all departments.
+            Here&apos;s what&apos;s happening with your food &amp; bar business today across all departments.
           </p>
         </div>
 

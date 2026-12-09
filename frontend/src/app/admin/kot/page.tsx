@@ -553,10 +553,10 @@ export default function KotPage() {
                         : "bg-slate-800 hover:bg-slate-900 text-white"
                     }`}
                   >
-                    {isPlaced && "✓ Accept Ticket & Print KOT"}
-                    {isAccepted && "🔥 Mark Cooking in Tandoor"}
-                    {isPreparing && "✓ Mark Cooked & Ready for Runner"}
-                    {isReady && "✓ Order Delivered & Completed"}
+                    {isPlaced && "Accept Order"}
+                    {isAccepted && "Start Preparing"}
+                    {isPreparing && "Mark Ready"}
+                    {isReady && "Completed"}
                   </button>
                 )}
 

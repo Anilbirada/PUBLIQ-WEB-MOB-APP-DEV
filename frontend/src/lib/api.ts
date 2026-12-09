@@ -1,7 +1,11 @@
 function resolveApiBase(): string {
   let raw = (process.env.NEXT_PUBLIC_API_URL || "").trim();
+  const isLocalHost =
+    typeof window !== "undefined" &&
+    (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+
   if (!raw) {
-    if (typeof window !== "undefined" && window.location.hostname.includes("onrender.com")) {
+    if (typeof window !== "undefined" && !isLocalHost) {
       return "https://publiq-backend-5oyh.onrender.com/api/v1";
     }
     return "http://localhost:8000/api/v1";

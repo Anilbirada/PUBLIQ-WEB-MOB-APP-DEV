@@ -259,7 +259,7 @@ export default function CartPage() {
 
               <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-400 font-medium">
                 <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
-                <span>Separate Food &amp; Bar Invoices Generated at Table</span>
+                <span>Combined Official GST Invoice Generated at Table</span>
               </div>
             </div>
           </div>

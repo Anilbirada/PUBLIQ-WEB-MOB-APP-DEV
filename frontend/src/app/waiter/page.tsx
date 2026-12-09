@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { API_BASE } from "@/lib/api";
 import { LiveClock } from "@/components/LiveClock";
+import { DepartmentInvoiceModal } from "@/components/DepartmentInvoiceModal";
 import { cacheMenuCatalog, getCachedMenuCatalog, cacheAppConfig, getCachedAppConfig } from "@/lib/offline/db";
 import { TABLE_STATUS_CONFIG, getTableStatusStyle, normalizeTableStatus } from "@/lib/tableStatus";
 
@@ -729,18 +730,8 @@ export default function WaiterMobileApp() {
     }
   };
 
-  // Generate Official Tax Invoice
+  // Generate Official Combined GST Tax Invoice (one invoice for all Food + Bar items)
   const handleGenerateInvoice = async () => {
-    if (deptBillPreview?.food_bill && deptBillPreview?.beverage_bill) {
-      const choice = confirm("Click OK to generate Food Invoice (Ramesh S P: PUB-FOOD-...) or Cancel to generate Drinks Invoice (Anil: PUB-BEV-...)");
-      if (choice) {
-        await handleGenerateDepartmentInvoice("FOOD");
-      } else {
-        await handleGenerateDepartmentInvoice("BEVERAGE");
-      }
-      return;
-    }
-
     if (!billPreview) return;
     setIsGeneratingInvoice(true);
     try {
@@ -2442,43 +2433,36 @@ export default function WaiterMobileApp() {
                     </div>
                   </div>
 
-                  {/* Dual Business Department Actions */}
+                  {/* Combined Food & Bar Bill Breakdown */}
                   {deptBillPreview && (
-                    <div className="space-y-2 p-3 bg-white rounded-xl border border-slate-200 text-xs">
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                        Dual-Business Department Invoicing
+                    <div className="space-y-2 p-3.5 bg-slate-50 rounded-xl border border-slate-200 text-xs">
+                      <span className="text-[10px] font-extrabold text-blue-700 uppercase tracking-wider block">
+                        COMBINED FOOD &amp; BAR BILL
                       </span>
-                      <div className="grid grid-cols-2 gap-2">
-                        <button
-                          onClick={() => handleGenerateDepartmentInvoice("FOOD")}
-                          disabled={isGeneratingInvoice}
-                          className="p-2.5 rounded-lg bg-slate-50 border border-[#D4AF37]/50 text-[#D4AF37] text-[11px] font-bold hover:bg-[#1E2B45] text-left"
-                        >
-                          <span className="block text-[9px] text-slate-400">RAMESH S P (FOOD)</span>
-                          <span className="font-serif">₹{(deptBillPreview.food_bill?.grand_total || 0).toFixed(2)}</span>
-                          <span className="block text-[8px] text-emerald-400 mt-0.5">PUB-FOOD Invoice →</span>
-                        </button>
-
-                        <button
-                          onClick={() => handleGenerateDepartmentInvoice("BEVERAGE")}
-                          disabled={isGeneratingInvoice}
-                          className="p-2.5 rounded-lg bg-slate-50 border border-[#38BDF8]/50 text-[#38BDF8] text-[11px] font-bold hover:bg-[#1E2B45] text-left"
-                        >
-                          <span className="block text-[9px] text-slate-400">ANIL (BAR &amp; DRINKS)</span>
-                          <span className="font-serif">₹{(deptBillPreview.beverage_bill?.grand_total || 0).toFixed(2)}</span>
-                          <span className="block text-[8px] text-sky-400 mt-0.5">PUB-BEV Invoice →</span>
-                        </button>
+                      <div className="space-y-1">
+                        <div className="flex justify-between text-slate-700">
+                          <span>Food Total:</span>
+                          <span className="font-bold text-slate-900">₹{(deptBillPreview.food_bill?.grand_total || 0).toFixed(2)}</span>
+                        </div>
+                        <div className="flex justify-between text-slate-700">
+                          <span>Bar &amp; Drinks Total:</span>
+                          <span className="font-bold text-slate-900">₹{(deptBillPreview.beverage_bill?.grand_total || 0).toFixed(2)}</span>
+                        </div>
+                        <div className="flex justify-between text-sm font-extrabold text-blue-700 pt-1.5 border-t border-slate-200">
+                          <span>Combined Total:</span>
+                          <span>₹{(billPreview.grand_total || 0).toFixed(2)}</span>
+                        </div>
                       </div>
                     </div>
                   )}
 
                   {/* Invoice Generation & Billing Actions */}
                   <div className="space-y-2 pt-2">
-                    {/* 1. Generate GST Tax Invoice Button */}
+                    {/* 1. Generate Official Combined GST Tax Invoice Button */}
                     <button
                       onClick={handleGenerateInvoice}
                       disabled={isGeneratingInvoice}
-                      className="w-full py-3 rounded-xl bg-slate-50 border border-[#D4AF37] text-[#D4AF37] text-xs font-bold tracking-wider flex items-center justify-center gap-2 hover:bg-[#1E2B45] transition-all shadow-md"
+                      className="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white text-xs font-extrabold tracking-wider flex items-center justify-center gap-2 hover:opacity-95 transition-all shadow-md"
                     >
                       <Receipt className="w-4 h-4" />
                       {isGeneratingInvoice ? "Creating Invoice..." : "GENERATE OFFICIAL GST INVOICE"}
@@ -2613,104 +2597,12 @@ export default function WaiterMobileApp() {
           </button>
         </div>
 
-        {/* Printable Tax Invoice Modal */}
+        {/* Printable Combined Official GST Tax Invoice Modal */}
         {showInvoiceModal && generatedInvoice && (
-          <div className="fixed inset-0 bg-slate-900/30 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-            <div className="w-full max-w-sm bg-white border border-slate-200 rounded-3xl p-5 shadow-2xl space-y-3.5 max-h-[90vh] overflow-y-auto">
-              <div className="flex justify-between items-center border-b border-slate-200 pb-2">
-                <span className="text-xs font-black text-amber-600 tracking-wider uppercase">OFFICIAL TAX INVOICE</span>
-                <button onClick={() => setShowInvoiceModal(false)} className="text-slate-400 hover:text-slate-700">✕</button>
-              </div>
-
-              <div className="text-center border-b border-slate-200 pb-2.5">
-                <div className="flex items-center justify-center mb-1">
-                  <img src="/logo.png?v=7" alt="PUBLIQ" className="h-12 w-auto object-contain" />
-                </div>
-                <h3 className="text-sm font-black text-slate-900">{generatedInvoice.business_name || generatedInvoice.outlet_name || "PUBLIQ BAR & RESTAURANT"}</h3>
-                <p className="text-[10px] text-slate-500">{generatedInvoice.owner_name ? `Proprietor: ${generatedInvoice.owner_name}` : generatedInvoice.legal_name || "PUBLIQ HOSPITALITY LLP"}</p>
-                <p className="text-[9px] text-slate-500 font-mono">GSTIN: {generatedInvoice.gstin || "29AABCP1234F1Z5"} • SAC: {generatedInvoice.sac_code || "996331"}</p>
-              </div>
-
-              <div className="bg-slate-50 border border-slate-200 p-2.5 rounded-xl space-y-1 text-[11px]">
-                <div className="flex justify-between text-slate-600">
-                  <span>Invoice No:</span>
-                  <span className="font-mono text-blue-600 font-bold">{generatedInvoice.invoice_number}</span>
-                </div>
-                <div className="flex justify-between text-slate-600">
-                  <span>Date &amp; Time:</span>
-                  <span>
-                    {generatedInvoice.created_at
-                      ? new Date(generatedInvoice.created_at.endsWith("Z") ? generatedInvoice.created_at : `${generatedInvoice.created_at}Z`).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })
-                      : generatedInvoice.invoice_date || new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })} (IST)
-                  </span>
-                </div>
-                <div className="flex justify-between text-slate-600">
-                  <span>Table / Steward:</span>
-                  <span>Table {generatedInvoice.table_number} • {generatedInvoice.waiter_name || "Steward Raju"}</span>
-                </div>
-                <div className="flex justify-between text-slate-600">
-                  <span>Guest Name:</span>
-                  <span>{generatedInvoice.customer_name}</span>
-                </div>
-              </div>
-
-              {/* Invoice Line Items */}
-              <div className="space-y-1 text-xs max-h-36 overflow-y-auto pr-1">
-                {(generatedInvoice.items_json || generatedInvoice.items || billPreview?.items || []).map((it: any) => (
-                  <div key={it.id || it.item_name} className="flex justify-between py-0.5 border-b border-slate-200/60">
-                    <span className="text-slate-700">{it.quantity}x {it.item_name}</span>
-                    <span className="text-slate-900 font-medium">₹{(it.total_price || 0).toFixed(2)}</span>
-                  </div>
-                ))}
-              </div>
-
-              {/* Tax Breakdown */}
-              <div className="bg-slate-50 border border-slate-200 p-3 rounded-xl space-y-1 text-xs">
-                <div className="flex justify-between text-slate-500">
-                  <span>Subtotal</span>
-                  <span>₹{generatedInvoice.subtotal.toFixed(2)}</span>
-                </div>
-                {generatedInvoice.discount_amount > 0 && (
-                  <div className="flex justify-between text-rose-500">
-                    <span>Discount ({generatedInvoice.discount_percent}%)</span>
-                    <span>-₹{generatedInvoice.discount_amount.toFixed(2)}</span>
-                  </div>
-                )}
-                <div className="flex justify-between text-slate-500">
-                  <span>CGST (2.5%)</span>
-                  <span>₹{generatedInvoice.cgst.toFixed(2)}</span>
-                </div>
-                <div className="flex justify-between text-slate-500">
-                  <span>SGST (2.5%)</span>
-                  <span>₹{generatedInvoice.sgst.toFixed(2)}</span>
-                </div>
-                <div className="flex justify-between text-base font-black text-slate-900 pt-1.5 border-t border-slate-200">
-                  <span>NET PAYABLE</span>
-                  <span>₹{generatedInvoice.grand_total.toFixed(2)}</span>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  onClick={() => window.print()}
-                  className="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold flex items-center justify-center gap-1.5 border border-slate-200"
-                >
-                  <Printer className="w-4 h-4" />
-                  PRINT RECEIPT
-                </button>
-                <button
-                  onClick={() => {
-                    setShowInvoiceModal(false);
-                    handleGenerateUPIQR();
-                  }}
-                  className="py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-md"
-                >
-                  <QrCode className="w-4 h-4" />
-                  PAY VIA UPI
-                </button>
-              </div>
-            </div>
-          </div>
+          <DepartmentInvoiceModal
+            invoice={generatedInvoice}
+            onClose={() => setShowInvoiceModal(false)}
+          />
         )}
 
         {/* Split Bill Modal */}

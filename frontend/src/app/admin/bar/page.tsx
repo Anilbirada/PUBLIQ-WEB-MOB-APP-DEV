@@ -57,14 +57,13 @@ export default function BarOrderPage() {
   const handleGenerateBarInvoice = async (orderId: string, tableNumber: string) => {
     setGeneratingInvId(orderId);
     try {
-      const res = await fetch(`${API_BASE}/waiter/bills/generate-department-invoice`, {
+      const res = await fetch(`${API_BASE}/waiter/bills/generate-invoice`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           order_id: orderId,
           table_number: tableNumber,
-          department: "BEVERAGE",
-          waiter_name: "Bar Admin",
+          waiter_name: "Bar Staff",
         }),
       });
       if (res.ok) {

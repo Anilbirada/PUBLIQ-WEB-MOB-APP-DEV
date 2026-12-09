@@ -1876,18 +1876,47 @@ def generate_table_invoice(payload: Dict[str, Any] = Body(...), db: Session = De
         OrderItem.order_id.in_(order_ids),
         OrderItem.item_status != "REJECTED"
     ).all()
-    subtotal = round(sum(float(it.total_price or 0.0) for it in items) if items else sum(float(o.subtotal or 0.0) for o in orders), 2)
-    
+
+    if not items:
+        raise HTTPException(status_code=400, detail="Cannot generate GST invoice: no billable items found for this table.")
+
+    # Classify items cleanly into FOOD vs BAR without double counting
+    food_items_raw = []
+    bar_items_raw = []
+    for it in items:
+        is_bar = (it.department == "BEVERAGE") or (not it.department and ("BAR" in (it.kitchen_station or "").upper()))
+        if is_bar:
+            bar_items_raw.append(it)
+        else:
+            food_items_raw.append(it)
+
+    food_subtotal = round(sum(float(it.total_price or 0.0) for it in food_items_raw), 2)
+    bar_subtotal = round(sum(float(it.total_price or 0.0) for it in bar_items_raw), 2)
+    subtotal = round(food_subtotal + bar_subtotal, 2)
+
     discount_amount = round(subtotal * (discount_pct / 100.0), 2)
-    taxable_value = subtotal - discount_amount
+    taxable_value = round(max(0.0, subtotal - discount_amount), 2)
     cgst = round(taxable_value * 0.025, 2)
     sgst = round(taxable_value * 0.025, 2)
     grand_total = round(taxable_value + cgst + sgst, 2)
-    
-    # Check if a PosBill already exists for this order
+
+    # Proportional internal department accounting breakdown (never doubles totals)
+    food_discount = round(discount_amount * (food_subtotal / subtotal), 2) if subtotal > 0 else 0.0
+    bar_discount = round(discount_amount - food_discount, 2)
+    food_taxable = round(max(0.0, food_subtotal - food_discount), 2)
+    bar_taxable = round(max(0.0, bar_subtotal - bar_discount), 2)
+    food_cgst = round(food_taxable * 0.025, 2)
+    food_sgst = round(food_taxable * 0.025, 2)
+    bar_cgst = round(bar_taxable * 0.025, 2)
+    bar_sgst = round(bar_taxable * 0.025, 2)
+    food_total = round(food_taxable + food_cgst + food_sgst, 2)
+    bar_total = round(bar_taxable + bar_cgst + bar_sgst, 2)
+
+    # Check if a combined PosBill already exists for this order (prevent duplicate invoices)
     bill = db.query(PosBill).filter(PosBill.order_id == order.id).first()
+    already_exists = bill is not None
     if not bill:
-        bill_number = f"PUB-INV-{datetime.now().strftime('%Y%m')}-{str(uuid.uuid4())[:5].upper()}"
+        bill_number = f"PUB-GST-{datetime.now().strftime('%Y%m%d')}-{str(uuid.uuid4())[:5].upper()}"
         bill = PosBill(
             outlet_id=order.outlet_id,
             order_id=order.id,
@@ -1899,67 +1928,146 @@ def generate_table_invoice(payload: Dict[str, Any] = Body(...), db: Session = De
             cgst=cgst,
             sgst=sgst,
             final_amount=grand_total,
-            payment_mode="PENDING",
-            status="GENERATED"
+            payment_mode=order.payment_method or "PENDING",
+            status="PAID" if order.payment_status == "PAID" else "GENERATED"
         )
         db.add(bill)
         db.commit()
         db.refresh(bill)
     else:
-        bill.subtotal = subtotal
-        bill.discount_amount = discount_amount
-        bill.cgst = cgst
-        bill.sgst = sgst
-        bill.final_amount = grand_total
+        # Preserve existing invoice number; only update printed_at if unpaid/not yet settled
         bill.printed_at = datetime.now(timezone.utc)
+        if bill.status != "PAID":
+            bill.subtotal = subtotal
+            bill.discount_amount = discount_amount
+            bill.cgst = cgst
+            bill.sgst = sgst
+            bill.final_amount = grand_total
         db.commit()
         db.refresh(bill)
 
+    # Silently sync internal DepartmentInvoice ledger entries so internal Owner Food/Bar reports stay accurate
+    for dept_key, d_items, d_sub, d_disc, d_cgst, d_sgst, d_tot in [
+        ("FOOD", food_items_raw, food_subtotal, food_discount, food_cgst, food_sgst, food_total),
+        ("BEVERAGE", bar_items_raw, bar_subtotal, bar_discount, bar_cgst, bar_sgst, bar_total),
+    ]:
+        if not d_items:
+            continue
+        existing_dept = db.query(DepartmentInvoice).filter(
+            DepartmentInvoice.order_id.in_(order_ids),
+            DepartmentInvoice.department == dept_key
+        ).first()
+        if not existing_dept:
+            owner = db.query(BusinessOwner).filter(BusinessOwner.department == dept_key).first()
+            prefix = "PUB-FOOD" if dept_key == "FOOD" else "PUB-BEV"
+            db.add(DepartmentInvoice(
+                invoice_number=f"{prefix}-{datetime.now().strftime('%Y%m')}-{str(uuid.uuid4())[:8].upper()}",
+                order_id=order.id,
+                department=dept_key,
+                owner_name=(owner.owner_name if owner else ("RAMESH S P" if dept_key == "FOOD" else "ANIL")),
+                business_name=(owner.business_name if owner else "PUBLIQ Bar & Restaurant"),
+                upi_id=(owner.upi_id if owner else ("ramesh776059@ybl" if dept_key == "FOOD" else "8431712924-3@ybl")),
+                qr_image_url=(owner.qr_image_url if owner else ""),
+                table_number=order.table_number or table_number or "Takeaway",
+                customer_name=order.customer_name or "Dine-in Guest",
+                customer_phone=order.customer_phone,
+                waiter_name=waiter_name,
+                items_json=[
+                    {
+                        "item_name": it.item_name,
+                        "quantity": it.quantity,
+                        "unit_price": it.unit_price,
+                        "total_price": it.total_price,
+                        "variant_name": it.variant_name,
+                    } for it in d_items
+                ],
+                subtotal=d_sub,
+                discount_pct=discount_pct,
+                discount_amount=d_disc,
+                taxable_amount=round(max(0.0, d_sub - d_disc), 2),
+                cgst=d_cgst,
+                sgst=d_sgst,
+                grand_total=d_tot,
+                payment_status=("PAID" if bill.status == "PAID" else "PENDING"),
+                payment_method=bill.payment_mode or "UPI",
+                verified_by=waiter_name if bill.status == "PAID" else None,
+            ))
+    db.commit()
+
     AuditService.record(
         db=db,
-        action="TABLE_INVOICE_GENERATED",
+        action="COMBINED_GST_INVOICE_GENERATED",
         entity_type="INVOICE",
         entity_id=bill.id,
         user_name=waiter_name,
         user_role="STAFF",
         order_id=order.id,
         invoice_id=bill.bill_number,
-        updated_value=f"COMBINED ₹{grand_total}",
-        details={"table_number": order.table_number, "grand_total": grand_total}
+        updated_value=f"COMBINED ₹{bill.final_amount}",
+        details={"table_number": order.table_number, "grand_total": bill.final_amount, "already_exists": already_exists}
     )
-        
+
+    is_paid = bill.status == "PAID" or order.payment_status == "PAID"
+    amount_paid = float(bill.final_amount or 0.0) if is_paid else 0.0
+    balance_due = 0.0 if is_paid else float(bill.final_amount or 0.0)
+    created_ts = bill.created_at or datetime.now(timezone.utc)
+
+    def _fmt_item(it: OrderItem) -> Dict[str, Any]:
+        return {
+            "id": it.id,
+            "item_name": it.item_name,
+            "variant_name": it.variant_name,
+            "quantity": it.quantity,
+            "unit_price": it.unit_price,
+            "total_price": it.total_price,
+            "department": "BAR" if it in bar_items_raw else "FOOD",
+        }
+
     return {
         "status": "success",
+        "already_exists": already_exists,
+        "invoice_type": "COMBINED_GST",
+        "department": "COMBINED",
         "bill_id": bill.id,
         "bill_number": bill.bill_number,
         "invoice_number": bill.bill_number,
-        "invoice_date": bill.created_at.strftime("%d-%b-%Y %I:%M %p") if bill.created_at else datetime.now().strftime("%d-%b-%Y %I:%M %p"),
-        "outlet_name": "PUBLIQ HARAGADDE",
+        "invoice_date": created_ts.strftime("%d-%b-%Y"),
+        "invoice_time": created_ts.strftime("%I:%M %p"),
+        "created_at": created_ts.isoformat(),
+        "outlet_name": "PUBLIQ BAR & RESTAURANT",
         "legal_name": "PUBLIQ Hospitality & Entertainment Private Limited",
+        "restaurant_address": "Haragadde, Anekal Main Road, Bengaluru, Karnataka - 560105",
         "gstin": "29AABCP1234F1Z9",
         "fssai": "11223334000555",
         "sac_code": "996331",
-        "table_number": order.table_number,
+        "table_number": order.table_number or table_number or "Takeaway",
         "order_number": order.order_number,
         "customer_name": order.customer_name or "Dine-in Guest",
+        "customer_phone": order.customer_phone or "Walk-in",
         "waiter_name": waiter_name,
-        "subtotal": subtotal,
+        "food_subtotal": food_subtotal,
+        "bar_subtotal": bar_subtotal,
+        "subtotal": float(bill.subtotal or subtotal),
         "discount_percent": discount_pct,
-        "discount_amount": discount_amount,
-        "taxable_amount": taxable_value,
-        "cgst": cgst,
-        "sgst": sgst,
-        "total_tax": round(cgst + sgst, 2),
-        "grand_total": grand_total,
-        "items": [
-            {
-                "id": it.id,
-                "item_name": it.item_name,
-                "quantity": it.quantity,
-                "unit_price": it.unit_price,
-                "total_price": it.total_price
-            } for it in items
-        ]
+        "discount_amount": float(bill.discount_amount or discount_amount),
+        "taxable_amount": round(float(bill.subtotal or subtotal) - float(bill.discount_amount or discount_amount), 2),
+        "cgst": float(bill.cgst or cgst),
+        "sgst": float(bill.sgst or sgst),
+        "total_tax": round(float(bill.cgst or cgst) + float(bill.sgst or sgst), 2),
+        "grand_total": float(bill.final_amount or grand_total),
+        "payment_method": bill.payment_mode or "PENDING",
+        "payment_status": "PAID" if is_paid else "UNPAID",
+        "amount_paid": round(amount_paid, 2),
+        "balance_due": round(balance_due, 2),
+        "gst_declaration": "Tax Invoice under Section 31 of CGST Act, 2017 (SAC 996331 - Restaurant & Bar Services). Prices & GST verified.",
+        "authorized_signatory": "Authorized Signatory — PUBLIQ Bar & Restaurant",
+        "food_items": [_fmt_item(it) for it in food_items_raw],
+        "bar_items": [_fmt_item(it) for it in bar_items_raw],
+        "items": [_fmt_item(it) for it in items],
+        "internal_department_split": {
+            "food": {"subtotal": food_subtotal, "discount": food_discount, "cgst": food_cgst, "sgst": food_sgst, "total": food_total},
+            "bar": {"subtotal": bar_subtotal, "discount": bar_discount, "cgst": bar_cgst, "sgst": bar_sgst, "total": bar_total},
+        },
     }
 
 # -----------------------------------------------------------------------------

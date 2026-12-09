@@ -29,16 +29,17 @@ export default function PosPage() {
   const [lastBill, setLastBill] = useState<any | null>(null);
   const [deptInvoice, setDeptInvoice] = useState<any | null>(null);
 
-  const handleGeneratePosDeptInvoice = async (dept: "FOOD" | "BEVERAGE") => {
+  const handleGenerateCombinedGstInvoice = async () => {
     if (!selectedTable?.active_order?.order_id) return;
     try {
-      const res = await fetch(`${API_BASE}/waiter/bills/generate-department-invoice`, {
+      const discountPct = subtotal > 0 ? round2((discountAmount / subtotal) * 100) : 0;
+      const res = await fetch(`${API_BASE}/waiter/bills/generate-invoice`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           order_id: selectedTable.active_order.order_id,
           table_number: selectedTable.table_number,
-          department: dept,
+          discount_pct: discountPct,
           waiter_name: "Super Admin / POS",
         }),
       });
@@ -47,12 +48,13 @@ export default function PosPage() {
         setDeptInvoice(inv);
       } else {
         const err = await res.json().catch(() => ({}));
-        alert(err.detail || `No billable ${dept.toLowerCase()} items for Table ${selectedTable.table_number}.`);
+        alert(err.detail || `No billable items for Table ${selectedTable.table_number}.`);
       }
     } catch (_) {
-      alert("Network error generating department invoice.");
+      alert("Network error generating official GST invoice.");
     }
   };
+  const round2 = (n: number) => Math.round(n * 100) / 100;
 
   // Quick dish menu for manual POS addition
   const quickDishes = [
@@ -445,23 +447,14 @@ export default function PosPage() {
               ))}
             </div>
 
-            {/* Separate Department Invoice Buttons */}
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                onClick={() => handleGeneratePosDeptInvoice("FOOD")}
-                className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-orange-500 to-pink-500 hover:opacity-95 text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition cursor-pointer shadow-xs"
-              >
-                <Utensils className="w-3.5 h-3.5" />
-                <span>Food Invoice</span>
-              </button>
-              <button
-                onClick={() => handleGeneratePosDeptInvoice("BEVERAGE")}
-                className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:opacity-95 text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition cursor-pointer shadow-xs"
-              >
-                <Wine className="w-3.5 h-3.5" />
-                <span>Bar Invoice</span>
-              </button>
-            </div>
+            {/* One Combined Official GST Invoice Button */}
+            <button
+              onClick={handleGenerateCombinedGstInvoice}
+              className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:opacity-95 text-white text-xs font-extrabold uppercase tracking-wider flex items-center justify-center gap-2 transition cursor-pointer shadow-sm"
+            >
+              <Receipt className="w-4 h-4" />
+              <span>Generate Official GST Invoice</span>
+            </button>
 
             {/* Settle Action */}
             <button

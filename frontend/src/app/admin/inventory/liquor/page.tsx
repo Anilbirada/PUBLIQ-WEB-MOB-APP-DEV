@@ -250,7 +250,7 @@ export default function LiquorInventoryPage() {
   return (
     <div className="space-y-6">
       {/* 1. Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#0B1528]/80 backdrop-blur-md border border-[#38BDF8]/25 rounded-3xl p-6 shadow-xl">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white backdrop-blur-md border border-slate-200 rounded-3xl p-6 shadow-xl">
         <div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-[#38BDF8] animate-pulse"></span>
@@ -296,15 +296,15 @@ export default function LiquorInventoryPage() {
 
       {/* 2. KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-[#0B1528]/80 border border-[#38BDF8]/25 rounded-2xl p-5 shadow-xl space-y-1">
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xl space-y-1">
           <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Sealed Bottles</p>
           <div className="flex items-baseline justify-between">
             <span className="font-serif text-3xl font-bold text-slate-900">{totalSealed}</span>
-            <span className="text-xs font-semibold text-[#38BDF8] bg-[#070E1A] px-2 py-0.5 rounded-md border border-[#38BDF8]/30">Full Stock</span>
+            <span className="text-xs font-semibold text-[#38BDF8] bg-white px-2 py-0.5 rounded-md border border-slate-200">Full Stock</span>
           </div>
         </div>
 
-        <div className="bg-[#0B1528]/80 border border-[#38BDF8]/25 rounded-2xl p-5 shadow-xl space-y-1">
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xl space-y-1">
           <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Available 30ml Servings</p>
           <div className="flex items-baseline justify-between">
             <span className="font-serif text-3xl font-bold text-slate-900">{totalPegs.toLocaleString()}</span>
@@ -312,7 +312,7 @@ export default function LiquorInventoryPage() {
           </div>
         </div>
 
-        <div className="bg-[#0B1528]/80 border border-[#38BDF8]/25 rounded-2xl p-5 shadow-xl space-y-1">
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xl space-y-1">
           <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Excise Asset Valuation</p>
           <div className="flex items-baseline justify-between">
             <span className="font-serif text-3xl font-bold text-blue-600">₹{totalAssetValue.toLocaleString("en-IN")}</span>
@@ -320,7 +320,7 @@ export default function LiquorInventoryPage() {
           </div>
         </div>
 
-        <div className="bg-[#0B1528]/80 border border-[#38BDF8]/25 rounded-2xl p-5 shadow-xl space-y-1">
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xl space-y-1">
           <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Low Stock Warnings</p>
           <div className="flex items-baseline justify-between">
             <span className="font-serif text-3xl font-bold text-rose-400">{lowStockCount}</span>
@@ -334,7 +334,7 @@ export default function LiquorInventoryPage() {
       </div>
 
       {/* 3. Filter and Search Bar */}
-      <div className="bg-[#0B1528]/80 border border-[#38BDF8]/25 rounded-3xl p-5 flex flex-col md:flex-row gap-3 items-center justify-between shadow-xl">
+      <div className="bg-white border border-slate-200 rounded-3xl p-5 flex flex-col md:flex-row gap-3 items-center justify-between shadow-xl">
         <div className="relative w-full md:w-80">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
           <input
@@ -342,7 +342,7 @@ export default function LiquorInventoryPage() {
             placeholder="Search brand, category, or excise code..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-[#070E1A] border border-[#38BDF8]/20 text-white placeholder-slate-500 text-xs pl-9 pr-3 py-2.5 rounded-xl focus:outline-none focus:border-[#38BDF8]"
+            className="w-full bg-white border border-slate-200 text-white placeholder-slate-500 text-xs pl-9 pr-3 py-2.5 rounded-xl focus:outline-none focus:border-slate-200"
           />
         </div>
 
@@ -355,7 +355,7 @@ export default function LiquorInventoryPage() {
               className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                 selectedCategory === cat 
                   ? "bg-gradient-to-r from-[#D4AF37] to-[#E5C378] text-[#070B12] shadow-md" 
-                  : "bg-[#070E1A] text-slate-400 hover:text-white border border-[#38BDF8]/20"
+                  : "bg-white text-slate-400 hover:text-white border border-slate-200"
               }`}
             >
               {cat}
@@ -365,10 +365,10 @@ export default function LiquorInventoryPage() {
       </div>
 
       {/* 4. Brand-Wise Liquor Table */}
-      <div className="bg-[#0B1528]/80 border border-[#38BDF8]/25 rounded-3xl overflow-hidden shadow-xl">
+      <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#070E1A] text-slate-300 uppercase tracking-wider border-b border-[#38BDF8]/25">
+            <thead className="bg-white text-slate-300 uppercase tracking-wider border-b border-slate-200">
               <tr>
                 <th className="py-3.5 px-5 font-bold">Brand & Category</th>
                 <th className="py-3.5 px-4 font-bold">Excise Code</th>
@@ -385,7 +385,7 @@ export default function LiquorInventoryPage() {
               {filteredItems.map(item => {
                 const openPercent = Math.min(100, Math.round((item.open_bottle_remaining_ml / item.bottle_volume_ml) * 100));
                 return (
-                  <tr key={item.id} className="hover:bg-[#0F223D]/50 transition-colors">
+                  <tr key={item.id} className="hover:bg-white transition-colors">
                     <td className="py-4 px-5">
                       <div className="font-serif font-bold text-slate-900 text-sm">{item.brand_name}</div>
                       <div className="text-[11px] text-slate-400 flex items-center gap-1.5 mt-0.5">
@@ -410,7 +410,7 @@ export default function LiquorInventoryPage() {
                     </td>
                     <td className="py-4 px-4 text-center min-w-[140px]">
                       <div className="font-serif font-bold text-slate-900">{item.open_bottle_remaining_ml} ml</div>
-                      <div className="w-full bg-[#070E1A] h-2 rounded-full mt-1.5 overflow-hidden border border-[#38BDF8]/20">
+                      <div className="w-full bg-white h-2 rounded-full mt-1.5 overflow-hidden border border-slate-200">
                         <div 
                           className={`h-full rounded-full ${openPercent > 30 ? "bg-[#38BDF8]" : "bg-rose-500"}`}
                           style={{ width: `${openPercent}%` }}
@@ -441,7 +441,7 @@ export default function LiquorInventoryPage() {
                           onClick={() => handleOpenBottle(item)}
                           disabled={item.total_sealed_bottles <= 0}
                           title="Decant 1 sealed bottle into bar rack"
-                          className="px-3 py-1.5 bg-[#070E1A] hover:bg-[#0B1528] text-[#38BDF8] hover:text-white border border-[#38BDF8]/30 rounded-xl text-[11px] font-bold disabled:opacity-40 transition-colors shadow-sm"
+                          className="px-3 py-1.5 bg-white hover:bg-white text-[#38BDF8] hover:text-white border border-slate-200 rounded-xl text-[11px] font-bold disabled:opacity-40 transition-colors shadow-sm"
                         >
                           Open Bottle
                         </button>
@@ -464,8 +464,8 @@ export default function LiquorInventoryPage() {
       {/* 5. Adjustment Modal */}
       {selectedItem && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-[#0B1528] border border-[#38BDF8]/40 rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#38BDF8]/20 pb-4">
+          <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-4">
               <div>
                 <span className="text-[10px] uppercase tracking-widest text-[#38BDF8] font-bold">Bar Log</span>
                 <h3 className="font-serif text-2xl font-bold text-slate-900">Record Liquor Adjustment</h3>
@@ -473,7 +473,7 @@ export default function LiquorInventoryPage() {
               </div>
               <button 
                 onClick={() => setSelectedItem(null)} 
-                className="w-8 h-8 rounded-full bg-[#070E1A] text-slate-300 flex items-center justify-center hover:bg-[#38BDF8] hover:text-black transition-colors border border-[#38BDF8]/20"
+                className="w-8 h-8 rounded-full bg-white text-slate-300 flex items-center justify-center hover:bg-[#38BDF8] hover:text-black transition-colors border border-slate-200"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -489,7 +489,7 @@ export default function LiquorInventoryPage() {
                     className={`p-2.5 rounded-xl text-xs font-bold border text-left transition-all ${
                       txType === "BREAKAGE" 
                         ? "bg-rose-950/60 border-rose-500 text-rose-300" 
-                        : "bg-[#070E1A] border-[#38BDF8]/20 text-slate-400"
+                        : "bg-white border-slate-200 text-slate-400"
                     }`}
                   >
                     Breakage / Spillage
@@ -500,7 +500,7 @@ export default function LiquorInventoryPage() {
                     className={`p-2.5 rounded-xl text-xs font-bold border text-left transition-all ${
                       txType === "COMPLIMENTARY" 
                         ? "bg-purple-950/60 border-purple-500 text-purple-300" 
-                        : "bg-[#070E1A] border-[#38BDF8]/20 text-slate-400"
+                        : "bg-white border-slate-200 text-slate-400"
                     }`}
                   >
                     Complimentary / Tasting
@@ -510,8 +510,8 @@ export default function LiquorInventoryPage() {
                     onClick={() => setTxType("BOTTLE_OPENED")}
                     className={`p-2.5 rounded-xl text-xs font-bold border text-left transition-all ${
                       txType === "BOTTLE_OPENED" 
-                        ? "bg-sky-950/60 border-[#38BDF8] text-[#38BDF8]" 
-                        : "bg-[#070E1A] border-[#38BDF8]/20 text-slate-400"
+                        ? "bg-sky-950/60 border-slate-200 text-[#38BDF8]" 
+                        : "bg-white border-slate-200 text-slate-400"
                     }`}
                   >
                     Open New Bottle
@@ -522,7 +522,7 @@ export default function LiquorInventoryPage() {
                     className={`p-2.5 rounded-xl text-xs font-bold border text-left transition-all ${
                       txType === "EXCISE_RECONCILIATION" 
                         ? "bg-emerald-950/60 border-emerald-500 text-emerald-300" 
-                        : "bg-[#070E1A] border-[#38BDF8]/20 text-slate-400"
+                        : "bg-white border-slate-200 text-slate-400"
                     }`}
                   >
                     Excise Audit
@@ -539,7 +539,7 @@ export default function LiquorInventoryPage() {
                     onChange={(e) => setTxVolume(Number(e.target.value))}
                     min={15}
                     step={15}
-                    className="w-full bg-[#070E1A] border border-[#38BDF8]/20 text-white text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-[#38BDF8]"
+                    className="w-full bg-white border border-slate-200 text-white text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-slate-200"
                   />
                 </div>
               )}
@@ -551,16 +551,16 @@ export default function LiquorInventoryPage() {
                   onChange={(e) => setTxNotes(e.target.value)}
                   placeholder="e.g. Glass slipped during flair routine, or VIP tasting"
                   rows={2}
-                  className="w-full bg-[#070E1A] border border-[#38BDF8]/20 text-white text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-[#38BDF8]"
+                  className="w-full bg-white border border-slate-200 text-white text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-slate-200"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#38BDF8]/20">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
               <button
                 type="button"
                 onClick={() => setSelectedItem(null)}
-                className="px-5 py-2.5 bg-[#070E1A] text-slate-300 font-semibold rounded-full text-xs hover:bg-[#0F223D] border border-[#38BDF8]/20 transition-colors"
+                className="px-5 py-2.5 bg-white text-slate-300 font-semibold rounded-full text-xs hover:bg-white border border-slate-200 transition-colors"
               >
                 Cancel
               </button>

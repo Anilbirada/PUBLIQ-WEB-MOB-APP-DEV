@@ -217,7 +217,7 @@ export default function MenuManagementPage() {
   return (
     <div className="space-y-6">
       {/* 1. Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#0B1528]/80 border border-[#38BDF8]/25 rounded-3xl p-6 shadow-xl">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white border border-slate-200 rounded-3xl p-6 shadow-xl">
         <div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -245,7 +245,7 @@ export default function MenuManagementPage() {
       </div>
 
       {toastMsg && (
-        <div className="p-4 bg-[#0F223D] border border-[#38BDF8] text-white rounded-2xl text-xs font-semibold flex items-center gap-2 shadow-xl">
+        <div className="p-4 bg-white border border-slate-200 text-white rounded-2xl text-xs font-semibold flex items-center gap-2 shadow-xl">
           <Sparkles className="w-4 h-4 shrink-0 text-[#38BDF8]" />
           <span>{toastMsg}</span>
         </div>
@@ -253,31 +253,31 @@ export default function MenuManagementPage() {
 
       {/* 2. KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-[#0B1528]/80 border border-[#38BDF8]/20 rounded-2xl p-5 shadow-xl space-y-1">
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xl space-y-1">
           <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Menu Items</p>
           <div className="flex items-baseline justify-between">
             <span className="font-serif text-3xl font-bold text-slate-900">{menuItems.length}</span>
-            <span className="text-xs font-semibold text-[#38BDF8] bg-[#070E1A] px-2 py-0.5 rounded-md border border-[#38BDF8]/30">Active Catalog</span>
+            <span className="text-xs font-semibold text-[#38BDF8] bg-white px-2 py-0.5 rounded-md border border-slate-200">Active Catalog</span>
           </div>
         </div>
 
-        <div className="bg-[#0B1528]/80 border border-[#38BDF8]/20 rounded-2xl p-5 shadow-xl space-y-1">
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xl space-y-1">
           <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Kitchen Dishes</p>
           <div className="flex items-baseline justify-between">
             <span className="font-serif text-3xl font-bold text-slate-900">{totalFood}</span>
-            <span className="text-xs font-semibold text-[#38BDF8] bg-[#070E1A] px-2 py-0.5 rounded-md border border-[#38BDF8]/30">KOT Routed</span>
+            <span className="text-xs font-semibold text-[#38BDF8] bg-white px-2 py-0.5 rounded-md border border-slate-200">KOT Routed</span>
           </div>
         </div>
 
-        <div className="bg-[#0B1528]/80 border border-[#38BDF8]/20 rounded-2xl p-5 shadow-xl space-y-1">
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xl space-y-1">
           <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Bar Offerings</p>
           <div className="flex items-baseline justify-between">
             <span className="font-serif text-3xl font-bold text-slate-900">{totalBev}</span>
-            <span className="text-xs font-semibold text-blue-600 bg-[#070E1A] px-2 py-0.5 rounded-md border border-slate-200">Bar Dispense</span>
+            <span className="text-xs font-semibold text-blue-600 bg-white px-2 py-0.5 rounded-md border border-slate-200">Bar Dispense</span>
           </div>
         </div>
 
-        <div className="bg-[#0B1528]/80 border border-[#38BDF8]/20 rounded-2xl p-5 shadow-xl space-y-1">
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xl space-y-1">
           <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">86&#39;d / Out of Stock</p>
           <div className="flex items-baseline justify-between">
             <span className="font-serif text-3xl font-bold text-rose-400">{eightysixed}</span>
@@ -287,7 +287,7 @@ export default function MenuManagementPage() {
       </div>
 
       {/* 3. Search and Filters */}
-      <div className="bg-[#0B1528]/80 border border-[#38BDF8]/20 rounded-3xl p-5 flex flex-col md:flex-row gap-3 items-center justify-between shadow-xl">
+      <div className="bg-white border border-slate-200 rounded-3xl p-5 flex flex-col md:flex-row gap-3 items-center justify-between shadow-xl">
         <div className="relative w-full md:w-80">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
           <input
@@ -295,12 +295,12 @@ export default function MenuManagementPage() {
             placeholder="Search dish, cocktail, or ingredients..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-[#070E1A] border border-[#38BDF8]/30 text-white placeholder-slate-400 text-xs pl-9 pr-3 py-2.5 rounded-xl focus:outline-none focus:border-[#38BDF8]"
+            className="w-full bg-white border border-slate-200 text-white placeholder-slate-400 text-xs pl-9 pr-3 py-2.5 rounded-xl focus:outline-none focus:border-slate-200"
           />
         </div>
 
         <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-1 md:pb-0">
-          <div className="flex bg-[#070E1A] p-1 rounded-2xl border border-[#38BDF8]/25 shrink-0">
+          <div className="flex bg-white p-1 rounded-2xl border border-slate-200 shrink-0">
             <button
               onClick={() => setTypeFilter("ALL")}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${typeFilter === "ALL" ? "bg-gradient-to-r from-[#0284C7] to-[#38BDF8] text-[#070B12] shadow-sm" : "text-slate-400 hover:text-white"}`}
@@ -329,7 +329,7 @@ export default function MenuManagementPage() {
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
                   categoryFilter === cat 
                     ? "bg-gradient-to-r from-[#0284C7] to-[#38BDF8] text-[#070B12] shadow-sm" 
-                    : "bg-[#070E1A] text-slate-300 hover:text-white border border-[#38BDF8]/20"
+                    : "bg-white text-slate-300 hover:text-white border border-slate-200"
                 }`}
               >
                 {cat}
@@ -340,10 +340,10 @@ export default function MenuManagementPage() {
       </div>
 
       {/* 4. Menu Items Table */}
-      <div className="bg-[#0B1528]/80 border border-[#38BDF8]/25 rounded-3xl overflow-hidden shadow-xl">
+      <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#070E1A] text-[#38BDF8] uppercase tracking-wider border-b border-[#38BDF8]/20">
+            <thead className="bg-white text-[#38BDF8] uppercase tracking-wider border-b border-slate-200">
               <tr>
                 <th className="py-3.5 px-5 font-bold">Item Details</th>
                 <th className="py-3.5 px-4 font-bold">Category</th>
@@ -357,13 +357,13 @@ export default function MenuManagementPage() {
             </thead>
             <tbody className="divide-y divide-[#38BDF8]/15">
               {filtered.map(item => (
-                <tr key={item.id} className="hover:bg-[#0E1D35]/60 transition-colors">
+                <tr key={item.id} className="hover:bg-white transition-colors">
                   <td className="py-4 px-5 max-w-xs">
                     <div className="font-serif font-bold text-slate-900 text-sm">{item.name}</div>
                     <div className="text-[11px] text-slate-400 line-clamp-1 mt-0.5">{item.description}</div>
                   </td>
                   <td className="py-4 px-4">
-                    <span className="inline-block px-2.5 py-0.5 rounded-md bg-[#070E1A] border border-[#38BDF8]/20 text-[#38BDF8] text-xs font-semibold">
+                    <span className="inline-block px-2.5 py-0.5 rounded-md bg-white border border-slate-200 text-[#38BDF8] text-xs font-semibold">
                       {item.category}
                     </span>
                   </td>

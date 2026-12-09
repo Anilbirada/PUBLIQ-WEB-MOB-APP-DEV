@@ -149,7 +149,7 @@ export default function SupplierManagementPage() {
   return (
     <div className="space-y-6">
       {/* 1. Top Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#0B1528]/80 backdrop-blur-md border border-[#38BDF8]/25 rounded-3xl p-6 shadow-xl">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white backdrop-blur-md border border-slate-200 rounded-3xl p-6 shadow-xl">
         <div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-[#38BDF8] animate-pulse"></span>
@@ -165,7 +165,7 @@ export default function SupplierManagementPage() {
           </p>
         </div>
 
-        <div className="flex bg-[#070E1A] p-1.5 rounded-2xl border border-[#38BDF8]/20">
+        <div className="flex bg-white p-1.5 rounded-2xl border border-slate-200">
           <button
             onClick={() => setActiveTab("SUPPLIERS")}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
@@ -192,7 +192,7 @@ export default function SupplierManagementPage() {
       {activeTab === "SUPPLIERS" ? (
         <div className="space-y-6">
           {/* Search */}
-          <div className="bg-[#0B1528]/80 border border-[#38BDF8]/25 rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xl">
+          <div className="bg-white border border-slate-200 rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xl">
             <div className="relative w-full sm:w-80">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
               <input
@@ -200,7 +200,7 @@ export default function SupplierManagementPage() {
                 placeholder="Search vendor name, category or GSTIN..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full bg-[#070E1A] border border-[#38BDF8]/20 text-white placeholder-slate-500 text-xs pl-9 pr-3 py-2.5 rounded-xl focus:outline-none focus:border-[#38BDF8]"
+                className="w-full bg-white border border-slate-200 text-white placeholder-slate-500 text-xs pl-9 pr-3 py-2.5 rounded-xl focus:outline-none focus:border-slate-200"
               />
             </div>
             <span className="text-xs text-emerald-300 bg-emerald-950/60 px-3 py-1.5 rounded-full border border-emerald-500/30 flex items-center gap-1.5 font-bold">
@@ -211,20 +211,20 @@ export default function SupplierManagementPage() {
           {/* Supplier Cards Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {filteredSuppliers.map(sup => (
-              <div key={sup.id} className="bg-[#0B1528]/80 border border-[#38BDF8]/25 hover:border-[#38BDF8]/60 rounded-3xl p-6 space-y-4 transition-all shadow-xl hover:shadow-2xl">
+              <div key={sup.id} className="bg-white border border-slate-200 hover:border-slate-200 rounded-3xl p-6 space-y-4 transition-all shadow-xl hover:shadow-2xl">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <h3 className="font-serif font-bold text-slate-900 text-base">{sup.name}</h3>
-                    <span className="inline-block px-2.5 py-0.5 rounded-md bg-[#070E1A] border border-[#38BDF8]/20 text-[#38BDF8] text-[11px] mt-1 font-bold">
+                    <span className="inline-block px-2.5 py-0.5 rounded-md bg-white border border-slate-200 text-[#38BDF8] text-[11px] mt-1 font-bold">
                       {sup.category}
                     </span>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-[#070E1A] text-slate-300 border border-[#38BDF8]/20">
+                  <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-white text-slate-300 border border-slate-200">
                     {sup.payment_terms}
                   </span>
                 </div>
 
-                <div className="space-y-2 text-xs text-slate-400 pt-3 border-t border-[#38BDF8]/20">
+                <div className="space-y-2 text-xs text-slate-400 pt-3 border-t border-slate-200">
                   <p className="flex items-center justify-between">
                     <span className="text-slate-400">Representative:</span>
                     <span className="text-slate-900 font-semibold">{sup.contact_person}</span>
@@ -243,7 +243,7 @@ export default function SupplierManagementPage() {
                   </p>
                   <p className="flex items-center justify-between">
                     <span className="text-slate-400">GSTIN:</span>
-                    <span className="font-mono text-[#38BDF8] font-bold text-[11px] bg-[#070E1A] px-2 py-0.5 rounded border border-[#38BDF8]/20">{sup.gstin}</span>
+                    <span className="font-mono text-[#38BDF8] font-bold text-[11px] bg-white px-2 py-0.5 rounded border border-slate-200">{sup.gstin}</span>
                   </p>
                 </div>
               </div>
@@ -252,10 +252,10 @@ export default function SupplierManagementPage() {
         </div>
       ) : (
         /* Purchase Orders Table */
-        <div className="bg-[#0B1528]/80 border border-[#38BDF8]/25 rounded-3xl overflow-hidden shadow-xl">
+        <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-xl">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#070E1A] text-slate-300 uppercase tracking-wider border-b border-[#38BDF8]/25">
+              <thead className="bg-white text-slate-300 uppercase tracking-wider border-b border-slate-200">
                 <tr>
                   <th className="py-3.5 px-5 font-bold">PO Number</th>
                   <th className="py-3.5 px-4 font-bold">Supplier</th>
@@ -267,7 +267,7 @@ export default function SupplierManagementPage() {
               </thead>
               <tbody className="divide-y divide-[#38BDF8]/15">
                 {purchaseOrders.map(po => (
-                  <tr key={po.id} className="hover:bg-[#0F223D]/50 transition-colors">
+                  <tr key={po.id} className="hover:bg-white transition-colors">
                     <td className="py-4 px-5 font-mono font-bold text-[#38BDF8]">
                       {po.po_number}
                     </td>

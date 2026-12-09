@@ -154,7 +154,7 @@ export default function ExpensesManagementPage() {
   return (
     <div className="space-y-6">
       {/* 1. Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#0B1528]/80 backdrop-blur-md border border-[#38BDF8]/25 rounded-3xl p-6 shadow-xl">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white backdrop-blur-md border border-slate-200 rounded-3xl p-6 shadow-xl">
         <div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-[#38BDF8] animate-pulse"></span>
@@ -187,15 +187,15 @@ export default function ExpensesManagementPage() {
 
       {/* 2. KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-[#0B1528]/80 border border-[#38BDF8]/25 rounded-2xl p-5 shadow-xl space-y-1">
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xl space-y-1">
           <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Recorded Outflow</p>
           <div className="flex items-baseline justify-between">
             <span className="font-serif text-3xl font-bold text-blue-600">₹{totalExpense.toLocaleString("en-IN")}</span>
-            <span className="text-xs font-semibold text-[#38BDF8] bg-[#070E1A] px-2 py-0.5 rounded-md border border-[#38BDF8]/30">This Cycle</span>
+            <span className="text-xs font-semibold text-[#38BDF8] bg-white px-2 py-0.5 rounded-md border border-slate-200">This Cycle</span>
           </div>
         </div>
 
-        <div className="bg-[#0B1528]/80 border border-[#38BDF8]/25 rounded-2xl p-5 shadow-xl space-y-1">
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xl space-y-1">
           <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Voucher Count</p>
           <div className="flex items-baseline justify-between">
             <span className="font-serif text-3xl font-bold text-slate-900">{expenses.length}</span>
@@ -203,17 +203,17 @@ export default function ExpensesManagementPage() {
           </div>
         </div>
 
-        <div className="bg-[#0B1528]/80 border border-[#38BDF8]/25 rounded-2xl p-5 shadow-xl space-y-1">
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xl space-y-1">
           <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Petty Cash Share</p>
           <div className="flex items-baseline justify-between">
             <span className="font-serif text-3xl font-bold text-amber-400">
               ₹{expenses.filter(e => e.category === "PETTY_CASH").reduce((a, b) => a + b.amount, 0).toLocaleString("en-IN")}
             </span>
-            <span className="text-xs font-semibold text-slate-300 bg-[#070E1A] px-2 py-0.5 rounded-md border border-[#38BDF8]/20">Cash Float</span>
+            <span className="text-xs font-semibold text-slate-300 bg-white px-2 py-0.5 rounded-md border border-slate-200">Cash Float</span>
           </div>
         </div>
 
-        <div className="bg-[#0B1528]/80 border border-[#38BDF8]/25 rounded-2xl p-5 shadow-xl space-y-1">
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xl space-y-1">
           <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Authorization Status</p>
           <div className="flex items-baseline justify-between">
             <span className="font-serif text-3xl font-bold text-emerald-400">100%</span>
@@ -223,8 +223,8 @@ export default function ExpensesManagementPage() {
       </div>
 
       {/* 3. Expense Vouchers Table */}
-      <div className="bg-[#0B1528]/80 border border-[#38BDF8]/25 rounded-3xl overflow-hidden shadow-xl">
-        <div className="p-5 border-b border-[#38BDF8]/20 flex items-center justify-between bg-[#070E1A]">
+      <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-xl">
+        <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-white">
           <div className="relative w-full sm:w-80">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
             <input
@@ -232,14 +232,14 @@ export default function ExpensesManagementPage() {
               placeholder="Search voucher, payee or category..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full bg-[#0B1528] border border-[#38BDF8]/20 text-white placeholder-slate-500 text-xs pl-9 pr-3 py-2.5 rounded-xl focus:outline-none focus:border-[#38BDF8]"
+              className="w-full bg-white border border-slate-200 text-white placeholder-slate-500 text-xs pl-9 pr-3 py-2.5 rounded-xl focus:outline-none focus:border-slate-200"
             />
           </div>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#070E1A] text-slate-300 uppercase tracking-wider border-b border-[#38BDF8]/25">
+            <thead className="bg-white text-slate-300 uppercase tracking-wider border-b border-slate-200">
               <tr>
                 <th className="py-3.5 px-5 font-bold">Voucher Details</th>
                 <th className="py-3.5 px-4 font-bold">Category</th>
@@ -252,7 +252,7 @@ export default function ExpensesManagementPage() {
             </thead>
             <tbody className="divide-y divide-[#38BDF8]/15">
               {filtered.map(exp => (
-                <tr key={exp.id} className="hover:bg-[#0F223D]/50 transition-colors">
+                <tr key={exp.id} className="hover:bg-white transition-colors">
                   <td className="py-4 px-5">
                     <div className="font-serif font-bold text-slate-900 text-sm">{exp.title}</div>
                     {exp.notes && (
@@ -260,7 +260,7 @@ export default function ExpensesManagementPage() {
                     )}
                   </td>
                   <td className="py-4 px-4">
-                    <span className="inline-block px-2.5 py-1 rounded-lg bg-[#070E1A] border border-[#38BDF8]/20 text-[#38BDF8] text-[11px] font-bold">
+                    <span className="inline-block px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[#38BDF8] text-[11px] font-bold">
                       {exp.category}
                     </span>
                   </td>
@@ -268,7 +268,7 @@ export default function ExpensesManagementPage() {
                     {exp.paid_to}
                   </td>
                   <td className="py-4 px-4 text-center">
-                    <span className="font-mono text-[11px] font-semibold text-slate-300 bg-[#070E1A] px-2 py-0.5 rounded border border-[#38BDF8]/20">
+                    <span className="font-mono text-[11px] font-semibold text-slate-300 bg-white px-2 py-0.5 rounded border border-slate-200">
                       {exp.payment_mode}
                     </span>
                   </td>
@@ -293,8 +293,8 @@ export default function ExpensesManagementPage() {
       {/* 4. Record Expense Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <form onSubmit={handleAddExpense} className="bg-[#0B1528] border border-[#38BDF8]/40 rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#38BDF8]/20 pb-4">
+          <form onSubmit={handleAddExpense} className="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-4">
               <div>
                 <span className="text-[10px] uppercase tracking-widest text-[#38BDF8] font-bold">Financial Outflow</span>
                 <h3 className="font-serif text-2xl font-bold text-slate-900">Record Operating Expense Voucher</h3>
@@ -302,7 +302,7 @@ export default function ExpensesManagementPage() {
               <button 
                 type="button" 
                 onClick={() => setIsModalOpen(false)} 
-                className="w-8 h-8 rounded-full bg-[#070E1A] text-slate-300 flex items-center justify-center hover:bg-[#38BDF8] hover:text-black transition-colors border border-[#38BDF8]/20"
+                className="w-8 h-8 rounded-full bg-white text-slate-300 flex items-center justify-center hover:bg-[#38BDF8] hover:text-black transition-colors border border-slate-200"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -317,7 +317,7 @@ export default function ExpensesManagementPage() {
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
                   placeholder="e.g. Dry ice for smoking cocktails"
-                  className="w-full bg-[#070E1A] border border-[#38BDF8]/20 text-white text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-[#38BDF8]"
+                  className="w-full bg-white border border-slate-200 text-white text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-slate-200"
                 />
               </div>
 
@@ -327,7 +327,7 @@ export default function ExpensesManagementPage() {
                   <select
                     value={newCategory}
                     onChange={(e) => setNewCategory(e.target.value)}
-                    className="w-full bg-[#070E1A] border border-[#38BDF8]/20 text-white text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-[#38BDF8]"
+                    className="w-full bg-white border border-slate-200 text-white text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-slate-200"
                   >
                     <option value="PETTY_CASH">Petty Cash</option>
                     <option value="UTILITIES">Utilities & Power</option>
@@ -345,7 +345,7 @@ export default function ExpensesManagementPage() {
                     min={1}
                     value={newAmount}
                     onChange={(e) => setNewAmount(Number(e.target.value))}
-                    className="w-full bg-[#070E1A] border border-[#38BDF8]/20 text-white text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-[#38BDF8]"
+                    className="w-full bg-white border border-slate-200 text-white text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-slate-200"
                   />
                 </div>
               </div>
@@ -356,7 +356,7 @@ export default function ExpensesManagementPage() {
                   <select
                     value={newPaymentMode}
                     onChange={(e) => setNewPaymentMode(e.target.value)}
-                    className="w-full bg-[#070E1A] border border-[#38BDF8]/20 text-white text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-[#38BDF8]"
+                    className="w-full bg-white border border-slate-200 text-white text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-slate-200"
                   >
                     <option value="CASH">Cash (Float)</option>
                     <option value="UPI">UPI</option>
@@ -372,7 +372,7 @@ export default function ExpensesManagementPage() {
                     value={newPaidTo}
                     onChange={(e) => setNewPaidTo(e.target.value)}
                     placeholder="e.g. Mandi Vendor"
-                    className="w-full bg-[#070E1A] border border-[#38BDF8]/20 text-white text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-[#38BDF8]"
+                    className="w-full bg-white border border-slate-200 text-white text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-slate-200"
                   />
                 </div>
               </div>
@@ -384,16 +384,16 @@ export default function ExpensesManagementPage() {
                   onChange={(e) => setNewNotes(e.target.value)}
                   placeholder="Optional details for accounting audit"
                   rows={2}
-                  className="w-full bg-[#070E1A] border border-[#38BDF8]/20 text-white text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-[#38BDF8]"
+                  className="w-full bg-white border border-slate-200 text-white text-xs px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-slate-200"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#38BDF8]/20">
+            <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-200">
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="px-5 py-2.5 bg-[#070E1A] text-slate-300 font-semibold rounded-full text-xs hover:bg-[#0F223D] border border-[#38BDF8]/20 transition-colors"
+                className="px-5 py-2.5 bg-white text-slate-300 font-semibold rounded-full text-xs hover:bg-white border border-slate-200 transition-colors"
               >
                 Cancel
               </button>

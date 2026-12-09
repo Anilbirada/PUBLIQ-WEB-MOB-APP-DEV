@@ -73,11 +73,11 @@ export default function AdminEventsPage() {
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#0B1528]/80 p-6 rounded-3xl border border-[#38BDF8]/25 shadow-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-xl">
         <div>
           <div className="flex items-center gap-2">
             <PartyPopper className="w-5 h-5 text-[#38BDF8]" />
-            <h1 className="font-serif text-2xl font-bold text-white">Party & Event Enquiries</h1>
+            <h1 className="font-serif text-2xl font-bold text-slate-900">Party & Event Enquiries</h1>
           </div>
           <p className="text-xs text-slate-300 mt-1">
             Track and curate private birthday cabana buyouts, anniversaries, corporate celebrations, and group dining enquiries.
@@ -85,30 +85,30 @@ export default function AdminEventsPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="px-3.5 py-1.5 rounded-full bg-[#070E1A] border border-[#38BDF8]/30 text-xs font-semibold text-[#38BDF8]">
+          <span className="px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-[#38BDF8]">
             {enquiries.length} Enquiries Received
           </span>
         </div>
       </div>
 
       {/* Enquiries Table */}
-      <div className="bg-[#0B1528]/80 rounded-3xl border border-[#38BDF8]/25 overflow-hidden shadow-xl">
-        <div className="p-5 border-b border-[#38BDF8]/20">
-          <h3 className="font-serif text-base font-bold text-white">Private Event Inquiry Register</h3>
+      <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xl">
+        <div className="p-5 border-b border-slate-200">
+          <h3 className="font-serif text-base font-bold text-slate-900">Private Event Inquiry Register</h3>
         </div>
 
         <div className="divide-y divide-[#38BDF8]/15">
           {enquiries.map((enq) => (
-            <div key={enq.id} className="p-6 space-y-4 hover:bg-[#0E1D35]/60 transition-colors">
+            <div key={enq.id} className="p-6 space-y-4 hover:bg-white transition-colors">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-xs font-bold text-[#38BDF8]">{enq.id}</span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#0F223D] text-[10px] font-bold text-[#38BDF8] border border-[#38BDF8]/30">
+                    <span className="px-2.5 py-0.5 rounded-full bg-white text-[10px] font-bold text-[#38BDF8] border border-slate-200">
                       {enq.event_type}
                     </span>
                   </div>
-                  <h4 className="font-serif text-lg font-bold text-white mt-1">{enq.guest_name}</h4>
+                  <h4 className="font-serif text-lg font-bold text-slate-900 mt-1">{enq.guest_name}</h4>
                 </div>
 
                 <div className="flex items-center gap-3">
@@ -131,22 +131,22 @@ export default function AdminEventsPage() {
               </div>
 
               {/* Details Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-2xl bg-[#070E1A] border border-[#38BDF8]/20 text-xs">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-2xl bg-white border border-slate-200 text-xs">
                 <div>
                   <span className="text-[10px] text-slate-400 uppercase block">Target Date & Time</span>
-                  <span className="font-semibold text-white">{enq.preferred_date} @ {enq.preferred_time}</span>
+                  <span className="font-semibold text-slate-900">{enq.preferred_date} @ {enq.preferred_time}</span>
                 </div>
                 <div>
                   <span className="text-[10px] text-slate-400 uppercase block">Guest Count</span>
-                  <span className="font-semibold text-white">{enq.guest_count} Guests</span>
+                  <span className="font-semibold text-slate-900">{enq.guest_count} Guests</span>
                 </div>
                 <div>
                   <span className="text-[10px] text-slate-400 uppercase block">Contact Phone</span>
-                  <span className="font-semibold text-white">{enq.phone}</span>
+                  <span className="font-semibold text-slate-900">{enq.phone}</span>
                 </div>
                 <div>
                   <span className="text-[10px] text-slate-400 uppercase block">Email</span>
-                  <span className="font-semibold text-white">{enq.email || "N/A"}</span>
+                  <span className="font-semibold text-slate-900">{enq.email || "N/A"}</span>
                 </div>
               </div>
 

@@ -261,7 +261,7 @@ export default function AdminReviewsPage() {
                         <Star
                           key={i}
                           className={`w-4 h-4 ${
-                            i < rev.overall_rating ? "fill-amber-400" : "text-slate-200"
+                            i < rev.overall_rating ? "fill-amber-400" : "text-slate-800"
                           }`}
                         />
                       ))}

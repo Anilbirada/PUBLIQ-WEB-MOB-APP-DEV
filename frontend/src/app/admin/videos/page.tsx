@@ -110,7 +110,7 @@ export default function AdminVideosPage() {
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#0B1528]/80 p-6 rounded-3xl border border-[#38BDF8]/25 shadow-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-xl">
         <div>
           <div className="flex items-center gap-2">
             <Film className="w-5 h-5 text-[#38BDF8]" />
@@ -140,25 +140,25 @@ export default function AdminVideosPage() {
       </div>
 
       {toastMsg && (
-        <div className="p-4 bg-[#0F223D] border border-[#38BDF8] text-white rounded-2xl text-xs flex items-center gap-2 shadow-xl">
+        <div className="p-4 bg-white border border-slate-200 text-white rounded-2xl text-xs flex items-center gap-2 shadow-xl">
           <CheckCircle2 className="w-4 h-4 text-[#38BDF8]" />
           <span>{toastMsg}</span>
         </div>
       )}
 
       {/* Videos Table */}
-      <div className="bg-[#0B1528]/80 rounded-3xl border border-[#38BDF8]/25 overflow-hidden shadow-xl">
-        <div className="p-5 border-b border-[#38BDF8]/20 flex items-center justify-between">
+      <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xl">
+        <div className="p-5 border-b border-slate-200 flex items-center justify-between">
           <h3 className="font-serif text-base font-bold text-slate-900">Homepage Experience Video Registry</h3>
           <span className="text-xs text-[#38BDF8] font-bold">{videos.length} Registered Videos</span>
         </div>
 
         <div className="divide-y divide-[#38BDF8]/15">
           {videos.map((vid) => (
-            <div key={vid.id} className="p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 hover:bg-[#0E1D35]/60 transition-colors">
+            <div key={vid.id} className="p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 hover:bg-white transition-colors">
               <div className="flex items-center gap-4">
                 {/* Thumbnail */}
-                <div className="w-24 h-16 rounded-xl overflow-hidden bg-black shrink-0 relative border border-[#38BDF8]/30 shadow-md">
+                <div className="w-24 h-16 rounded-xl overflow-hidden bg-black shrink-0 relative border border-slate-200 shadow-md">
                   <img src={vid.poster_url} alt={vid.title} className="w-full h-full object-cover" />
                   <div className="absolute inset-0 flex items-center justify-center bg-black/40">
                     <Play className="w-4 h-4 text-[#38BDF8] fill-[#38BDF8]" />
@@ -167,7 +167,7 @@ export default function AdminVideosPage() {
 
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#0F223D] text-[#38BDF8] border border-[#38BDF8]/30">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-white text-[#38BDF8] border border-slate-200">
                       {vid.category}
                     </span>
                     <span className="text-[11px] font-bold text-blue-600 uppercase tracking-wider">
@@ -186,7 +186,7 @@ export default function AdminVideosPage() {
                   className={`px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-colors ${
                     vid.is_active
                       ? "bg-emerald-950/80 text-emerald-300 border border-emerald-500/40"
-                      : "bg-[#070E1A] text-slate-400 border border-[#38BDF8]/20"
+                      : "bg-white text-slate-400 border border-slate-200"
                   }`}
                 >
                   {vid.is_active ? <Eye className="w-3.5 h-3.5 text-emerald-400" /> : <EyeOff className="w-3.5 h-3.5 text-slate-400" />}
@@ -195,7 +195,7 @@ export default function AdminVideosPage() {
 
                 <button
                   onClick={() => handleEditClick(vid)}
-                  className="px-3.5 py-1.5 rounded-full bg-[#070E1A] hover:bg-[#0D1F38] text-white border border-[#38BDF8]/30 text-xs font-semibold transition-colors flex items-center gap-1.5"
+                  className="px-3.5 py-1.5 rounded-full bg-white hover:bg-white text-white border border-slate-200 text-xs font-semibold transition-colors flex items-center gap-1.5"
                 >
                   <Edit className="w-3.5 h-3.5 text-[#38BDF8]" />
                   <span>Edit</span>
@@ -209,8 +209,8 @@ export default function AdminVideosPage() {
       {/* Edit / Add Modal */}
       {isEditing && (
         <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4 backdrop-blur-md">
-          <div className="bg-[#0B1528] border border-[#38BDF8]/40 rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-2xl relative text-white">
-            <div className="flex items-center justify-between border-b border-[#38BDF8]/20 pb-3">
+          <div className="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-2xl relative text-white">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <h3 className="font-serif text-xl font-bold text-slate-900">
                 {selectedVideo ? "Edit Experience Video" : "Add Experience Video"}
               </h3>
@@ -228,7 +228,7 @@ export default function AdminVideosPage() {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. Signature Food Experience"
-                  className="w-full text-xs bg-[#070E1A] border border-[#38BDF8]/30 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-400 focus:outline-none focus:border-[#38BDF8]"
+                  className="w-full text-xs bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-400 focus:outline-none focus:border-slate-200"
                 />
               </div>
 
@@ -241,7 +241,7 @@ export default function AdminVideosPage() {
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
                     placeholder="e.g. Mixology Showcase"
-                    className="w-full text-xs bg-[#070E1A] border border-[#38BDF8]/30 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-400 focus:outline-none focus:border-[#38BDF8]"
+                    className="w-full text-xs bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-400 focus:outline-none focus:border-slate-200"
                   />
                 </div>
                 <div>
@@ -252,7 +252,7 @@ export default function AdminVideosPage() {
                     value={tagline}
                     onChange={(e) => setTagline(e.target.value)}
                     placeholder="e.g. Flame & Tandoor Artistry"
-                    className="w-full text-xs bg-[#070E1A] border border-[#38BDF8]/30 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-400 focus:outline-none focus:border-[#38BDF8]"
+                    className="w-full text-xs bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-400 focus:outline-none focus:border-slate-200"
                   />
                 </div>
               </div>
@@ -265,7 +265,7 @@ export default function AdminVideosPage() {
                   value={videoUrl}
                   onChange={(e) => setVideoUrl(e.target.value)}
                   placeholder="/videos/food.mp4"
-                  className="w-full text-xs bg-[#070E1A] border border-[#38BDF8]/30 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-400 focus:outline-none focus:border-[#38BDF8]"
+                  className="w-full text-xs bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-400 focus:outline-none focus:border-slate-200"
                 />
               </div>
 
@@ -277,7 +277,7 @@ export default function AdminVideosPage() {
                   value={posterUrl}
                   onChange={(e) => setPosterUrl(e.target.value)}
                   placeholder="/images/publiq/food/tandoori-mixed-grill.webp"
-                  className="w-full text-xs bg-[#070E1A] border border-[#38BDF8]/30 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-400 focus:outline-none focus:border-[#38BDF8]"
+                  className="w-full text-xs bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-400 focus:outline-none focus:border-slate-200"
                 />
               </div>
 
@@ -289,15 +289,15 @@ export default function AdminVideosPage() {
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Vignette description displayed on card..."
-                  className="w-full text-xs bg-[#070E1A] border border-[#38BDF8]/30 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-400 focus:outline-none focus:border-[#38BDF8]"
+                  className="w-full text-xs bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-400 focus:outline-none focus:border-slate-200"
                 />
               </div>
 
-              <div className="pt-2 flex items-center justify-end gap-3 border-t border-[#38BDF8]/20">
+              <div className="pt-2 flex items-center justify-end gap-3 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={() => setIsEditing(false)}
-                  className="px-4 py-2 rounded-full bg-[#070E1A] text-slate-300 text-xs font-semibold hover:text-white"
+                  className="px-4 py-2 rounded-full bg-white text-slate-300 text-xs font-semibold hover:text-white"
                 >
                   Cancel
                 </button>

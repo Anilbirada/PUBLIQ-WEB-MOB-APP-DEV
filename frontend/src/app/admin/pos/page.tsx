@@ -213,36 +213,36 @@ export default function PosPage() {
   const grandTotal = Math.round((discountedSubtotal + cgst + sgst) * 100) / 100;
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-[calc(100vh-6.5rem)] animate-fade-in pb-4">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:h-[calc(100vh-6.5rem)] animate-fade-in pb-4">
       {/* LEFT COLUMN: TABLE SELECTOR & QUICK ADD (7 COLS) */}
       <div className="lg:col-span-7 flex flex-col gap-5 overflow-y-auto pr-1">
         {/* Floor Tables Grid Card */}
-        <div className="p-6 bg-[#0B1528]/80 rounded-3xl border border-[#38BDF8]/25 shadow-xl space-y-4">
-          <div className="flex items-center justify-between">
+        <div className="p-5 sm:p-6 bg-white rounded-3xl border border-slate-200 shadow-sm space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#38BDF8] block">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent block">
                 LIVE FLOOR SELECTOR
               </span>
-              <h2 className="text-base font-serif font-bold text-slate-900 flex items-center gap-2">
-                Restaurant & Bar Dining Tables
+              <h2 className="publiq-card-title flex items-center gap-2">
+                Restaurant &amp; Bar Dining Tables
               </h2>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               <div className="hidden sm:flex items-center">
-                <LiveClock variant="digital" className="bg-[#070E1A] border-[#38BDF8]/30 text-cyan-300 py-1" showSeconds={true} showDate={true} />
+                <LiveClock variant="digital" className="bg-slate-50 border-slate-200 text-blue-700 py-1 rounded-xl" showSeconds={true} showDate={true} />
               </div>
               <div className="flex items-center gap-2 text-xs">
-                <span className="flex items-center gap-1.5 text-emerald-400 font-semibold bg-emerald-950/80 px-2.5 py-1 rounded-full border border-emerald-500/40">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400"></span> Available
+                <span className="flex items-center gap-1.5 text-emerald-700 font-bold bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500"></span> Available
                 </span>
-                <span className="flex items-center gap-1.5 text-amber-300 font-semibold bg-amber-950/80 px-2.5 py-1 rounded-full border border-amber-500/40">
-                  <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Occupied (Billing)
+                <span className="flex items-center gap-1.5 text-orange-700 font-bold bg-orange-50 px-3 py-1 rounded-full border border-orange-200">
+                  <span className="w-2 h-2 rounded-full bg-orange-500 animate-pulse"></span> Occupied (Billing)
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-3">
             {tables.map((t) => {
               const isSelected = selectedTable?.id === t.id;
               const isOccupied = t.status === "OCCUPIED" || t.active_order;
@@ -251,29 +251,29 @@ export default function PosPage() {
                 <button
                   key={t.id}
                   onClick={() => setSelectedTable(t)}
-                  className={`p-3 rounded-2xl border text-left transition-all ${
+                  className={`p-3.5 rounded-2xl border text-left transition-all ${
                     isSelected
-                      ? "border-[#38BDF8] bg-[#0F223D] ring-2 ring-[#38BDF8]/40 shadow-lg text-white"
+                      ? "border-transparent bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 ring-2 ring-blue-400/40 shadow-lg text-white"
                       : isOccupied
-                      ? "border-amber-500/50 bg-[#1A1408]/90 hover:bg-[#251A08] text-white shadow-xs"
-                      : "border-[#38BDF8]/20 bg-[#070E1A] hover:bg-[#0D1F38] hover:border-[#38BDF8]/40 text-slate-800"
+                      ? "border-orange-300 bg-gradient-to-br from-orange-50 to-pink-50 hover:from-orange-100 hover:to-pink-100 text-slate-900 shadow-xs"
+                      : "border-slate-200 bg-white hover:bg-blue-50/70 hover:border-blue-300 text-slate-900 shadow-2xs"
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1">
-                    <span className="font-serif font-bold text-xs text-slate-900">T-{t.table_number}</span>
+                    <span className={`font-bold text-sm ${isSelected ? "text-white" : "text-slate-900"}`}>T-{t.table_number}</span>
                     <span
-                      className={`w-2 h-2 rounded-full ${
-                        isOccupied ? "bg-amber-400 animate-pulse" : "bg-emerald-400"
+                      className={`w-2.5 h-2.5 rounded-full ${
+                        isOccupied ? "bg-orange-500 animate-pulse" : isSelected ? "bg-emerald-300" : "bg-emerald-500"
                       }`}
                     ></span>
                   </div>
-                  <div className="text-[10px] text-slate-400 truncate">{t.dining_area}</div>
+                  <div className={`text-[11px] truncate ${isSelected ? "text-blue-100" : "text-slate-500"}`}>{t.dining_area}</div>
                   {isOccupied && t.active_order ? (
-                    <div className="text-[10px] text-[#38BDF8] font-bold mt-1">
+                    <div className={`text-xs font-extrabold mt-1 ${isSelected ? "text-white" : "text-orange-600"}`}>
                       ₹{t.active_order.final_amount}
                     </div>
                   ) : (
-                    <div className="text-[10px] text-slate-400 mt-1 font-medium">Vacant</div>
+                    <div className={`text-[11px] mt-1 font-semibold ${isSelected ? "text-emerald-200" : "text-emerald-600"}`}>Vacant</div>
                   )}
                 </button>
               );
@@ -282,20 +282,20 @@ export default function PosPage() {
         </div>
 
         {/* Quick Menu Additions Card */}
-        <div className="flex-1 p-6 bg-[#0B1528]/80 rounded-3xl border border-[#38BDF8]/25 shadow-xl space-y-4 flex flex-col">
-          <div className="flex items-center justify-between">
+        <div className="flex-1 p-5 sm:p-6 bg-white rounded-3xl border border-slate-200 shadow-sm space-y-4 flex flex-col">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#38BDF8] block">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider bg-gradient-to-r from-cyan-600 to-blue-600 bg-clip-text text-transparent block">
                 SPEED ORDERING
               </span>
-              <h3 className="text-sm font-serif font-bold text-slate-900">
+              <h3 className="publiq-card-title">
                 Quick Menu Addition (Staff POS)
               </h3>
             </div>
-            <span className="text-xs text-slate-400">Click item to append to selected table</span>
+            <span className="text-xs text-slate-500 font-medium">Click item to append to selected table</span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 overflow-y-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 overflow-y-auto">
             {quickDishes.map((dish, i) => (
               <button
                 key={i}
@@ -303,17 +303,17 @@ export default function PosPage() {
                   if (!selectedTable) return;
                   alert(`Added 1x ${dish.name} to Table ${selectedTable.table_number}`);
                 }}
-                className="p-3 bg-[#070E1A] hover:bg-[#0D1F38] border border-[#38BDF8]/20 hover:border-[#38BDF8]/50 rounded-2xl text-left transition flex flex-col justify-between"
+                className="p-3.5 bg-white hover:bg-gradient-to-br hover:from-blue-50/80 hover:to-purple-50/80 border border-slate-200 hover:border-blue-300 rounded-2xl text-left transition-all flex flex-col justify-between shadow-2xs"
               >
                 <div>
-                  <span className={`text-[8px] px-1.5 py-0.5 rounded font-bold uppercase ${dish.is_alcohol ? "bg-purple-950/80 text-purple-300 border border-purple-500/40" : "bg-emerald-950/80 text-emerald-300 border border-emerald-500/40"}`}>
+                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase text-white ${dish.is_alcohol ? "bg-gradient-to-r from-blue-600 to-purple-600" : "bg-gradient-to-r from-emerald-500 to-teal-600"}`}>
                     {dish.is_alcohol ? "BAR" : "FOOD"}
                   </span>
-                  <p className="text-xs font-semibold text-slate-900 mt-1 line-clamp-1">{dish.name}</p>
+                  <p className="text-sm font-bold text-slate-900 mt-2 line-clamp-1">{dish.name}</p>
                 </div>
-                <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-[#38BDF8]/15">
-                  <span className="text-xs font-bold text-[#38BDF8]">₹{dish.price}</span>
-                  <span className="text-[10px] text-blue-600 font-bold">+ ADD</span>
+                <div className="flex items-center justify-between mt-2.5 pt-2 border-t border-slate-100">
+                  <span className="text-sm font-extrabold text-blue-700">₹{dish.price}</span>
+                  <span className="text-xs text-purple-600 font-bold">+ ADD</span>
                 </div>
               </button>
             ))}
@@ -322,34 +322,34 @@ export default function PosPage() {
       </div>
 
       {/* RIGHT COLUMN: ACTIVE TICKET, BILLING & SETTLEMENT (5 COLS) */}
-      <div className="lg:col-span-5 bg-[#0B1528]/80 rounded-3xl border border-[#38BDF8]/25 p-6 shadow-xl flex flex-col justify-between h-full">
+      <div className="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col justify-between h-full">
         {/* Ticket Header */}
-        <div className="border-b border-[#38BDF8]/20 pb-4">
-          <div className="flex items-center justify-between mb-2">
+        <div className="border-b border-slate-200 pb-4">
+          <div className="flex items-center justify-between gap-2 mb-2">
             <div>
-              <span className="text-[10px] uppercase font-bold text-[#38BDF8] tracking-wider block">
+              <span className="text-[11px] uppercase font-extrabold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent tracking-wider block">
                 CURRENT TABLE BILL
               </span>
-              <h2 className="font-serif text-xl font-bold text-slate-900">
+              <h2 className="publiq-section-title">
                 {selectedTable ? `Table ${selectedTable.table_number}` : "Select Table"}
-                <span className="text-xs font-normal text-slate-400 ml-2">
+                <span className="text-xs font-medium text-slate-500 ml-2">
                   ({selectedTable?.dining_area || "Main"})
                 </span>
               </h2>
             </div>
             {currentOrder ? (
-              <span className="px-3 py-1 bg-amber-950/80 text-amber-300 border border-amber-500/40 text-[10px] font-bold rounded-full animate-pulse">
+              <span className="px-3 py-1 bg-gradient-to-r from-orange-500 to-pink-500 text-white text-xs font-bold rounded-full shadow-xs">
                 Order #{currentOrder.order_number}
               </span>
             ) : (
-              <span className="px-3 py-1 bg-emerald-950/80 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold rounded-full">
+              <span className="px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold rounded-full">
                 No Active Orders
               </span>
             )}
           </div>
 
           {currentOrder && (
-            <div className="text-xs text-slate-300 flex items-center justify-between pt-1">
+            <div className="text-xs text-slate-600 flex items-center justify-between pt-1">
               <span>Guest: <strong className="text-slate-900">{currentOrder.customer_name}</strong></span>
               <span>Phone: <strong className="text-slate-900">{currentOrder.customer_phone || "In-Restaurant"}</strong></span>
             </div>
@@ -362,67 +362,69 @@ export default function PosPage() {
             currentOrder.items.map((it: any, idx: number) => (
               <div
                 key={idx}
-                className="p-3 bg-[#070E1A] rounded-2xl border border-[#38BDF8]/20 flex items-center justify-between text-xs"
+                className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200 flex items-center justify-between text-sm"
               >
                 <div>
-                  <p className="font-semibold text-slate-900">{it.quantity}x {it.item_name}</p>
+                  <p className="font-bold text-slate-900">{it.quantity}x {it.item_name}</p>
                   {it.variant_name && (
-                    <span className="text-[10px] text-[#38BDF8] font-medium">{it.variant_name}</span>
+                    <span className="text-xs text-blue-600 font-semibold">{it.variant_name}</span>
                   )}
                 </div>
-                <span className="font-bold text-[#38BDF8]">₹{it.total_price}</span>
+                <span className="font-extrabold text-slate-900">₹{it.total_price}</span>
               </div>
             ))
           ) : (
-            <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-400">
-              <ShoppingCart className="w-10 h-10 mb-2 opacity-30 text-[#38BDF8]" />
-              <p className="text-xs font-semibold text-slate-900">Table is currently empty</p>
-              <p className="text-[10px] text-slate-400">Select an occupied table or append items from the menu</p>
+            <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-500">
+              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-50 to-purple-50 border border-blue-100 flex items-center justify-center mb-3">
+                <ShoppingCart className="w-7 h-7 text-blue-600" />
+              </div>
+              <p className="text-sm font-bold text-slate-900">Table is currently empty</p>
+              <p className="text-xs text-slate-500 mt-1">Select an occupied table or append items from the menu</p>
             </div>
           )}
         </div>
 
         {/* Financial Calculation & Settlement Footer */}
         {currentOrder ? (
-          <div className="border-t border-[#38BDF8]/20 pt-4 space-y-3">
+          <div className="border-t border-slate-200 pt-4 space-y-3">
             {/* Calculation summary */}
-            <div className="space-y-1.5 text-xs bg-[#070E1A] p-3.5 rounded-2xl border border-[#38BDF8]/20">
-              <div className="flex justify-between text-slate-300">
+            <div className="space-y-1.5 text-xs sm:text-sm bg-slate-50 p-4 rounded-2xl border border-slate-200">
+              <div className="flex justify-between text-slate-600">
                 <span>Items Subtotal:</span>
-                <span className="text-slate-900 font-semibold">₹{subtotal.toFixed(2)}</span>
+                <span className="text-slate-900 font-bold">₹{subtotal.toFixed(2)}</span>
               </div>
 
               {/* Discount Selector */}
-              <div className="flex items-center justify-between text-slate-300">
+              <div className="flex items-center justify-between text-slate-600">
                 <span className="flex items-center gap-1">
                   VIP / Member Discount:
                   <button
                     onClick={() => setDiscountAmount(discountAmount === 0 ? subtotal * 0.1 : 0)}
-                    className="text-[10px] text-blue-600 font-bold underline ml-1"
+                    className="text-xs text-blue-600 font-bold underline ml-1"
                   >
                     {discountAmount > 0 ? "Remove" : "Apply 10%"}
                   </button>
                 </span>
-                <span className="text-blue-600 font-semibold">-₹{discountAmount.toFixed(2)}</span>
+                <span className="text-emerald-600 font-bold">-₹{discountAmount.toFixed(2)}</span>
               </div>
 
-              <div className="flex justify-between text-slate-300">
+              <div className="flex justify-between text-slate-600">
                 <span>CGST (2.5%):</span>
-                <span className="text-slate-900">₹{cgst.toFixed(2)}</span>
+                <span className="text-slate-900 font-semibold">₹{cgst.toFixed(2)}</span>
               </div>
-              <div className="flex justify-between text-slate-300">
+              <div className="flex justify-between text-slate-600">
                 <span>SGST (2.5%):</span>
-                <span className="text-slate-900">₹{sgst.toFixed(2)}</span>
+                <span className="text-slate-900 font-semibold">₹{sgst.toFixed(2)}</span>
               </div>
 
-              <div className="flex justify-between text-sm font-bold text-slate-900 pt-2 border-t border-[#38BDF8]/20">
+              <div className="flex justify-between text-base font-extrabold text-slate-900 pt-2 border-t border-slate-200">
                 <span>Total Payable:</span>
-                <span className="text-[#38BDF8] font-serif text-lg">₹{grandTotal.toFixed(2)}</span>
+                <span className="gradient-text-blue text-xl">₹{grandTotal.toFixed(2)}</span>
               </div>
             </div>
 
             {/* Payment Method Selector */}
-            <div className="grid grid-cols-4 gap-1.5">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {[
                 { key: "UPI", label: "⚡ UPI", icon: Smartphone },
                 { key: "CARD", label: "💳 Card", icon: CreditCard },
@@ -432,10 +434,10 @@ export default function PosPage() {
                 <button
                   key={m.key}
                   onClick={() => setPaymentMode(m.key as any)}
-                  className={`py-2 px-1 rounded-xl text-[11px] font-bold border transition ${
+                  className={`py-2.5 px-2 rounded-xl text-xs font-bold border transition-all ${
                     paymentMode === m.key
-                      ? "bg-gradient-to-r from-[#0284C7] to-[#38BDF8] text-[#070B12] border-transparent shadow-md font-bold"
-                      : "bg-[#070E1A] text-slate-300 border-[#38BDF8]/25 hover:border-[#38BDF8]/50 hover:text-white"
+                      ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white border-transparent shadow-md"
+                      : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
                   }`}
                 >
                   {m.label}
@@ -447,14 +449,14 @@ export default function PosPage() {
             <div className="grid grid-cols-2 gap-2">
               <button
                 onClick={() => handleGeneratePosDeptInvoice("FOOD")}
-                className="py-2.5 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition cursor-pointer"
+                className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-orange-500 to-pink-500 hover:opacity-95 text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition cursor-pointer shadow-xs"
               >
                 <Utensils className="w-3.5 h-3.5" />
                 <span>Food Invoice</span>
               </button>
               <button
                 onClick={() => handleGeneratePosDeptInvoice("BEVERAGE")}
-                className="py-2.5 px-3 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/40 text-cyan-300 text-[11px] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition cursor-pointer"
+                className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 hover:opacity-95 text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 transition cursor-pointer shadow-xs"
               >
                 <Wine className="w-3.5 h-3.5" />
                 <span>Bar Invoice</span>
@@ -465,14 +467,14 @@ export default function PosPage() {
             <button
               onClick={handleSettle}
               disabled={settling}
-              className="w-full py-3.5 bg-gradient-to-r from-[#D4AF37] to-[#E5C378] hover:shadow-[0_0_20px_rgba(212,175,55,0.4)] text-[#070B12] font-bold text-xs uppercase tracking-wider rounded-2xl shadow-xl transition flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full py-3.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider rounded-2xl shadow-lg shadow-teal-500/25 transition flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {settling ? (
                 <span>Generating GST Invoice...</span>
               ) : (
                 <>
-                  <CheckCircle2 className="w-4 h-4 text-[#070B12]" />
-                  <span>Settle & Generate GST Invoice (₹{grandTotal.toFixed(2)})</span>
+                  <CheckCircle2 className="w-4 h-4 text-white" />
+                  <span>Settle &amp; Generate GST Invoice (₹{grandTotal.toFixed(2)})</span>
                 </>
               )}
             </button>
@@ -481,27 +483,27 @@ export default function PosPage() {
 
         {/* Settled Bill Modal Overlay */}
         {lastBill && (
-          <div className="fixed inset-0 bg-black/75 backdrop-blur-md z-50 flex items-center justify-center p-4">
-            <div className="w-full max-w-sm bg-[#0B1528] rounded-3xl border border-[#38BDF8]/40 p-6 space-y-4 shadow-2xl animate-scale-in text-white">
+          <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div className="w-full max-w-sm bg-white rounded-3xl border border-slate-200 p-6 space-y-4 shadow-2xl animate-scale-in text-slate-900">
               <div className="text-center space-y-1">
-                <div className="w-12 h-12 rounded-2xl bg-[#070E1A] border border-[#38BDF8]/40 text-[#38BDF8] flex items-center justify-center mx-auto mb-2 shadow-lg">
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center mx-auto mb-2 shadow-md">
                   <Receipt className="w-6 h-6" />
                 </div>
-                <h3 className="font-serif text-lg font-bold text-slate-900">TAX INVOICE GENERATED</h3>
-                <p className="text-[10px] text-[#38BDF8] uppercase font-bold tracking-wider">
+                <h3 className="publiq-card-title">TAX INVOICE GENERATED</h3>
+                <p className="text-[11px] text-blue-600 uppercase font-extrabold tracking-wider">
                   PUBLIQ HOSPITALITY PVT LTD
                 </p>
-                <p className="text-[10px] text-slate-400">GSTIN: 29ABCDE1234F1Z5</p>
+                <p className="text-xs text-slate-500">GSTIN: 29ABCDE1234F1Z5</p>
               </div>
 
-              <div className="p-4 bg-[#070E1A] rounded-2xl border border-[#38BDF8]/20 space-y-2 text-xs">
+              <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2 text-xs">
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Invoice Number:</span>
+                  <span className="text-slate-500">Invoice Number:</span>
                   <span className="font-bold text-slate-900">{lastBill.bill_number}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Bill Date & Time:</span>
-                  <span className="font-bold text-[#38BDF8]">
+                  <span className="text-slate-500">Bill Date &amp; Time:</span>
+                  <span className="font-bold text-blue-700">
                     {new Date(lastBill.settled_at || Date.now()).toLocaleString("en-IN", {
                       dateStyle: "medium",
                       timeStyle: "medium",
@@ -509,35 +511,35 @@ export default function PosPage() {
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Table:</span>
+                  <span className="text-slate-500">Table:</span>
                   <span className="font-bold text-slate-900">Table {lastBill.table_number}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">CGST (2.5%):</span>
-                  <span className="text-slate-900">₹{lastBill.cgst}</span>
+                  <span className="text-slate-500">CGST (2.5%):</span>
+                  <span className="text-slate-900 font-semibold">₹{lastBill.cgst}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">SGST (2.5%):</span>
-                  <span className="text-slate-900">₹{lastBill.sgst}</span>
+                  <span className="text-slate-500">SGST (2.5%):</span>
+                  <span className="text-slate-900 font-semibold">₹{lastBill.sgst}</span>
                 </div>
-                <div className="flex justify-between font-bold text-slate-900 border-t border-[#38BDF8]/20 pt-2">
+                <div className="flex justify-between font-extrabold text-slate-900 border-t border-slate-200 pt-2">
                   <span>Settled Amount:</span>
-                  <span className="text-[#38BDF8] text-sm">₹{lastBill.final_amount}</span>
+                  <span className="text-emerald-600 text-sm">₹{lastBill.final_amount}</span>
                 </div>
               </div>
 
               <div className="flex gap-2">
                 <button
                   onClick={handlePrint}
-                  className="flex-1 py-3 bg-[#070E1A] hover:bg-[#0D1F38] border border-[#38BDF8]/30 text-white font-semibold text-xs rounded-2xl flex items-center justify-center gap-1.5 transition"
+                  className="flex-1 py-3 bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 font-bold text-xs rounded-2xl flex items-center justify-center gap-1.5 transition"
                 >
-                  <Printer className="w-3.5 h-3.5 text-[#38BDF8]" /> Print Bill
+                  <Printer className="w-3.5 h-3.5 text-blue-600" /> Print Bill
                 </button>
                 <button
                   onClick={() => setLastBill(null)}
-                  className="flex-1 py-3 bg-gradient-to-r from-[#D4AF37] to-[#E5C378] text-[#070B12] font-bold text-xs rounded-2xl shadow-lg transition"
+                  className="flex-1 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-bold text-xs rounded-2xl shadow-md transition"
                 >
-                  Close & Done
+                  Close &amp; Done
                 </button>
               </div>
             </div>

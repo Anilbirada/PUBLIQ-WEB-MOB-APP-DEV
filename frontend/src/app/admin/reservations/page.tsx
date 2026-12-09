@@ -117,11 +117,11 @@ export default function AdminReservationsPage() {
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#0B1528]/80 p-6 rounded-3xl border border-[#38BDF8]/25 shadow-xl">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-xl">
         <div>
           <div className="flex items-center gap-2">
             <Calendar className="w-5 h-5 text-[#38BDF8]" />
-            <h1 className="font-serif text-2xl font-bold text-white">Guest Reservation Management</h1>
+            <h1 className="font-serif text-2xl font-bold text-slate-900">Guest Reservation Management</h1>
           </div>
           <p className="text-xs text-slate-300 mt-1">
             Real-time table booking approval, seating zone allocation, and double-booking conflict prevention.
@@ -129,7 +129,7 @@ export default function AdminReservationsPage() {
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="px-3.5 py-1.5 rounded-full bg-[#070E1A] border border-[#38BDF8]/30 text-[#38BDF8] text-xs font-bold flex items-center gap-1.5">
+          <div className="px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-[#38BDF8] text-xs font-bold flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4 text-[#38BDF8]" />
             <span>Conflict Shield Active</span>
           </div>
@@ -137,14 +137,14 @@ export default function AdminReservationsPage() {
       </div>
 
       {toastMsg && (
-        <div className="p-4 bg-[#0F223D] border border-[#38BDF8] text-white rounded-2xl text-xs flex items-center gap-2 shadow-xl">
+        <div className="p-4 bg-white border border-slate-200 text-white rounded-2xl text-xs flex items-center gap-2 shadow-xl">
           <CheckCircle2 className="w-4 h-4 text-[#38BDF8]" />
           <span>{toastMsg}</span>
         </div>
       )}
 
       {/* Filter and Search Bar */}
-      <div className="bg-[#0B1528]/80 p-4 rounded-3xl border border-[#38BDF8]/20 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
+      <div className="bg-white p-4 rounded-3xl border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-xl">
         <div className="relative w-full sm:w-80">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
           <input
@@ -152,7 +152,7 @@ export default function AdminReservationsPage() {
             placeholder="Search guest name, ref #, or phone..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full text-xs bg-[#070E1A] border border-[#38BDF8]/30 rounded-full pl-10 pr-4 py-2 text-white placeholder-slate-400 focus:outline-none focus:border-[#38BDF8]"
+            className="w-full text-xs bg-white border border-slate-200 rounded-full pl-10 pr-4 py-2 text-white placeholder-slate-400 focus:outline-none focus:border-slate-200"
           />
         </div>
 
@@ -164,7 +164,7 @@ export default function AdminReservationsPage() {
               className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors ${
                 statusFilter === st
                   ? "bg-gradient-to-r from-[#0284C7] to-[#38BDF8] text-[#070B12] font-bold shadow-md"
-                  : "bg-[#070E1A] border border-[#38BDF8]/20 text-slate-300 hover:text-white hover:border-[#38BDF8]/40"
+                  : "bg-white border border-slate-200 text-slate-300 hover:text-white hover:border-slate-200"
               }`}
             >
               {st}
@@ -174,19 +174,19 @@ export default function AdminReservationsPage() {
       </div>
 
       {/* Reservations Table */}
-      <div className="bg-[#0B1528]/80 rounded-3xl border border-[#38BDF8]/25 overflow-hidden shadow-xl">
-        <div className="p-5 border-b border-[#38BDF8]/20 flex items-center justify-between">
-          <h3 className="font-serif text-base font-bold text-white">Today&#39;s Table Reservations</h3>
+      <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xl">
+        <div className="p-5 border-b border-slate-200 flex items-center justify-between">
+          <h3 className="font-serif text-base font-bold text-slate-900">Today&#39;s Table Reservations</h3>
           <span className="text-xs text-[#38BDF8] font-bold">{filtered.length} Bookings</span>
         </div>
 
         <div className="divide-y divide-[#38BDF8]/15">
           {filtered.map(r => (
-            <div key={r.id} className="p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 hover:bg-[#0E1D35]/60 transition-colors">
+            <div key={r.id} className="p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 hover:bg-white transition-colors">
               <div className="space-y-1.5">
                 <div className="flex items-center gap-2">
                   <span className="font-mono text-xs font-bold text-[#38BDF8]">{r.reservation_number}</span>
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#0F223D] text-[#38BDF8] border border-[#38BDF8]/30">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white text-[#38BDF8] border border-slate-200">
                     {r.seating_preference}
                   </span>
                   {r.table_assigned && (
@@ -195,7 +195,7 @@ export default function AdminReservationsPage() {
                     </span>
                   )}
                 </div>
-                <h4 className="font-serif text-base font-bold text-white">{r.guest_name} ({r.guest_count} Guests)</h4>
+                <h4 className="font-serif text-base font-bold text-slate-900">{r.guest_name} ({r.guest_count} Guests)</h4>
                 <div className="flex items-center gap-4 text-xs text-slate-300">
                   <span className="flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5 text-[#38BDF8]" /> {r.reservation_date} at {r.time_slot}
@@ -213,10 +213,10 @@ export default function AdminReservationsPage() {
               <div className="flex items-center gap-2 self-end md:self-auto">
                 <span className={`px-3 py-1 rounded-full text-xs font-bold ${
                   r.status === "CONFIRMED"
-                    ? "bg-[#0F223D] text-[#38BDF8] border border-[#38BDF8]/30"
+                    ? "bg-white text-[#38BDF8] border border-slate-200"
                     : r.status === "SEATED"
                     ? "bg-emerald-950/80 text-emerald-300 border border-emerald-500/40"
-                    : "bg-[#070E1A] text-slate-400 border border-slate-700"
+                    : "bg-white text-slate-400 border border-slate-700"
                 }`}>
                   {r.status}
                 </span>
@@ -233,7 +233,7 @@ export default function AdminReservationsPage() {
                 {r.status === "SEATED" && (
                   <button
                     onClick={() => handleUpdateStatus(r.id, "COMPLETED")}
-                    className="px-3.5 py-1.5 rounded-full bg-[#070E1A] border border-[#38BDF8]/40 text-[#38BDF8] text-xs font-bold hover:bg-[#38BDF8] hover:text-[#070B12] transition-colors"
+                    className="px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-[#38BDF8] text-xs font-bold hover:bg-[#38BDF8] hover:text-[#070B12] transition-colors"
                   >
                     Complete
                   </button>

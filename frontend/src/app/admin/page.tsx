@@ -714,7 +714,7 @@ export default function AdminDashboardPage() {
                       <span>Revenue (₹)</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <span className="w-3.5 h-1 rounded-full bg-[#10B981]" />
+                      <span className="w-3.5 h-1 rounded-full bg-white" />
                       <span>Orders</span>
                     </div>
                   </div>
@@ -851,7 +851,7 @@ export default function AdminDashboardPage() {
                   </div>
                   <div className="flex items-center justify-between p-1.5 rounded-lg hover:bg-slate-50">
                     <div className="flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#10B981]" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-white" />
                       <span className="font-semibold text-slate-700">Beverages &amp; Cocktails</span>
                     </div>
                     <span className="font-bold text-slate-900">15%</span>

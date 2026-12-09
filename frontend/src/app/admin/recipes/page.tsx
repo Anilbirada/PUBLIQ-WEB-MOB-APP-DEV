@@ -127,7 +127,7 @@ export default function RecipeCostingPage() {
   return (
     <div className="space-y-6">
       {/* 1. Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#0B1528]/80 backdrop-blur-md border border-[#38BDF8]/25 rounded-3xl p-6 shadow-xl">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white backdrop-blur-md border border-slate-200 rounded-3xl p-6 shadow-xl">
         <div>
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-[#38BDF8] animate-pulse"></span>
@@ -146,15 +146,15 @@ export default function RecipeCostingPage() {
 
       {/* 2. KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-[#0B1528]/80 border border-[#38BDF8]/25 rounded-2xl p-5 shadow-xl space-y-1">
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xl space-y-1">
           <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Engineered Recipes</p>
           <div className="flex items-baseline justify-between">
             <span className="font-serif text-3xl font-bold text-slate-900">{recipes.length}</span>
-            <span className="text-xs font-semibold text-[#38BDF8] bg-[#070E1A] px-2 py-0.5 rounded-md border border-[#38BDF8]/30">Active Cost Cards</span>
+            <span className="text-xs font-semibold text-[#38BDF8] bg-white px-2 py-0.5 rounded-md border border-slate-200">Active Cost Cards</span>
           </div>
         </div>
 
-        <div className="bg-[#0B1528]/80 border border-[#38BDF8]/25 rounded-2xl p-5 shadow-xl space-y-1">
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xl space-y-1">
           <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Average Gross Margin</p>
           <div className="flex items-baseline justify-between">
             <span className="font-serif text-3xl font-bold text-emerald-400">{avgMargin}%</span>
@@ -162,7 +162,7 @@ export default function RecipeCostingPage() {
           </div>
         </div>
 
-        <div className="bg-[#0B1528]/80 border border-[#38BDF8]/25 rounded-2xl p-5 shadow-xl space-y-1">
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xl space-y-1">
           <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Average Food Cost %</p>
           <div className="flex items-baseline justify-between">
             <span className="font-serif text-3xl font-bold text-slate-900">{100 - avgMargin}%</span>
@@ -170,7 +170,7 @@ export default function RecipeCostingPage() {
           </div>
         </div>
 
-        <div className="bg-[#0B1528]/80 border border-[#38BDF8]/25 rounded-2xl p-5 shadow-xl space-y-1">
+        <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xl space-y-1">
           <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Auto-Deduction Engine</p>
           <div className="flex items-baseline justify-between">
             <span className="font-serif text-2xl font-bold text-emerald-400">ACTIVE</span>
@@ -180,7 +180,7 @@ export default function RecipeCostingPage() {
       </div>
 
       {/* 3. Search Bar */}
-      <div className="bg-[#0B1528]/80 border border-[#38BDF8]/25 rounded-3xl p-5 shadow-xl">
+      <div className="bg-white border border-slate-200 rounded-3xl p-5 shadow-xl">
         <div className="relative w-full md:w-96">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3.5" />
           <input
@@ -188,16 +188,16 @@ export default function RecipeCostingPage() {
             placeholder="Search engineered recipe or dish..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full bg-[#070E1A] border border-[#38BDF8]/20 text-white placeholder-slate-500 text-xs pl-9 pr-3 py-2.5 rounded-xl focus:outline-none focus:border-[#38BDF8]"
+            className="w-full bg-white border border-slate-200 text-white placeholder-slate-500 text-xs pl-9 pr-3 py-2.5 rounded-xl focus:outline-none focus:border-slate-200"
           />
         </div>
       </div>
 
       {/* 4. Recipes Table */}
-      <div className="bg-[#0B1528]/80 border border-[#38BDF8]/25 rounded-3xl overflow-hidden shadow-xl">
+      <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-xl">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#070E1A] text-slate-300 uppercase tracking-wider border-b border-[#38BDF8]/25">
+            <thead className="bg-white text-slate-300 uppercase tracking-wider border-b border-slate-200">
               <tr>
                 <th className="py-3.5 px-5 font-bold">Recipe Name</th>
                 <th className="py-3.5 px-4 font-bold">Category</th>
@@ -213,12 +213,12 @@ export default function RecipeCostingPage() {
               {filtered.map(r => {
                 const costPercent = Math.round((r.food_cost / r.selling_price) * 100);
                 return (
-                  <tr key={r.id} className="hover:bg-[#0F223D]/50 transition-colors">
+                  <tr key={r.id} className="hover:bg-white transition-colors">
                     <td className="py-4 px-5 font-serif font-bold text-slate-900 text-sm">
                       {r.menu_item_name}
                     </td>
                     <td className="py-4 px-4">
-                      <span className="inline-block px-2.5 py-1 rounded-md bg-[#070E1A] border border-[#38BDF8]/20 text-[#38BDF8] text-xs font-semibold">
+                      <span className="inline-block px-2.5 py-1 rounded-md bg-white border border-slate-200 text-[#38BDF8] text-xs font-semibold">
                         {r.category}
                       </span>
                     </td>
@@ -232,7 +232,7 @@ export default function RecipeCostingPage() {
                       ₹{r.selling_price.toFixed(2)}
                     </td>
                     <td className="py-4 px-4 text-center">
-                      <span className="font-mono text-slate-900 font-bold text-xs bg-[#070E1A] px-2 py-0.5 rounded border border-[#38BDF8]/20">{costPercent}%</span>
+                      <span className="font-mono text-slate-900 font-bold text-xs bg-white px-2 py-0.5 rounded border border-slate-200">{costPercent}%</span>
                     </td>
                     <td className="py-4 px-4 text-center">
                       <span className="inline-block px-3 py-1 rounded-full font-bold text-xs bg-emerald-950/60 text-emerald-300 border border-emerald-500/30">
@@ -242,7 +242,7 @@ export default function RecipeCostingPage() {
                     <td className="py-4 px-5 text-right">
                       <button
                         onClick={() => setSelectedRecipe(r)}
-                        className="px-3.5 py-1.5 bg-[#070E1A] hover:bg-[#0B1528] text-[#38BDF8] hover:text-white border border-[#38BDF8]/30 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-colors shadow-sm"
+                        className="px-3.5 py-1.5 bg-white hover:bg-white text-[#38BDF8] hover:text-white border border-slate-200 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-colors shadow-sm"
                       >
                         <Eye className="w-3.5 h-3.5 text-[#38BDF8]" /> View Breakdown
                       </button>
@@ -258,8 +258,8 @@ export default function RecipeCostingPage() {
       {/* 5. Recipe Breakdown Modal */}
       {selectedRecipe && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-[#0B1528] border border-[#38BDF8]/40 rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#38BDF8]/20 pb-4">
+          <div className="bg-white border border-slate-200 rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-4">
               <div>
                 <span className="text-[10px] uppercase tracking-widest text-[#38BDF8] font-bold">Standard Cost Sheet</span>
                 <h3 className="font-serif text-2xl font-bold text-slate-900">{selectedRecipe.menu_item_name}</h3>
@@ -267,14 +267,14 @@ export default function RecipeCostingPage() {
               </div>
               <button 
                 onClick={() => setSelectedRecipe(null)} 
-                className="w-8 h-8 rounded-full bg-[#070E1A] text-slate-300 flex items-center justify-center hover:bg-[#38BDF8] hover:text-black transition-colors border border-[#38BDF8]/20"
+                className="w-8 h-8 rounded-full bg-white text-slate-300 flex items-center justify-center hover:bg-[#38BDF8] hover:text-black transition-colors border border-slate-200"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="space-y-4">
-              <div className="grid grid-cols-3 gap-3 bg-[#070E1A] p-4 rounded-2xl border border-[#38BDF8]/20 text-center shadow-sm">
+              <div className="grid grid-cols-3 gap-3 bg-white p-4 rounded-2xl border border-slate-200 text-center shadow-sm">
                 <div>
                   <p className="text-[10px] text-slate-400 uppercase font-bold tracking-wider">Food Cost</p>
                   <p className="font-serif text-base font-bold text-slate-900 mt-0.5">₹{selectedRecipe.food_cost.toFixed(2)}</p>
@@ -293,7 +293,7 @@ export default function RecipeCostingPage() {
                 <p className="text-xs font-bold text-slate-300 mb-2">Configured Raw Ingredients</p>
                 <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
                   {selectedRecipe.ingredients.map((ing, idx) => (
-                    <div key={idx} className="flex items-center justify-between p-3 rounded-2xl bg-[#070E1A] border border-[#38BDF8]/20 text-xs">
+                    <div key={idx} className="flex items-center justify-between p-3 rounded-2xl bg-white border border-slate-200 text-xs">
                       <div>
                         <p className="text-slate-900 font-bold">{ing.name}</p>
                         <p className="text-[11px] text-slate-400">Consumption: {ing.quantity}</p>
@@ -305,7 +305,7 @@ export default function RecipeCostingPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-3 border-t border-[#38BDF8]/20">
+            <div className="flex items-center justify-between pt-3 border-t border-slate-200">
               <span className="text-[11px] text-slate-400">Auto-deducts from stock on KOT order acceptance</span>
               <button
                 type="button"
